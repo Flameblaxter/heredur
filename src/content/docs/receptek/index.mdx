@@ -1,0 +1,14 @@
+---
+title: Kézműves receptek
+description: Receptek a játék klienséből – összetevők, eredmény és a recept típusa.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A kézműves receptek a kliens adataiból: drágakő-fejlesztés és -egyesítés,
+bájitalfőzés, lőszerkészítés és küldetés-receptek – összetevőkkel és az eredménnyel
+(a tárgyadatbázisból feloldott nevekkel).
+
+<EntityDatabase dataset="receptek" searchPlaceholder="Eredmény vagy összetevő neve…" />

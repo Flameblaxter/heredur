@@ -255,19 +255,32 @@ böngészővel (`src/components/EntityDatabase.astro`):
 
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
-| Szörnyek | `/szornyek/` | rang (szörny, bajnok, vezető, őrző, boss…), régió, szint, életerő, páncél, ellenállások, képességek |
+| Szörnyek | `/szornyek/` | rang (szörny, bajnok, vezető, őrző, boss…), régió, szint, életerő, páncél, ellenállások, képességek (típus, sebzéstípus, célzás, hatótáv, töltési idő), rang-szorzók |
 | Területek | `/terkep-kazamata/` | térképek (típus, régió, szinttartomány, fejezet, utazási pont) és történeti fejezetek |
 | Küldetések | `/kuldetesek/` | küldetésszövegek (ajánlat, folyamat, befejezés) és célok, helyszín szerint csoportosítva |
 
+## Kiegészítő adatbázisok (teljesítmények, szettek, receptek, NPC-k)
+
+Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
+
+| Adatbázis | Oldal | Tartalom |
+| --- | --- | --- |
+| Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok |
+| Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok |
+| Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény |
+| NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, modell és portré |
+
 A böngésző kliens oldalon keres, szűr (csoport, típus, szint), rendez és lapoz; a kiválasztott
 elem részletei az oldalsó panelen jelennek meg, és `#<azonosító>` horgonnyal linkelhető.
-A lapokról a `[[szorny:<ID>]]`, `[[terulet:<ID>]]`, `[[kuldetes:<ID>]]` wiki-hivatkozások
-mutathatnak rájuk (név alapján is, ha egyértelmű), ugyanazzal a hover-kártyával, mint a
-tárgyaknál.
+A lapokról a `[[szorny:<ID>]]`, `[[terulet:<ID>]]`, `[[kuldetes:<ID>]]`,
+`[[teljesitmeny:<ID>]]`, `[[szett:<ID>]]`, `[[recept:<ID>]]` és `[[npc:<ID>]]`
+wiki-hivatkozások mutathatnak rájuk (név alapján is, ha egyértelmű), ugyanazzal a
+hover-kártyával, mint a tárgyaknál.
 
 ```powershell
-python tools/extract_client_data.py    # monster/travelmap/map/chapter táblák + quest.*.xml szövegek
+python tools/extract_client_data.py    # tárgy-, kaszt-, világ- és kiegészítő táblák + szövegek
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
+python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
 ```
 
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.

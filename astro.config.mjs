@@ -108,6 +108,22 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'szornyek' }],
         },
         {
+          label: 'NPC-k',
+          items: [{ label: 'Áttekintés', slug: 'npck' }],
+        },
+        {
+          label: 'Szettek',
+          items: [{ label: 'Áttekintés', slug: 'szettek' }],
+        },
+        {
+          label: 'Kézműves receptek',
+          items: [{ label: 'Áttekintés', slug: 'receptek' }],
+        },
+        {
+          label: 'Teljesítmények',
+          items: [{ label: 'Áttekintés', slug: 'teljesitmenyek' }],
+        },
+        {
           label: 'Térképek és Kazamaták',
           items: [
             { label: 'Áttekintés', slug: 'terkep-kazamata' },

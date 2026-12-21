@@ -34,6 +34,10 @@ const ENTITY_DATASETS = [
   { key: 'szornyek', page: 'szornyek', prefixes: ['szorny', 'szörny', 'monster'] },
   { key: 'teruletek', page: 'terkep-kazamata', prefixes: ['terulet', 'terület', 'area'] },
   { key: 'kuldetesek', page: 'kuldetesek', prefixes: ['kuldetes', 'küldetés', 'quest'] },
+  { key: 'teljesitmenyek', page: 'teljesitmenyek', prefixes: ['teljesitmeny', 'teljesítmény', 'achievement'] },
+  { key: 'szettek', page: 'szettek', prefixes: ['szett', 'set'] },
+  { key: 'receptek', page: 'receptek', prefixes: ['recept', 'recipe'] },
+  { key: 'npck', page: 'npck', prefixes: ['npc'] },
 ];
 const ENTITY_PREFIX_RE = new RegExp(
   `^(${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*:\\s*(.+)$`,

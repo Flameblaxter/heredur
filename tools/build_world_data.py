@@ -34,10 +34,13 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_class_data import (  # noqa: E402
+    DAMAGE_TYPES,
+    SKILL_TYPES,
     clean_text,
     load_language,
     normalize_game_text,
     parse_table,
+    to_float,
     to_int,
 )
 
@@ -238,11 +241,97 @@ def write_dataset(
 
 
 
+# Szörny-képességek célzástípusai (TaTY mező).
+MONSTER_SKILL_TARGETS = {
+    "Radius": "Terület",
+    "Actor": "Célpont",
+    "User": "Önmaga",
+    "Angle": "Szög",
+    "Cone": "Kúp",
+    "RandomPosition": "Véletlen pont",
+}
+
+# A szörny-rangok szorzói (monsterranks.ert mezői).
+RANK_FACTOR_FIELDS = [
+    ("Életerő", "HPFR"),
+    ("Sebzés (min)", "MIDF"),
+    ("Sebzés (max)", "MADF"),
+    ("Pajzs", "SHDF"),
+    ("Ellenállás", "RESF"),
+    ("XP", "XPKF"),
+    ("Arany XP", "GXKF"),
+]
+
+
+def format_damage_types(raw: str) -> str:
+    parts = []
+    for token in (raw or "").split(";"):
+        if not token.strip():
+            continue
+        key, _, share = token.partition(":")
+        label = DAMAGE_TYPES.get(key.strip(), key.strip())
+        share = share.strip()
+        if share:
+            parts.append(f"{label} {int(round(to_float(share) * 100))}%")
+        else:
+            parts.append(label)
+    return " + ".join(parts)
+
+
+def describe_monster_skills(
+    raw: str, skill_lookup: dict[str, dict], hu: dict[str, str], en: dict[str, str]
+) -> list[dict]:
+    """A szörny SKLZ mezőjének képességei: név (ha lokalizált) és kliens-tulajdonságok."""
+    items: list[dict] = []
+    for token in (raw or "").split(","):
+        token = token.strip()
+        if not token:
+            continue
+        match = re.match(r"^(.*?)[:;](\d+)$", token)
+        skill_id = (match.group(1) if match else token).strip()
+        count = match.group(2) if match else ""
+        if not skill_id:
+            continue
+        row = skill_lookup.get(skill_id, {})
+        name = ""
+        if row:
+            base = row.get("NAME", "")
+            for key in (f"{base}_defaultTitle", f"{base}Title"):
+                name = clean_text(hu.get(key)) or clean_text(en.get(key))
+                if name:
+                    break
+        meta_bits: list[str] = []
+        if row:
+            skill_type = SKILL_TYPES.get(row.get("SKTY", ""), "")
+            if skill_type:
+                meta_bits.append(skill_type)
+            damage = format_damage_types(row.get("DATY", ""))
+            if damage:
+                meta_bits.append(damage)
+            target = MONSTER_SKILL_TARGETS.get(row.get("TaTY", ""), "")
+            if target:
+                meta_bits.append(target)
+            rang = row.get("RANG", "")
+            if rang and rang not in ("0", "0.0"):
+                meta_bits.append(f"{rang} m")
+            cooldown = row.get("CODO", "")
+            if cooldown and cooldown not in ("0", "0.0"):
+                meta_bits.append(f"{cooldown} s")
+        if count and int(count) > 1:
+            meta_bits.append(f"{count}×")
+        items.append({"name": name or skill_id, "meta": " · ".join(meta_bits)})
+    return items
+
+
 def build_monsters(hu: dict[str, str], en: dict[str, str], regions: dict[str, str]) -> int:
     kind_names: dict[str, str] = {}
     group_names: dict[str, str] = {}
     records: list[dict] = []
     seen: set[str] = set()
+    skill_lookup = {row.get("IDEN", ""): row for row in parse_table("skill_monster")}
+    for row in parse_table("skill_bossmonster"):
+        skill_lookup.setdefault(row.get("IDEN", ""), row)
+    rank_rows = {row.get("IDEN", ""): row for row in parse_table("monsterranks")}
 
     for table, source_label in MONSTER_TABLES:
         for row in parse_table(table):
@@ -291,6 +380,15 @@ def build_monsters(hu: dict[str, str], en: dict[str, str], regions: dict[str, st
             if resistances:
                 details.append(["Ellenállások", resistances])
             details.append(["Rang", kind_label])
+            rank_row = rank_rows.get(rank_raw, {})
+            if rank_row:
+                factors = []
+                for label, col in RANK_FACTOR_FIELDS:
+                    value = rank_row.get(col, "")
+                    if value and value not in ("0", "0.0", "1", "1.0"):
+                        factors.append(f"{label} ×{value}")
+                if factors:
+                    details.append(["Rang szorzói", " · ".join(factors)])
             details.append(["Régió", group_display])
             if row.get("BHAV"):
                 details.append(["Viselkedés", row["BHAV"]])
@@ -299,18 +397,9 @@ def build_monsters(hu: dict[str, str], en: dict[str, str], regions: dict[str, st
             details.append(["Forrás", source_label])
 
             sections: list[dict] = []
-            skills: list[dict] = []
-            for token in row.get("SKLZ", "").split(","):
-                token = token.strip()
-                if not token:
-                    continue
-                if ":" in token:
-                    skill_id, count = token.split(":", 1)
-                    skills.append({"name": skill_id.strip(), "meta": f"{count.strip()}×"})
-                else:
-                    skills.append({"name": token})
+            skills = describe_monster_skills(row.get("SKLZ", ""), skill_lookup, hu, en)
             if skills:
-                sections.append({"title": "Képességek (kliens azonosító)", "items": skills})
+                sections.append({"title": "Képességek", "items": skills})
 
             summary_bits = [kind_label]
             if group_display != "Egyéb":

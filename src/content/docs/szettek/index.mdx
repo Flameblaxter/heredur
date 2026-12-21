@@ -1,0 +1,14 @@
+---
+title: Szettek
+description: Tárgy-szettek a játék klienséből – darabok, szett-bónuszok és a hozzájuk tartozó tárgyak.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A játék tárgy-szettei a kliens adataiból: a szett darabjai (a tárgyadatbázisból
+feloldott nevekkel és helyekkel) és a darabszámhoz kötött bónuszok. A szettek kaszt
+szerint csoportosítva jelennek meg.
+
+<EntityDatabase dataset="szettek" searchPlaceholder="Szett neve vagy azonosítója…" />
