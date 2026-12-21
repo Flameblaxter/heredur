@@ -10,6 +10,8 @@ cimkek:
   - event
   - teli
   - minta
+sidebar:
+  hidden: true
 tipus: event
 ---
 

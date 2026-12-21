@@ -1,0 +1,66 @@
+---
+/**
+ * Tárgy hover-kártya a wiki-hivatkozások tooltipjének mintájára.
+ * A szülő elemnek (`a.dso-itemlink` vagy `span.dso-itemlink`) kell tartalmaznia;
+ * a CSS (`.dso-itemlink:hover .dso-itemlink__card`) jeleníti meg, a lábléc
+ * szkriptje igazítja a viewporton belülre.
+ *
+ * Az adat az esemény-adatokból érkező tárgy-referencia (name, rarity, typeLabel,
+ * slotLabel, lvl, icon, desc, setLabel).
+ */
+interface Props {
+  item: any;
+  base?: string;
+}
+
+const { item, base = '' } = Astro.props;
+const iconUrl = item?.icon ? `${base}/media/icons/${item.icon}.webp` : '';
+const rarity = item?.rarity || 'common';
+
+const metaBits: string[] = [];
+const lvl = Array.isArray(item?.lvl) ? item.lvl : [0, 0];
+if (lvl[0] || lvl[1]) {
+  metaBits.push(
+    lvl[1] && lvl[1] !== lvl[0] ? `Szint: ${lvl[0]}–${lvl[1]}` : `Szint: ${lvl[0] || lvl[1]}`,
+  );
+}
+if (item?.slotLabel) metaBits.push(`Hely: ${item.slotLabel}`);
+if (item?.setLabel) metaBits.push(`Szett: ${item.setLabel}`);
+
+const rawDesc = String(item?.desc ?? '');
+const desc = rawDesc.length > 220 ? `${rawDesc.slice(0, 217).trimEnd()}…` : rawDesc;
+const hasTags = Boolean(item?.rarityLabel || item?.typeLabel);
+---
+
+<span class="dso-itemlink__card" role="tooltip">
+  <span class="dso-itemlink__head">
+    {
+      iconUrl && (
+        <img
+          class="dso-itemlink__icon"
+          src={iconUrl}
+          alt=""
+          width="40"
+          height="40"
+          loading="lazy"
+        />
+      )
+    }
+    <span class="dso-itemlink__titles">
+      <span class={`dso-itemlink__title dso-rarity-text--${rarity}`}>{item?.name}</span>
+      {
+        hasTags && (
+          <span class="dso-itemlink__tags">
+            {item?.rarityLabel && (
+              <span class={`dso-rarity dso-rarity--${rarity}`}>{item.rarityLabel}</span>
+            )}
+            {item?.typeLabel && <span class="dso-itemlink__type">{item.typeLabel}</span>}
+          </span>
+        )
+      }
+    </span>
+  </span>
+  {metaBits.length > 0 && <span class="dso-itemlink__meta">{metaBits.join(' · ')}</span>}
+  {desc && <span class="dso-itemlink__desc">{desc}</span>}
+  <span class="dso-itemlink__hint">Kattints a részletekhez →</span>
+</span>

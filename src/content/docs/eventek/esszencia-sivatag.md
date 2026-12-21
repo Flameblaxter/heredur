@@ -8,6 +8,8 @@ cimkek:
   - event
   - esszencia
   - doe
+sidebar:
+  hidden: true
 tipus: event
 eventId: desert_of_essences_02
 aliasok:

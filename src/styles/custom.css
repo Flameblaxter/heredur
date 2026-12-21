@@ -1681,3 +1681,225 @@ footer .meta {
   }
 }
 
+/* Esemény: több haladási sáv / több oldal fülei, változatok, tartalék ikonok */
+.dso-event [hidden] {
+  display: none !important;
+}
+.dso-event__bars {
+  margin-top: 0.6rem;
+}
+.dso-event__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0.3rem;
+}
+.dso-event__tabs--pages {
+  margin-bottom: 0.15rem;
+}
+.dso-event__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.75);
+  color: var(--dso-text-dim);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.dso-event__tab:hover {
+  border-color: var(--dso-bronze);
+  color: var(--dso-gold);
+}
+.dso-event__tab.is-active {
+  border-color: var(--dso-gold-soft);
+  background: linear-gradient(180deg, rgba(56, 43, 24, 0.95), rgba(30, 23, 13, 0.95));
+  color: var(--dso-gold);
+}
+.dso-event__tab-meta {
+  color: var(--dso-text-dim);
+  font-size: 0.68rem;
+}
+.dso-event__pagepanel {
+  position: relative;
+  padding: 0.35rem 0;
+}
+.dso-event__bubble-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-lg);
+  line-height: 1;
+}
+.dso-event__bubble-variants {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: #2a2114;
+  color: var(--dso-gold-soft);
+  font-size: 0.62rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.dso-event__tile-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-xl);
+  line-height: 1;
+}
+.dso-event__variants {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.dso-event__variants li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.6);
+  font-size: var(--sl-text-xs);
+}
+.dso-event__variants li.is-primary {
+  border-color: var(--dso-gold-soft);
+  background: linear-gradient(180deg, rgba(56, 43, 24, 0.9), rgba(30, 23, 13, 0.9));
+}
+.dso-event__variant-id {
+  color: var(--dso-text);
+  font-size: 0.72rem;
+}
+.dso-event__variant-meta {
+  color: var(--dso-text-dim);
+}
+.dso-event__variant-badge {
+  margin-inline-start: auto;
+  color: var(--dso-gold);
+  font-style: italic;
+}
+
+
+/* Eventek lista (EventList.astro): kártyák év szerinti csoportokban, visszamenőleges sorrendben */
+.dso-evlist {
+  margin: 1.25rem 0 2rem;
+}
+.dso-evlist__group {
+  margin-top: 1.5rem;
+}
+.dso-evlist__group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--dso-border-soft);
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-lg);
+  letter-spacing: 0.02em;
+}
+.dso-evlist__group-count {
+  color: var(--dso-text-dim);
+  font-family: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+}
+.dso-evlist__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 0.6rem;
+}
+.dso-evlist a.dso-evlist__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  height: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 3px solid var(--dso-bronze);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.75);
+  color: var(--dso-text);
+  text-decoration: none;
+}
+.dso-evlist a.dso-evlist__card:hover {
+  border-color: var(--dso-bronze);
+  border-inline-start-color: var(--dso-gold);
+  background: rgba(42, 33, 20, 0.9);
+}
+.dso-evlist__media {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: radial-gradient(circle at 50% 38%, #2a2114 0%, #120e09 78%);
+  box-shadow: inset 0 1px 0 rgba(236, 214, 115, 0.12);
+}
+.dso-evlist__img {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+.dso-evlist__img-fallback {
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-xl);
+  line-height: 1;
+}
+.dso-evlist__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.dso-evlist__title {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-base);
+  line-height: 1.25;
+}
+.dso-evlist__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.dso-evlist__desc {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  line-height: 1.45;
+}
+.dso-evlist__stats {
+  color: var(--dso-bronze);
+  font-size: var(--sl-text-xs);
+}
+
+

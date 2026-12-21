@@ -83,7 +83,9 @@ export default defineConfig({
         },
         {
           label: 'Eventek',
-          items: [{ label: 'Áttekintés', slug: 'eventek' }, { autogenerate: { directory: 'eventek' } }],
+          // Az események listája az Áttekintés oldalon érhető el (EventList.astro),
+          // az egyes eseményoldalak nem kerülnek az oldalsávba.
+          items: [{ label: 'Áttekintés', slug: 'eventek' }],
         },
         {
           label: 'Hasznos információk',

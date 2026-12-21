@@ -79,6 +79,8 @@ export const collections = {
         kasztId: z.enum(['warrior', 'ranger', 'mage', 'dwarf', 'necro']).optional(),
         /** Esemény azonosítója a kliens adataihoz (pl. desert_of_essences_02) */
         eventId: textString,
+        /** Esemény sorrendje (a generált eseményoldalak visszamenőleges időrendjéhez) */
+        sorrend: z.number().optional(),
         /** Stabil játék-ID a linkeléshez ([[targy:1234]] stb.) */
         jatekId: textString,
         /** Ikon útvonala a public mappából, pl. /media/ikonok/... */

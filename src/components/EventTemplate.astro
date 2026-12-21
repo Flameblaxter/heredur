@@ -1,8 +1,8 @@
----
+﻿---
 /**
  * Eseményoldal-sablon: a kliensből generált adatokból
  * (public/data/esemenyek/<id>.json) jeleníti meg az esemény leírását,
- * haladási sávját, jutalmait és a kapcsolódó tartalmakat – a megfelelő
+ * haladási sávjait, jutalmait és a kapcsolódó tartalmakat – a megfelelő
  * adatbázisokba mutató linkekkel (tárgyak, küldetések, teljesítmények, szörnyek).
  *
  * Az esemény oldalakon a MarkdownContent override (src/components/MarkdownContent.astro)
@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderGameText } from '../lib/game-text.mjs';
+import ItemCard from './ItemCard.astro';
 
 interface Props {
   eventId: string;
@@ -18,21 +19,35 @@ interface Props {
 
 const { eventId } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const dataPath = path.join(process.cwd(), 'public', 'data', 'esemenyek', `${eventId}.json`);
+const dataDir = path.join(process.cwd(), 'public', 'data', 'esemenyek');
 
 let data: any = null;
 try {
-  data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  data = JSON.parse(fs.readFileSync(path.join(dataDir, `${eventId}.json`), 'utf8'));
 } catch {
   data = null;
 }
+
+let allFamilies: any[] = [];
+try {
+  allFamilies = JSON.parse(fs.readFileSync(path.join(dataDir, 'families.json'), 'utf8')).families ?? [];
+} catch {
+  allFamilies = [];
+}
+
+const family = data
+  ? allFamilies.find((entry: any) =>
+      (entry.ids ?? []).some((id: string) => id.toLowerCase() === String(data.id).toLowerCase()),
+    ) ?? null
+  : null;
+const variants: any[] = family?.variants ?? [];
 
 const iconUrl = (icon: string) => `${base}/media/icons/${icon}.webp`;
 const itemUrl = (id: string) => `${base}/targyadatbazis/#item=${encodeURIComponent(id)}`;
 const entityUrl = (page: string, id: string) => `${base}/${page}/#${encodeURIComponent(id)}`;
 
 const numberFormat = new Intl.NumberFormat('hu-HU');
-const formatNumber = (value: number) => numberFormat.format(value ?? 0);
+const formatNumber = (value: number) => numberFormat.format(Number(value) || 0);
 
 const SOURCE_LABELS: Record<string, string> = {
   events: 'aktuális esemény',
@@ -40,42 +55,85 @@ const SOURCE_LABELS: Record<string, string> = {
   sales: 'akciós esemény',
 };
 
+const levelText = (level: any): string => {
+  const low = Number(level?.[0]) || 0;
+  const high = Number(level?.[1]) || 0;
+  if (!low && !high) return '';
+  if (high && high !== low) return `${low}–${high}. szint`;
+  return `${low || high}. szint`;
+};
+
 const levels: number[] = Array.isArray(data?.level) ? data.level : [0, 0];
-const levelLabel =
-  levels[0] || levels[1]
-    ? levels[1] && levels[1] !== levels[0]
-      ? `${levels[0]}–${levels[1]}. szint`
-      : `${levels[0] || levels[1]}. szint`
-    : '';
-const collectibles: any[] = data?.progress?.[0]?.collectibles ?? [];
+const levelLabel = levelText(levels);
+
+/** Gyűjthető tárgyak az összes sávból (egyedileg). */
+const collectibles: any[] = [];
+for (const bar of data?.progress ?? []) {
+  for (const collectible of bar.collectibles ?? []) {
+    if (!collectibles.some((entry: any) => entry.id === collectible.id)) {
+      collectibles.push(collectible);
+    }
+  }
+}
 
 /**
- * A haladási sáv(ok) oldalakra (page) bontva, küszöb szerint növekvő sorrendben –
+ * A haladási sávok oldalakra (page) bontva, küszöb szerint növekvő sorrendben –
  * a játékban a sáv alulról felfelé halad, a jutalmak váltakozva jobbra-balra.
+ * Egy eseménynek több sávja is lehet, egy sávnak pedig több oldala.
  */
-const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
-  const byPage = new Map<number, any[]>();
-  for (const step of bar.steps ?? []) {
-    const page = Number(step.page ?? 0);
-    if (!byPage.has(page)) byPage.set(page, []);
-    byPage.get(page)!.push(step);
-  }
-  const pages = [...byPage.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([page, steps]) => {
-      const sorted = [...steps].sort((a, b) => Number(a.threshold) - Number(b.threshold));
-      return {
-        page,
-        steps: sorted,
-        max: sorted.reduce((max, step) => Math.max(max, Number(step.threshold) || 0), 0),
-      };
-    });
-  return {
-    ...bar,
-    pages,
-    collectible: (bar.collectibles ?? [])[0] ?? null,
-  };
-});
+const progressBars: any[] = (data?.progress ?? [])
+  .map((bar: any, barIndex: number) => {
+    const stepsByPage = new Map<number, any[]>();
+    for (const step of bar.steps ?? []) {
+      const page = Number(step.page ?? 0);
+      if (!stepsByPage.has(page)) stepsByPage.set(page, []);
+      stepsByPage.get(page)!.push(step);
+    }
+    const currencyByPage = new Map<number, any[]>();
+    for (const entry of bar.currencies ?? []) {
+      const page = Number(entry.page ?? 0);
+      if (!currencyByPage.has(page)) currencyByPage.set(page, []);
+      currencyByPage.get(page)!.push(entry);
+    }
+    const pageIds = [...new Set([...stepsByPage.keys(), ...currencyByPage.keys()])].sort(
+      (a, b) => a - b,
+    );
+    const barCollectibles: any[] = bar.collectibles ?? [];
+    const pages = pageIds
+      .map((page) => {
+        const steps = [...(stepsByPage.get(page) ?? [])].sort(
+          (a, b) => Number(a.threshold) - Number(b.threshold),
+        );
+        const collectible =
+          barCollectibles.find((entry: any) => Number(entry.page) === page) ??
+          barCollectibles.find((entry: any) => Number(entry.page) === 0) ??
+          barCollectibles[0] ??
+          null;
+        return {
+          page,
+          steps,
+          currencies: currencyByPage.get(page) ?? [],
+          max: steps.reduce(
+            (max: number, step: any) => Math.max(max, Number(step.threshold) || 0),
+            0,
+          ),
+          collectible,
+        };
+      })
+      .filter((page: any) => page.steps.length > 0);
+    return {
+      ...bar,
+      barIndex,
+      pages,
+      stepCount: (bar.steps ?? []).length,
+      maxThreshold: pages.reduce((max: number, page: any) => Math.max(max, page.max), 0),
+    };
+  })
+  .filter((bar: any) => bar.pages.length > 0);
+
+const hasClassVariants = progressBars.some((bar: any) =>
+  bar.pages.some((page: any) => page.steps.some((step: any) => Number(step.classVariants) > 1)),
+);
 ---
 
 {
@@ -109,6 +167,7 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
           <p class="dso-event__tags">
             {data.categoryLabel && <span class="dso-skill__tag">{data.categoryLabel}</span>}
             {levelLabel && <span class="dso-skill__tag">{levelLabel}</span>}
+            {data.year > 0 && <span class="dso-skill__tag">{data.year}</span>}
             {data.source && (
               <span class="dso-skill__tag">{SOURCE_LABELS[data.source] ?? data.source}</span>
             )}
@@ -151,10 +210,14 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
             <tr>
               <th>Gyűjthető tárgy</th>
               <td>
-                {collectibles.map((collectible: any) => (
-                  <a class="dso-event__inline-item" href={itemUrl(collectible.id)}>
-                    {collectible.name}
-                  </a>
+                {collectibles.map((collectible: any, index: number) => (
+                  <>
+                    {index > 0 && ', '}
+                    <a class="dso-itemlink" href={itemUrl(collectible.id)}>
+                      {collectible.name}
+                      <ItemCard item={collectible} base={base} />
+                    </a>
+                  </>
                 ))}
               </td>
             </tr>
@@ -162,78 +225,144 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
         </tbody>
       </table>
 
+
       {progressBars.length > 0 && (
         <section class="dso-event__section">
           <h2 id="haladasi-sav">Haladási sáv</h2>
           <p class="dso-event__note">
             A játékhoz hasonlóan a sáv alulról felfelé halad: a buborékokon a jutalom mennyisége, a
             kis számok a hozzá tartozó küszöbök. A sáv alján a gyűjthető tárgy és a haladási pont
-            állása látszik (aktuális / maximum).
+            állása látszik (aktuális / maximum). A jutalomra húzva az egeret a tárgy kártyája
+            jelenik meg.
           </p>
-          {progressBars.map((bar: any) => (
-            <div class="dso-event__bar">
-              {bar.pages.map((page: any, pageIndex: number) => (
-                <div class="dso-event__track-wrap">
+          {hasClassVariants && (
+            <p class="dso-event__note">
+              A <strong>×N</strong> jelölés azt jelenti, hogy a jutalom mind az N kaszt számára külön
+              változatban jár (a kártya az egyik változatot mutatja).
+            </p>
+          )}
+          <div class="dso-event__bars" data-ev-tabs>
+            {progressBars.length > 1 && (
+              <div class="dso-event__tabs" role="tablist" aria-label="Haladási sávok">
+                {progressBars.map((bar: any, index: number) => (
+                  <button
+                    type="button"
+                    class={`dso-event__tab${index === 0 ? ' is-active' : ''}`}
+                    role="tab"
+                    aria-selected={index === 0 ? 'true' : 'false'}
+                    data-ev-tab={`bar-${index}`}
+                  >
+                    {index + 1}. sáv
+                    <span class="dso-event__tab-meta">{bar.stepCount} lépés</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {progressBars.map((bar: any, barIdx: number) => (
+              <div class="dso-event__barpanel" data-ev-panel={`bar-${barIdx}`} hidden={barIdx > 0}>
+                <div class="dso-event__bar" data-ev-tabs>
                   {bar.pages.length > 1 && (
-                    <p class="dso-event__bar-title">{pageIndex + 1}. sáv</p>
+                    <div
+                      class="dso-event__tabs dso-event__tabs--pages"
+                      role="tablist"
+                      aria-label="A sáv oldalai"
+                    >
+                      {bar.pages.map((page: any, pageIdx: number) => (
+                        <button
+                          type="button"
+                          class={`dso-event__tab${pageIdx === 0 ? ' is-active' : ''}`}
+                          role="tab"
+                          aria-selected={pageIdx === 0 ? 'true' : 'false'}
+                          data-ev-tab={`bar-${barIdx}-page-${pageIdx}`}
+                        >
+                          {pageIdx + 1}
+                        </button>
+                      ))}
+                    </div>
                   )}
-                  <span class="dso-event__rail" aria-hidden="true" />
-                  <ol class="dso-event__track" aria-label="A haladási sáv küszöbei és jutalmai">
-                    {page.steps.map((step: any, index: number) => (
-                      <li
-                        class={`dso-event__node dso-event__node--${index % 2 === 0 ? 'left' : 'right'}`}
-                      >
-                        <span class="dso-event__node-inner">
-                          <a
-                            class="dso-event__bubble"
-                            href={itemUrl(step.reward.id)}
-                            title={`${formatNumber(step.threshold)} ${bar.collectible?.name ?? 'pont'} → ${formatNumber(step.amount)} ${step.reward.name}`}
+                  {bar.pages.map((page: any, pageIdx: number) => (
+                    <div
+                      class="dso-event__pagepanel"
+                      data-ev-panel={`bar-${barIdx}-page-${pageIdx}`}
+                      hidden={pageIdx > 0}
+                    >
+                      <span class="dso-event__rail" aria-hidden="true" />
+                      <ol class="dso-event__track" aria-label="A haladási sáv küszöbei és jutalmai">
+                        {page.steps.map((step: any, index: number) => (
+                          <li
+                            class={`dso-event__node dso-event__node--${index % 2 === 0 ? 'left' : 'right'}`}
                           >
-                            {step.reward.icon && (
+                            <span class="dso-event__node-inner">
+                              <a
+                                class="dso-event__bubble dso-itemlink"
+                                href={itemUrl(step.reward.id)}
+                              >
+                                {step.reward.icon ? (
+                                  <img
+                                    class="dso-event__bubble-icon"
+                                    src={iconUrl(step.reward.icon)}
+                                    alt=""
+                                    width="48"
+                                    height="48"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <span class="dso-event__bubble-fallback" aria-hidden="true">
+                                    {String(step.reward.name || '?').slice(0, 1).toUpperCase()}
+                                  </span>
+                                )}
+                                <span class="dso-event__bubble-amount">
+                                  {formatNumber(step.amount)}
+                                </span>
+                                {Number(step.classVariants) > 1 && (
+                                  <span class="dso-event__bubble-variants">
+                                    {step.classVariants}×
+                                  </span>
+                                )}
+                                <ItemCard item={step.reward} base={base} />
+                              </a>
+                              <span class="dso-event__node-threshold">
+                                {formatNumber(step.threshold)}
+                              </span>
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+
+                      <p class="dso-event__bar-foot">
+                        {page.collectible ? (
+                          <>
+                            {page.collectible.icon && (
                               <img
-                                class="dso-event__bubble-icon"
-                                src={iconUrl(step.reward.icon)}
+                                class="dso-event__bar-collectible"
+                                src={iconUrl(page.collectible.icon)}
                                 alt=""
-                                width="48"
-                                height="48"
+                                width="32"
+                                height="32"
                                 loading="lazy"
                               />
                             )}
-                            <span class="dso-event__bubble-amount">
-                              {formatNumber(step.amount)}
+                            <span class="dso-event__bar-count">
+                              0 / {formatNumber(page.max)}
                             </span>
-                          </a>
-                          <span class="dso-event__node-threshold">
-                            {formatNumber(step.threshold)}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
+                            <a
+                              class="dso-event__bar-collectible-name dso-itemlink"
+                              href={itemUrl(page.collectible.id)}
+                            >
+                              {page.collectible.name}
+                              <ItemCard item={page.collectible} base={base} />
+                            </a>
+                          </>
+                        ) : (
+                          <span class="dso-event__bar-count">0 / {formatNumber(page.max)}</span>
+                        )}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              <p class="dso-event__bar-foot">
-                {bar.collectible?.icon && (
-                  <img
-                    class="dso-event__bar-collectible"
-                    src={iconUrl(bar.collectible.icon)}
-                    alt=""
-                    width="32"
-                    height="32"
-                    loading="lazy"
-                  />
-                )}
-                <span class="dso-event__bar-count">
-                  0 / {formatNumber(bar.pages[bar.pages.length - 1]?.max ?? 0)}
-                </span>
-                {bar.collectible && (
-                  <a class="dso-event__bar-collectible-name" href={itemUrl(bar.collectible.id)}>
-                    {bar.collectible.name}
-                  </a>
-                )}
-              </p>
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
@@ -241,18 +370,15 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
         <section class="dso-event__section">
           <h2 id="jutalmak">Lehetséges jutalmak</h2>
           <p class="dso-event__note">
-            Az eseményhez a kliensben kapcsolt tárgyak – kattints a tárgyadatbázisban a részletekért.
+            Az eseményhez a kliensben kapcsolt tárgyak – kattints a tárgyadatbázisban a részletekért,
+            vagy húzd rá az egeret a kártyához.
           </p>
           <ul class="dso-event__items">
             {data.rewards.map((item: any) => (
               <li>
-                <a
-                  class="dso-event__item"
-                  href={itemUrl(item.id)}
-                  title={`${item.name}${item.typeLabel ? ` – ${item.typeLabel}` : ''}`}
-                >
+                <a class="dso-event__item dso-itemlink" href={itemUrl(item.id)}>
                   <span class="dso-event__tile">
-                    {item.icon && (
+                    {item.icon ? (
                       <img
                         class="dso-event__tile-icon"
                         src={iconUrl(item.icon)}
@@ -261,6 +387,10 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
                         height="56"
                         loading="lazy"
                       />
+                    ) : (
+                      <span class="dso-event__tile-fallback" aria-hidden="true">
+                        {String(item.name || '?').slice(0, 1).toUpperCase()}
+                      </span>
                     )}
                   </span>
                   <span class={`dso-event__tile-name dso-rarity-text--${item.rarity || 'common'}`}>
@@ -269,6 +399,7 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
                   <span class="dso-event__tile-meta">
                     {[item.classLabel, item.typeLabel, item.slotLabel].filter(Boolean).join(' · ')}
                   </span>
+                  <ItemCard item={item} base={base} />
                 </a>
               </li>
             ))}
@@ -277,9 +408,62 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
       )}
 
 
+      {variants.length > 1 && (
+        <section class="dso-event__section">
+          <h2 id="valtozatok">
+            Változatok <span class="dso-event__count">({variants.length})</span>
+          </h2>
+          <p class="dso-event__note">
+            A kliensben több, ugyanilyen nevű változat tartozik az eseményhez. Az oldal a
+            legtartalmasabbat mutatja, a többi változat adatai itt láthatók.
+          </p>
+          <ul class="dso-event__variants">
+            {variants.map((variant: any) => (
+              <li class={variant.id === data.id ? 'is-primary' : ''}>
+                <code class="dso-event__variant-id">{variant.id}</code>
+                <span class="dso-event__variant-meta">
+                  {[
+                    levelText(variant.level),
+                    variant.counts?.progressSteps ? `${variant.counts.progressSteps} lépés` : '',
+                    variant.counts?.rewards ? `${variant.counts.rewards} jutalom` : '',
+                    variant.counts?.achievements ? `${variant.counts.achievements} teljesítmény` : '',
+                    variant.year ? `${variant.year}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {variant.id === data.id && (
+                  <span class="dso-event__variant-badge">ez az oldal</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.maps?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="terkepek">
+            Érintett térképek <span class="dso-event__count">({data.maps.length})</span>
+          </h2>
+          <details class="dso-event__details">
+            <summary>Térképek megjelenítése</summary>
+            <ul class="dso-event__links dso-event__links--grid">
+              {data.maps.map((map: any) => (
+                <li>
+                  <a href={entityUrl('terkep-kazamata', map.id)}>{map.name}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
       {data.quests?.length > 0 && (
         <section class="dso-event__section">
-          <h2 id="kuldetesek">Kapcsolódó küldetések</h2>
+          <h2 id="kuldetesek">
+            Kapcsolódó küldetések <span class="dso-event__count">({data.quests.length})</span>
+          </h2>
           <ul class="dso-event__links">
             {data.quests.map((quest: any) => (
               <li>
@@ -329,8 +513,8 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
       )}
 
       <p class="dso-event__source">
-        Az adatok a játék klienséből generálódnak (events.ert, event_progressbar.ert,
-        db.event.xml).{data.source && ` A kliens szerint ez egy ${SOURCE_LABELS[data.source] ?? data.source}.`}
+        Az adatok a játék klienséből generálódnak (events.ert, event_progressbar.ert, db.event.xml).
+        {data.source && ` A kliens szerint ez egy ${SOURCE_LABELS[data.source] ?? data.source}.`}
       </p>
     </div>
   ) : (
@@ -338,3 +522,38 @@ const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
   )
 }
 
+<script>
+  /**
+   * Fülek a haladási sávokhoz és azok oldalaihoz: a `[data-ev-tabs]` csoportban a
+   * `[data-ev-tab]` gombok a hozzájuk tartozó `[data-ev-panel]` paneleket váltják.
+   * A panel-azonosítók egyediek (`bar-0`, `bar-0-page-3`), így a beágyazott fülek is
+   * egymástól függetlenül működnek.
+   */
+  function setupEventTabs() {
+    const groupOf = (node: Element) => node.closest('[data-ev-tabs]');
+
+    const activate = (group: Element, targetId: string) => {
+      const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-ev-tab]')).filter(
+        (button) => groupOf(button) === group,
+      );
+      for (const button of buttons) {
+        const selected = button.dataset.evTab === targetId;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        const panel = group.querySelector<HTMLElement>(`[data-ev-panel="${button.dataset.evTab}"]`);
+        if (panel) panel.hidden = !selected;
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const button = target?.closest<HTMLButtonElement>('[data-ev-tab]');
+      if (!button) return;
+      const group = groupOf(button);
+      if (!group || !button.dataset.evTab) return;
+      activate(group, button.dataset.evTab);
+    });
+  }
+
+  setupEventTabs();
+</script>

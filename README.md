@@ -305,6 +305,7 @@ python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
 python tools/build_event_data.py       # -> public/data/esemenyek
+python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
 ```
 
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
@@ -318,22 +319,44 @@ tábláiból, valamint a `db.event.xml` szövegeiből a `tools/build_event_data.
 állít elő; ezeket az `EventTemplate.astro` jeleníti meg az esemény oldalán.
 
 - `public/data/esemenyek/index.json` – a 389 esemény összefoglalója (név, kategória,
-  szinttartomány, ikon, darabszámok).
+  szinttartomány, ikon, darabszámok, év, sorrend, család).
+- `public/data/esemenyek/families.json` – az **oldalra kerülő** események családokba
+  (azonos című változatok) rendezve: fő változat (`primaryId`), változatok listája, év,
+  hónap, sorrend, összefoglaló. Egy család = egy oldal.
 - `public/data/esemenyek/<id>.json` – egy esemény teljes adata: leírás (a kliens `Progress`
   szövege a játék színkódjaival), kategória (`EVCA`), szinttartomány, banner/ikon,
-  haladási sáv (gyűjthető tárgy + küszöbök és jutalmak), jutalom-tárgyak (`AVIT`),
-  belépési helyszín (`TETA`), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`)
-  és szörnyek (`CMET` előtag alapján).
-- Az esemény oldal (`src/content/docs/eventek/<slug>.md`) frontmatterében az `eventId`
-  mező adja meg, melyik kliens-adatot jelenítse meg a sablon (pl.
-  `src/content/docs/eventek/esszencia-sivatag.md` → `eventId: desert_of_essences_02`).
-- A sablon a játékbeli eseményablak mintájára jeleníti meg a **haladási sávot**
-  (függőleges sín, váltakozva jobbra-balra lévő jutalom-buborékok a mennyiséggel, alattuk
-  a küszöb, a sáv alján a gyűjthető tárgy és a `0 / max` pontállás), a **lehetséges
-  jutalmakat** pedig ikonos csempékként.
+  haladási sávok (gyűjthető tárgy + küszöbök és jutalmak, oldalakra bontva), jutalom-tárgyak
+  (`AVIT`, leírással és szettnévvel a hover-kártyához), belépési helyszín (`TETA`), térképek
+  (`EXMP`), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`) és szörnyek (`CMET`).
+
+**Mely események kapnak oldalt?** Csak a kliens aktuális eseménytáblájából (`events.ert`)
+származó, látható események: a `SILENT` (rejtett/technikai) sorok, a régi események
+(`events_legacy.ert`, `events_sales.ert`) és a **Tél ünnepe** család kimarad. A kliens nem
+tárol dátumokat, ezért a „legutóbbi változás” becslése az esemény saját tartalmában
+(azonosító, jutalmak, küldetések, szörnyek, teljesítmények) talált legfrissebb évszámon
+alapul (2023 előtti évjelölésű azonosító → régi esemény). A visszamenőleges időrendhez az
+évszám és szezonális eseményeknél a szezon (hónap) adja a `sorrend` értéket; a
+teljesítmény-kategórián (`ACCA`) osztozó események átveszik egymás évszámát.
+
+- `tools/build_event_pages.py` a `families.json` alapján létrehozza a
+  `src/content/docs/eventek/<slug>.md` oldalakat (`eventId`, `sorrend`, `generated: true`,
+  `sidebar: hidden: true`). A kézzel szerkesztett oldalakat (pl.
+  `esszencia-sivatag.md` → `eventId: desert_of_essences_02`, `teli-fesztival.md`) nem írja
+  felül; a korábban generált, már nem létező események oldalait törli.
+- Az `Eventek` nyitóoldal (`EventList.astro`) a `families.json` és a tartalomgyűjtemény
+  alapján kártyákat jelenít meg, **év szerinti csoportokban, visszamenőleges sorrendben**
+  (a kézzel szerkesztett oldalak a `kezdet` dátumuk szerint sorolódnak be).
+- A sablon (`EventTemplate.astro`) a játékbeli eseményablak mintájára jeleníti meg a
+  **haladási sávokat**: függőleges sín, váltakozva jobbra-balra lévő jutalom-buborékok a
+  mennyiséggel, alattuk a küszöb, a sáv alján az oldal gyűjthető tárgya és a `0 / max`
+  pontállás. Egy eseménynek **több sávja** és egy sávnak **több oldala** lehet – ezeket
+  fülek váltják. A **lehetséges jutalmak** ikonos csempékként jelennek meg.
+- A haladási sávok jutalmain, a jutalom-csempéken és a gyűjthető tárgyakon **hoverre a
+  tárgy kártyája** (tooltip) jelenik meg (`ItemCard.astro`, a wiki-hivatkozások kártyájának
+  stílusával, leírással és szettnévvel) – minden eseményoldalon.
 - A sablon minden hivatkozást a meglévő adatbázisokba tesz: tárgyak →
   `/targyadatbazis/#item=<ID>`, küldetések → `/kuldetesek/#<ID>`, teljesítmények →
-  `/teljesitmenyek/#<ID>`, szörnyek → `/szornyek/#<ID>`, helyszín →
+  `/teljesitmenyek/#<ID>`, szörnyek → `/szornyek/#<ID>`, helyszín/térképek →
   `/terkep-kazamata/#<ID>`.
 - Az esemény ikonjai/bannerjei a `textures/ui_event/…` textúrákból WebP-ként kerülnek a
   `public/media/icons/` mappába (a közös ikon-manifest részeként).

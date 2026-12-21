@@ -5,8 +5,12 @@ sidebar:
   hidden: true
 ---
 
-import CollectionList from '../../../components/CollectionList.astro';
+import EventList from '../../../components/EventList.astro';
 
-Ismétlődő és időszakos események: mikor, hol és mit érdemes vele kezdeni.
+Ismétlődő és időszakos események a játék klienséből származó adatokból: leírás, haladási
+sáv(ak), jutalmak és a kapcsolódó tartalmak. Az események visszamenőleges időrendben
+követik egymást (a kliens nem tárol dátumokat, ezért az esemény saját tartalmában talált
+legfrissebb évszám – és szezonális eseményeknél a szezon – alapján).
 
-<CollectionList folder="eventek" />
+<EventList />
+

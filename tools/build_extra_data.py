@@ -114,6 +114,11 @@ def item_meta() -> dict:
                 for entry in data.get("rarities", [])
                 if isinstance(entry, dict) and entry.get("id")
             },
+            "sets": {
+                set_id: (set_data.get("name") or "")
+                for set_id, set_data in (data.get("sets") or {}).items()
+                if isinstance(set_data, dict)
+            },
         }
     return _item_meta
 

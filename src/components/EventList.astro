@@ -1,0 +1,145 @@
+---
+/**
+ * Az Eventek gyűjtemény nyitóoldalának listája.
+ *
+ * A kliensből generált eseményeket (public/data/esemenyek/families.json) csoportosítja
+ * év szerint, visszamenőleges időrendben – a kliens nem tárol dátumokat, ezért az
+ * esemény saját tartalmában (azonosító, jutalmak, küldetések, teljesítmények) talált
+ * legfrissebb évszám az irányadó, a szezonális eseményeknél hónap-becsléssel. A kézzel
+ * szerkesztett oldalak (pl. A tél ünnepe) a `kezdet` dátumuk szerint sorolódnak be.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+let families: any[] = [];
+try {
+  const raw = fs.readFileSync(
+    path.join(process.cwd(), 'public', 'data', 'esemenyek', 'families.json'),
+    'utf8',
+  );
+  families = JSON.parse(raw).families ?? [];
+} catch {
+  families = [];
+}
+
+const familyByEventId = new Map<string, any>();
+for (const family of families) {
+  for (const id of family.ids ?? []) familyByEventId.set(String(id).toLowerCase(), family);
+}
+
+const levelText = (level: any): string => {
+  const low = Number(level?.[0]) || 0;
+  const high = Number(level?.[1]) || 0;
+  if (!low && !high) return '';
+  if (high && high !== low) return `${low}–${high}. szint`;
+  return `${low || high}. szint`;
+};
+
+const entries = (await getCollection('docs')).filter(
+  (entry) => entry.id.startsWith('eventek/') && !entry.id.endsWith('/index'),
+);
+
+const cards = entries
+  .map((entry) => {
+    const data: any = entry.data;
+    const family = data.eventId
+      ? familyByEventId.get(String(data.eventId).toLowerCase()) ?? null
+      : null;
+    const kezdet = String(data.kezdet ?? '');
+    const dateYear = kezdet ? Number(kezdet.slice(0, 4)) || 0 : 0;
+    const dateMonth = kezdet ? Number(kezdet.slice(5, 7)) || 0 : 0;
+    const year = family?.year || dateYear || 0;
+    const month = family?.month || dateMonth || 0;
+    const counts = family?.counts ?? null;
+    return {
+      href: `${base}/${entry.id}/`,
+      title: data.title as string,
+      description: (data.description ?? '') as string,
+      categoryLabel: (family?.categoryLabel ?? '') as string,
+      levelLabel: levelText(family?.level ?? null),
+      media: (family?.banner || family?.icon || data.ikon || '') as string,
+      year,
+      sort: year ? year * 100 + month : month,
+      steps: Number(counts?.progressSteps ?? 0),
+      rewards: Number(counts?.rewards ?? 0),
+      variants: (family?.variants?.length ?? 1) as number,
+    };
+  })
+  .sort((a, b) => b.sort - a.sort || a.title.localeCompare(b.title, 'hu'));
+
+const groups = new Map<number, typeof cards>();
+for (const card of cards) {
+  const key = card.year || 0;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key)!.push(card);
+}
+const orderedGroups = [...groups.entries()].sort((a, b) => b[0] - a[0]);
+const groupLabel = (year: number) => (year ? `${year}` : 'Ismétlődő és állandó események');
+---
+
+{
+  cards.length === 0 ? (
+    <p class="dso-collection-empty">Még nincsenek bejegyzések ebben a gyűjteményben.</p>
+  ) : (
+    <div class="dso-evlist">
+      {orderedGroups.map(([year, group]) => (
+        <section class="dso-evlist__group">
+          <h2 class="dso-evlist__group-title">
+            {groupLabel(year)}{' '}
+            <span class="dso-evlist__group-count">{group.length} esemény</span>
+          </h2>
+          <ul class="dso-evlist__grid">
+            {group.map((card) => (
+              <li>
+                <a class="dso-evlist__card" href={card.href}>
+                  <span class="dso-evlist__media">
+                    {card.media ? (
+                      <img
+                        class="dso-evlist__img"
+                        src={`${base}/media/icons/${card.media}.webp`}
+                        alt=""
+                        width="64"
+                        height="64"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span class="dso-evlist__img-fallback" aria-hidden="true">
+                        {card.title.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                  </span>
+                  <span class="dso-evlist__body">
+                    <span class="dso-evlist__title">{card.title}</span>
+                    <span class="dso-evlist__tags">
+                      {card.categoryLabel && <span class="dso-skill__tag">{card.categoryLabel}</span>}
+                      {card.levelLabel && <span class="dso-skill__tag">{card.levelLabel}</span>}
+                      {card.variants > 1 && (
+                        <span class="dso-skill__tag">{card.variants} változat</span>
+                      )}
+                    </span>
+                    {card.description && (
+                      <span class="dso-evlist__desc">{card.description}</span>
+                    )}
+                    {(card.steps > 0 || card.rewards > 0) && (
+                      <span class="dso-evlist__stats">
+                        {[
+                          card.steps > 0 ? `${card.steps} lépés` : '',
+                          card.rewards > 0 ? `${card.rewards} jutalom` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    )}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
