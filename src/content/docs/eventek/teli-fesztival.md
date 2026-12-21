@@ -33,6 +33,23 @@ Az esemény során lehetőség van [[targy:event_chr_craftingcake_gingerbreadman
 
 Amennyiben megvannak az összetevők, a fenyőfában lévő munkapadon tudod összeállítani.
 
+## Téli ékkő
+
+Az esemény során megszerezhető a Téli ékkő amely minden kasznak egyedi tulajdonságokat adó ékkövet ad:
+
+- Sárkányharcos: [[targy:jewel_buff_xmas_event_warrior]]
+- Kalandvadász: [[targy:jewel_buff_xmas_event_ranger]]
+- Körmágus: [[targy:jewel_buff_xmas_event_mage]]
+- Törpemester: [[targy:jewel_buff_xmas_event_dwarf]]
+- Lélekmágus: Nem elérhető
+
+Az ékkövek elkészítéséhez az alábbi összetevőkre lesz szükséged.
+
+- 3x [[targy:e_chr_ingredient_challenge]]  - a 3db Kranparusz rémségei haladási sáv utolsó jutalma.
+- [[targy:e_chr_ingredient_present]]  - a nagy karácsonyi dobozból nyitható. (2500 [[targy:e_chr_big_present_coin_key_01]])
+- [[targy:e_chr_ingredient_progress]] - a fő event utolsó sávjának tetejének jutalma.
+- [[targy:e_chr_ingredient_shop]] - 50 [[targy:e_chr_frost_coins]]-ért vásárolható Phestosnál - Kingshillben.
+
 ## 2026 - Új ékkő: Tél ünnepe ékkő
 
 Az esemény során megszerezhető az új  [[targy:jewel_chillingly_cold_2026]]. 
