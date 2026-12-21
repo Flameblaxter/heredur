@@ -37,16 +37,16 @@ collections:
     create: true
     fields:
       - { name: title, label: Cím, widget: string }
-      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
-      - { name: aliasok, label: Alternatív címek (wiki-linkhez), widget: list, required: false }
+      - { name: aliasok, label: Alternatív címek a wiki-linkhez, widget: list, required: false }
       - name: tipus
         label: Típus
         widget: select
         required: false
         default: wiki
         options: [wiki, utmutato, targy, kuldetes, szorny, terkep, npc, hir, gyik]
-      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - name: allapot
         label: Állapot
         widget: select
@@ -62,16 +62,16 @@ collections:
     create: true
     fields:
       - { name: title, label: Cím, widget: string }
-      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
-      - { name: aliasok, label: Alternatív címek (wiki-linkhez), widget: list, required: false }
+      - { name: aliasok, label: Alternatív címek a wiki-linkhez, widget: list, required: false }
       - name: tipus
         label: Típus
         widget: select
         required: false
         default: utmutato
         options: [utmutato, wiki, gyik]
-      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - name: allapot
         label: Állapot
         widget: select
@@ -87,17 +87,17 @@ collections:
     create: true
     fields:
       - { name: title, label: Név, widget: string }
-      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
-      - { name: aliasok, label: Alternatív nevek (wiki-linkhez), widget: list, required: false }
+      - { name: aliasok, label: Alternatív nevek a wiki-linkhez, widget: list, required: false }
       - { name: jatekId, label: Játék-ID, widget: string, required: false }
-      - { name: ikon, label: Ikon útvonala (pl. /media/...), widget: string, required: false }
+      - { name: ikon, label: Ikon útvonala – pl. /media/..., widget: string, required: false }
       - name: nehezseg
         label: Ritkaság
         widget: select
         required: false
         options: [common, uncommon, magic, rare, epic, unique]
-      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - name: allapot
         label: Állapot
         widget: select
@@ -113,7 +113,7 @@ collections:
         file: /src/content/docs/gyik.md
         fields:
           - { name: title, label: Cím, widget: string }
-          - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+          - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
           - { name: cimkek, label: Címkék, widget: list, required: false }
-          - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+          - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
           - { name: body, label: Tartalom, widget: markdown }
