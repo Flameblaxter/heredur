@@ -429,7 +429,12 @@ const iconBase = `${base}/media/icons`;
       }
 
       const idLine = el('p', 'dso-itemdb__id');
-      idLine.append(el('span', 'dso-itemdb__detail-label', 'Játék-ID: '), el('code', '', item.id));
+      idLine.append(
+        el('span', 'dso-itemdb__detail-label', 'Játék-ID: '),
+        el('code', '', item.id),
+        el('span', 'dso-itemdb__detail-label', ' • Hivatkozás: '),
+        el('code', '', `[[targy:${item.id}]]`),
+      );
       nodes.push(idLine);
 
       nodes.push(
@@ -567,7 +572,12 @@ const iconBase = `${base}/media/icons`;
       await setGroup(initialGroup);
 
       if (location.hash.startsWith('#item=')) {
-        selectItem(decodeURIComponent(location.hash.slice(6)));
+        await selectItem(decodeURIComponent(location.hash.slice(6)));
+        // Deep linkről érkezve (pl. [[targy:...]] hivatkozásból) görgessünk a blokkhoz,
+        // hogy a kiválasztott tárgy részletpanelje látható legyen.
+        if (!window.matchMedia('(max-width: 56rem)').matches) {
+          root.scrollIntoView({ block: 'start' });
+        }
       }
     }
 

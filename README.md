@@ -72,8 +72,9 @@ A tartalommezők (minden gyűjtemény `body` mezője) közös eszköztár-beáll
 - **Formázás:** félkövér, dőlt, áthúzott, inline kód, hivatkozás.
 - **Kiemelt doboz** (saját gomb) – Starlight-aside: `:::tip[Cím] … :::` típusokkal
   (Megjegyzés / Tipp / Figyelem / Veszély) és opcionális címmel.
-- **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`; a meglévő
-  wiki-linkek a szerkesztőben kattintható chipekként jelennek meg.
+- **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`, tárgyhoz
+  `[[targy:<játék-ID>]]`; a meglévő wiki-linkek a szerkesztőben kattintható chipekként
+  jelennek meg.
 - **Táblázat**, **Elválasztó vonal**, **Kép**, **Kódblokk** – a Beszúrás menüből, illetve
   a kép külön gombként.
 
@@ -120,10 +121,18 @@ A Markdown/MDX tartalomban a következő szintaxis működik:
 | `[[Heredúr]]` | link a cím vagy az `aliasok` alapján |
 | `[[Heredúr\|a sárkány]]` | saját felirat |
 | `[[Kezdő útmutató#Első lépések]]` | szakaszra mutató link |
-| `[[targy:...]]` / `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
+| `[[targy:gem_amethyst_a]]` | tárgy a Tárgyadatbázisban, játék-ID alapján (felirat: a tárgy neve) |
+| `[[targy:gem_amethyst_a\|Ametiszt]]` | tárgy saját felirattal |
+| `[[targy:Aranyozott lóhere]]` | tárgy név alapján, ha a név egyértelmű |
+| `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
 
 Az ismeretlen cél „törött linkként” (szaggatott, pirosas) jelenik meg, és a build naplójában
-figyelmeztetés jelzi. A frontmatterben használható mezők: `title`, `description`, `cimkek`,
+figyelmeztetés jelzi. A tárgyhivatkozások (`targy:` előtag) a generált
+`public/data/targyadatbazis/*.json` adatokból oldódnak fel, és a
+`/targyadatbazis/#item=<játék-ID>` horgonyra mutatnak (a részletpanel megnyitja a tárgyat).
+Ha egy tárgynév több tárgyra is illik, a build figyelmeztet, és a játék-ID-t kell használni
+(a játék-ID és a kész `[[targy:…]]` hivatkozás a tárgy részletpanelének alján látható).
+A frontmatterben használható mezők: `title`, `description`, `cimkek`,
 `aliasok`, `tipus`, `jatekId`, `ikon`, `nehezseg`, `allapot`, `frissitve`, `generated`.
 
 ## Képek és videók a kliensből

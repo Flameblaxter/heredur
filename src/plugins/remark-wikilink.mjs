@@ -6,21 +6,31 @@
  *   [[Heredúr|a sárkány]]      – saját felirat
  *   [[Heredúr#Támadások]]      – szakaszra mutató hivatkozás
  *   [[Heredúr#Támadások|támadásai]]
+ *   [[targy:gem_amethyst_a]]   – tárgy a Tárgyadatbázisban (játék-ID alapján)
+ *   [[targy:gem_amethyst_a|Ametiszt]] – tárgy saját felirattal
+ *   [[targy:Aranyozott lóhere]] – tárgy név alapján, ha a név egyértelmű
  *
  * A feloldáshoz a `src/content/docs` mappában lévő oldalak frontmatterét olvassa
- * (title, slug, aliasok, jatekId). Az ismeretlen célt jelölt „törött linkként”
- * jeleníti meg, és figyelmeztetést ír a build logba.
+ * (title, slug, aliasok, jatekId), a `targy:` előtagú hivatkozásokhoz pedig a
+ * generált tárgyadatokat (`public/data/targyadatbazis/*.json`). Az ismeretlen célt
+ * jelölt „törött linkként” jeleníti meg, és figyelmeztetést ír a build logba.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { normalizeBase } from './remark-dso-links.mjs';
 
 const DEFAULT_CONTENT_DIR = 'src/content/docs';
+const DEFAULT_ITEMS_DIR = 'public/data/targyadatbazis';
 const LINK_RE = /(!?)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g;
+const ITEM_PREFIX_RE = /^(?:targy|tárgy)\s*:\s*(.+)$/i;
 
 /** @type {Map<string, { url: string, file: string }> | null} */
 let linkIndex = null;
 let indexSignature = '';
+
+/** @type {{ byId: Map<string, { id: string, name: string, url: string }>, byName: Map<string, Set<string>> } | null} */
+let itemIndex = null;
+let itemSignature = '';
 
 /** Ékezet-tűrő, kisbetűs kulcs (Heredúr → heredur, "A sárkány" → a-sarkany). */
 function normalizeKey(value) {
@@ -126,6 +136,110 @@ function getIndex(contentDir, base) {
   return linkIndex;
 }
 
+/**
+ * Tárgy-index a generált adatbázisból (`public/data/targyadatbazis/index.json` +
+ * csoportonkénti JSON-ok): játék-ID és név szerinti feloldáshoz.
+ */
+function buildItemIndex(itemsDir, base) {
+  const byId = new Map();
+  const byName = new Map();
+  const indexPath = path.join(itemsDir, 'index.json');
+  if (!fs.existsSync(indexPath)) return { byId, byName };
+
+  let meta;
+  try {
+    meta = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  } catch {
+    return { byId, byName };
+  }
+
+  const registerName = (name, id) => {
+    const key = normalizeKey(name);
+    if (!key) return;
+    if (!byName.has(key)) byName.set(key, new Set());
+    byName.get(key).add(id);
+  };
+
+  for (const group of meta.groups ?? []) {
+    const file = path.join(itemsDir, `${group.id}.json`);
+    if (!fs.existsSync(file)) continue;
+    let records;
+    try {
+      records = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      continue;
+    }
+    for (const record of records) {
+      if (!record || !record.id) continue;
+      byId.set(String(record.id).toLowerCase(), {
+        id: record.id,
+        name: record.name || record.id,
+        url: `${base}/targyadatbazis/#item=${encodeURIComponent(record.id)}`,
+      });
+      registerName(record.name, record.id);
+      if (record.nameEn) registerName(record.nameEn, record.id);
+    }
+  }
+  return { byId, byName };
+}
+
+function getItemIndex(itemsDir, base) {
+  const files = fs.existsSync(itemsDir)
+    ? fs
+        .readdirSync(itemsDir)
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+        .map((name) => path.join(itemsDir, name))
+    : [];
+  const signature = files
+    .map((file) => {
+      const stat = fs.statSync(file);
+      return `${file}:${stat.mtimeMs}:${stat.size}`;
+    })
+    .join('|');
+  if (!itemIndex || signature !== itemSignature) {
+    itemIndex = buildItemIndex(itemsDir, base);
+    itemSignature = signature;
+  }
+  return itemIndex;
+}
+
+/**
+ * A Starlight remark-directive pluginja a `[[targy:...]]` hivatkozások `:név` részét
+ * `textDirective` csomóponttá alakítja (pl. `[[targy` + `:gem_amethyst_a` + `]]`).
+ * Itt visszafűzzük őket egyetlen szövegcsonóppá, hogy a wiki-hivatkozás feloldható legyen.
+ */
+function mergeWikilinkDirectives(node) {
+  if (!node || typeof node !== 'object' || !Array.isArray(node.children)) return;
+  const children = node.children;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    if (child?.type !== 'textDirective') {
+      mergeWikilinkDirectives(child);
+      continue;
+    }
+    const prev = children[i - 1];
+    const next = children[i + 1];
+    if (
+      !prev ||
+      prev.type !== 'text' ||
+      !next ||
+      next.type !== 'text' ||
+      !/\[\[\s*(?:targy|tárgy)\s*$/i.test(prev.value)
+    ) {
+      continue;
+    }
+    const inner = child.children?.length
+      ? '[' + child.children.map((c) => c.value ?? '').join('') + ']'
+      : '';
+    children.splice(i - 1, 3, {
+      type: 'text',
+      value: `${prev.value}:${child.name ?? ''}${inner}${next.value}`,
+    });
+    i -= 2; // az összefűzött szövegcsonóptól folytatjuk
+  }
+}
+
 /** Címsorból horgony (a Starlight/GitHub-sluggerhez hasonló, egyszerűsített változat). */
 function toAnchor(heading) {
   return heading.trim().toLowerCase().replace(/\s+/g, '-');
@@ -146,26 +260,42 @@ function splitWikilinks(value, resolve) {
     lastIndex = match.index + full.length;
 
     const target = rawTarget.trim();
-    const label = (rawLabel ?? (rawHeading ? `${target} > ${rawHeading}` : target)).trim();
     const entry = resolve(target);
 
-    if (!entry) {
-      console.warn(`[wikilink] ismeretlen cél: "${target}"`);
+    if (!entry || entry.error) {
+      const label = (rawLabel ?? (rawHeading ? `${target} > ${rawHeading}` : target)).trim();
+      const ambiguous = entry?.error === 'ambiguous';
+      if (ambiguous) {
+        console.warn(
+          `[wikilink] nem egyedi tárgynév: "${target}" (${entry.count} találat) – használd a játék-ID-t, pl. [[targy:${entry.example}]]`,
+        );
+      } else {
+        console.warn(`[wikilink] ismeretlen cél: "${target}"`);
+      }
       nodes.push({
         type: 'link',
         url: '#',
-        title: `Hiányzó szócikk: ${target}`,
+        title: ambiguous ? `Nem egyedi tárgynév: ${target}` : `Hiányzó szócikk: ${target}`,
         data: { hProperties: { className: ['dso-wikilink', 'dso-wikilink--missing'] } },
         children: [{ type: 'text', value: label }],
       });
       continue;
     }
 
-    const anchor = rawHeading ? '#' + toAnchor(rawHeading) : '';
+    const isItem = entry.kind === 'item';
+    const label = (
+      rawLabel ??
+      (isItem ? entry.name : rawHeading ? `${target} > ${rawHeading}` : target)
+    ).trim();
+    const anchor = isItem || !rawHeading ? '' : '#' + toAnchor(rawHeading);
     nodes.push({
       type: 'link',
       url: entry.url + anchor,
-      data: { hProperties: { className: ['dso-wikilink'] } },
+      data: {
+        hProperties: {
+          className: isItem ? ['dso-wikilink', 'dso-wikilink--item'] : ['dso-wikilink'],
+        },
+      },
       children: [{ type: 'text', value: label }],
     });
   }
@@ -176,15 +306,39 @@ function splitWikilinks(value, resolve) {
 }
 
 /**
- * @param {{ base?: string, contentDir?: string }} [options]
+ * @param {{ base?: string, contentDir?: string, itemsDir?: string }} [options]
  */
 export default function remarkWikilink(options = {}) {
   const base = normalizeBase(options.base);
   const contentDir = path.resolve(process.cwd(), options.contentDir ?? DEFAULT_CONTENT_DIR);
+  const itemsDir = path.resolve(process.cwd(), options.itemsDir ?? DEFAULT_ITEMS_DIR);
 
   const transformer = (tree) => {
+    mergeWikilinkDirectives(tree);
     const index = getIndex(contentDir, base);
-    const resolve = (target) => index.get(normalizeKey(target)) ?? null;
+    const items = getItemIndex(itemsDir, base);
+
+    const resolve = (target) => {
+      const itemMatch = ITEM_PREFIX_RE.exec(target);
+      if (itemMatch) {
+        const query = itemMatch[1].trim();
+        if (!query) return null;
+        const direct = items.byId.get(query.toLowerCase());
+        if (direct) return { kind: 'item', ...direct };
+        const ids = items.byName.get(normalizeKey(query));
+        if (ids && ids.size === 1) {
+          const [id] = [...ids];
+          const entry = items.byId.get(String(id).toLowerCase());
+          if (entry) return { kind: 'item', ...entry };
+        }
+        if (ids && ids.size > 1) {
+          return { error: 'ambiguous', count: ids.size, example: [...ids][0] };
+        }
+        return null;
+      }
+      const page = index.get(normalizeKey(target));
+      return page ? { kind: 'page', ...page } : null;
+    };
 
     const visit = (node) => {
       if (!node || typeof node !== 'object' || !Array.isArray(node.children)) return;

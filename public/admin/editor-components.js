@@ -115,7 +115,7 @@
     },
     onInsert: async ({ selectedText }) => {
       const raw = window.prompt(
-        'Wiki-hivatkozás célja (pl. Heredúr, Kezdő útmutató#Első lépések, vagy Cél|felirat):',
+        'Wiki-hivatkozás célja (pl. Heredúr, Kezdő útmutató#Első lépések, targy:gem_amethyst_a, vagy Cél|felirat):',
         selectedText || '',
       );
       return parseWikilink(raw);
