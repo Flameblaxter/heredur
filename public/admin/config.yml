@@ -213,6 +213,16 @@ collections:
         widget: select
         required: false
         options: [konnyu, kozepes, nehez]
+      - name: kasztId
+        label: Kaszt azonosító (kliens adat)
+        widget: select
+        required: false
+        options:
+          - { label: 'Sárkányharcos (warrior)', value: warrior }
+          - { label: 'Kalandvadász (ranger)', value: ranger }
+          - { label: 'Körmágus (mage)', value: mage }
+          - { label: 'Törpemester (dwarf)', value: dwarf }
+          - { label: 'Lélekmágus (necro)', value: necro }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: kaszt }

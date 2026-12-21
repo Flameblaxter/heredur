@@ -9,7 +9,9 @@ mindig a legfrissebb (legkésőbbi módosítású) bundle-ből nyerünk.
 Kinyert fájlok (a .client-cache mappába, a kliens szerinti útvonallal):
     export_win32/data/tables/db/item*.ert      – tárgy-táblák
     export_win32/data/tables/db/itemset.ert    – tárgyszettek
+    export_win32/data/tables/db/skill*.ert stb. – kaszt- és képesség-táblák
     export_win32/language/{hu,en}/db.*.xml     – magyar és angol szövegek
+    export_win32/language/{hu,en}/gui.*.xml    – felületi szövegek (kasztleírások stb.)
 
 Használat:
     python tools/extract_client_data.py
@@ -28,10 +30,18 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_client_assets import DEFAULT_SOURCE, iter_bundle_blocks, iter_bundle_names  # noqa: E402
 
-# A tárgyadatbázishoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
+# A kasztoldalakhoz kellett további táblák (a tárgy-táblákon felül).
+CLASS_TABLES = (
+    "player|playercharacter|playertemplate|skill_player|skill_newclass|skilltalent|"
+    "talents|talentcategories|trait|focustalent|skillattribute|actorattribute|"
+    "startequipment|skilluiconfig"
+)
+
+# A tárgyadatbázishoz és a kasztoldalakhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
 DEFAULT_PATTERNS = [
     r"^export_win32/data/tables/db/item[^/]*\.(ert|xml)$",
-    r"^export_win32/language/(hu|en)/db\.[^/]*\.xml$",
+    rf"^export_win32/data/tables/db/({CLASS_TABLES})\.ert$",
+    r"^export_win32/language/(hu|en)/(db|gui)\.[^/]*\.xml$",
 ]
 
 
@@ -88,9 +98,9 @@ def main() -> int:
         return 1
 
     patterns = list(DEFAULT_PATTERNS)
-    # A nyelvi mintát a megadott nyelvekre szűkítjük (a táblák mintája marad).
+    # A nyelvi mintát a megadott nyelvekre szűkítjük (a táblák mintái maradnak).
     langs = "|".join(re.escape(lang) for lang in args.lang)
-    patterns[1] = rf"^export_win32/language/({langs})/db\.[^/]*\.xml$"
+    patterns[2] = rf"^export_win32/language/({langs})/(db|gui)\.[^/]*\.xml$"
 
     written = extract(source, os.path.abspath(args.out), patterns)
     for name in sorted(written):

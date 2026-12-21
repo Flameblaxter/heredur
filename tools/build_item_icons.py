@@ -44,6 +44,7 @@ from extract_client_assets import (  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "public", "data", "targyadatbazis")
+CLASS_DATA_DIR = os.path.join(ROOT, "public", "data", "kasztok")
 OUT_DIR = os.path.join(ROOT, "public", "media", "icons")
 ICON_PREFIX = "export_win32/textures/"
 ICON_SIZE = 64
@@ -51,16 +52,29 @@ ICON_QUALITY = 82
 
 
 def collect_icons() -> list[str]:
-    """A generált tárgyadatokban szereplő összes ikonút (ICON mező)."""
+    """A generált adatokban (tárgyak és kasztok) szereplő összes ikonút (icon mező)."""
     icons: set[str] = set()
-    for path in sorted(glob.glob(os.path.join(DATA_DIR, "*.json"))):
-        if os.path.basename(path) == "index.json":
-            continue
-        with open(path, encoding="utf-8") as fh:
-            for item in json.load(fh):
-                icon = item.get("icon")
-                if icon:
-                    icons.add(icon)
+
+    def walk(node) -> None:
+        if isinstance(node, dict):
+            icon = node.get("icon")
+            if isinstance(icon, str) and icon:
+                icons.add(icon)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for data_dir in (DATA_DIR, CLASS_DATA_DIR):
+        for path in sorted(glob.glob(os.path.join(data_dir, "*.json"))):
+            if os.path.basename(path) == "index.json":
+                continue
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    walk(json.load(fh))
+            except (OSError, ValueError):
+                continue
     return sorted(icons)
 
 

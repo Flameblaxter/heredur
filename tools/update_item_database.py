@@ -3,9 +3,9 @@
 
 Végigfuttatja a teljes adat-pipeline-t:
   1. kliens adatok kinyerése           (extract_client_data.py)
-  2. tárgyadatbázis JSON-ok építése    (build_item_database.py)
+  2. tárgy- és kasztadatok építése     (build_item_database.py, build_class_data.py)
   3. változások összegzése             (új/törölt/módosult tárgyak, szettek, ikonok)
-  4. ikonok frissítése inkrementálisan (build_item_icons.py – csak új/változott ikonok)
+  4. ikonok frissítése inkrementálisan (build_item_icons.py – csak új/változott ikonok, tárgy + kaszt)
   5. opcionálisan az oldal buildjének ellenőrzése (--build -> npm run build)
 
 A kliens mappa alapértelmezése: %LOCALAPPDATA%\\Temp\\DSOClient (mint a többi eszköznél).
@@ -27,6 +27,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_class_data  # noqa: E402
 import build_item_database  # noqa: E402
 import build_item_icons  # noqa: E402
 import extract_client_data  # noqa: E402
@@ -178,9 +179,10 @@ def main() -> int:
     written = extract_client_data.extract(source, CACHE_DIR, list(extract_client_data.DEFAULT_PATTERNS))
     print(f"  {len(written)} fájl kinyerve ({time.time() - step:.1f} s)")
 
-    print("\n[2/3] Tárgyadatbázis építése…")
+    print("\n[2/3] Tárgyadatbázis és kasztadatok építése…")
     step = time.time()
     build_item_database.build()
+    build_class_data.build()
     print(f"  kész ({time.time() - step:.1f} s)")
 
     after = load_dataset()

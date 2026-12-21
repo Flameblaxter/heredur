@@ -219,6 +219,32 @@ törlődnek. További opciók: `--skip-icons` (csak adatok), `--force-icons` (mi
 - A feldolgozás kihagyja a belső/elavult táblákat (`itemlegacy*`, `item_unused`,
   `item_debug`, `item_templates`, `item_event_old`, `qa_items`).
 
+## Kasztoldalak (kliensből generált adatok)
+
+A kasztok adatlapjai közös sablont használnak (`src/components/ClassTemplate.astro`),
+amit a `src/components/MarkdownContent.astro` Starlight-override tesz be minden kasztoldalra
+a frontmatter `kasztId` mezője alapján (`warrior`, `ranger`, `mage`, `dwarf`, `necro`).
+A sablon a következőket jeleníti meg a kliens adataiból: szlogen, leírás (szerep, előny,
+hátrány, harcmód), „Főbb tulajdonságok” táblázat (erőforrás, bonyolultság, fegyverstílus,
+kezdő képesség és felszerelés), **képességek** ikonnal, leírással, szinttel, max. szinttel,
+töltési idővel, típussal és sebzéstípussal, valamint képesség-talenttel; továbbá a
+kaszt-talentek, a hírnév-tulajdonságok (Fame) és a tudás-/csoport-talentek.
+
+```powershell
+python tools/extract_client_data.py    # kaszt-táblák + hu/en db.* és gui.* szövegek
+python tools/build_class_data.py       # -> public/data/kasztok/*.json
+python tools/build_item_icons.py       # a képesség-/talentikonok is ide kerülnek
+```
+
+- `public/data/kasztok/<id>.json` – kasztnév (hu/en), szlogen, szerep, leírás, erőforrás,
+  fegyverstílus, kezdő képesség és felszerelés, képességek, kaszt-talentek,
+  hírnév-tulajdonságok, tudás-/csoport-talentek (mind ikon-útvonallal).
+- A képességleírásokban a kliens `{0:t:…}` értékhelyei `X` jelölést kapnak; a játék
+  színkódjait a `src/lib/game-text.mjs` `renderGameText` függvénye alakítja HTML-re
+  (a tárgyadatbázis és a kasztoldalak is ezt használják).
+- A `tools/update_item_database.py` játékfrissítésnél a tárgyak mellett a kasztadatokat is
+  újraépíti, az ikonokat pedig a közös ikon-manifest kezeli.
+
 ## Licenc
 
 - Kód: MIT (`LICENSE`)

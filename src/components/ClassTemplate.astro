@@ -1,0 +1,207 @@
+---
+/**
+ * Általános kasztoldal-sablon: a kliensből generált adatokból
+ * (public/data/kasztok/<id>.json) jeleníti meg a kaszt főbb tulajdonságait,
+ * képességeit (ikonnal, leírással, szintekkel) és talentjeit.
+ *
+ * A kaszt oldalakon a MarkdownContent override (src/components/MarkdownContent.astro)
+ * teszi be automatikusan, a frontmatter `kasztId` mezője alapján.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { renderGameText } from '../lib/game-text.mjs';
+
+interface Props {
+  classId: string;
+}
+
+const { classId } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataPath = path.join(process.cwd(), 'public', 'data', 'kasztok', `${classId}.json`);
+
+let data: any = null;
+try {
+  data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+} catch {
+  data = null;
+}
+
+const iconUrl = (icon: string) => `${base}/media/icons/${icon}.webp`;
+
+const entryData = (Astro.locals.starlightRoute?.entry?.data ?? {}) as Record<string, any>;
+const DIFFICULTY_LABELS: Record<string, string> = {
+  konnyu: 'Könnyű',
+  kozepes: 'Közepes',
+  nehez: 'Nehéz',
+};
+const difficultyLabel = entryData.bonyolultsag
+  ? DIFFICULTY_LABELS[entryData.bonyolultsag] ?? entryData.bonyolultsag
+  : '';
+
+const skills: any[] = data?.skills ?? [];
+const extraSections = [
+  { id: 'kaszt-talentek', title: 'Kaszt-talentek', items: data?.classTalents ?? [] },
+  { id: 'hirnev-tulajdonsagok', title: 'Hírnév-tulajdonságok', items: data?.fameTraits ?? [] },
+  { id: 'tudas-talentek', title: 'Tudás- és csoport-talentek', items: data?.wisdomTalents ?? [] },
+].filter((section) => section.items.length > 0);
+
+const formatNumber = (value: number) =>
+  Number.isInteger(value) ? String(value) : String(value).replace('.', ',');
+---
+
+{
+  data ? (
+    <div class="dso-class" data-class={data.id}>
+      {data.slogan && <p class="dso-class__slogan">{data.slogan}</p>}
+      {data.description && (
+        <div class="dso-class__desc" set:html={renderGameText(data.description)} />
+      )}
+
+      <section class="dso-class__section">
+        <h2 id="fobb-tulajdonsagok">Főbb tulajdonságok</h2>
+        <table class="dso-class__facts">
+          <tbody>
+            {data.role && (
+              <tr>
+                <th>Szerep</th>
+                <td>{data.role}</td>
+              </tr>
+            )}
+            {data.resource && (
+              <tr>
+                <th>Erőforrás</th>
+                <td>{data.resource}</td>
+              </tr>
+            )}
+            {difficultyLabel && (
+              <tr>
+                <th>Bonyolultság</th>
+                <td>{difficultyLabel}</td>
+              </tr>
+            )}
+            {data.weaponStyle && (
+              <tr>
+                <th>Fegyverstílus</th>
+                <td>{data.weaponStyle}</td>
+              </tr>
+            )}
+            {data.startingSkill && (
+              <tr>
+                <th>Kezdő támadóképesség</th>
+                <td>{data.startingSkill.name}</td>
+              </tr>
+            )}
+            {data.startingEquipment?.length > 0 && (
+              <tr>
+                <th>Kezdő felszerelés</th>
+                <td>{data.startingEquipment.map((item: any) => item.name).join(', ')}</td>
+              </tr>
+            )}
+            <tr>
+              <th>Képességek</th>
+              <td>
+                {skills.length} képesség
+                {data.classTalents?.length ? `, ${data.classTalents.length} kaszt-talent` : ''}
+                {data.fameTraits?.length ? `, ${data.fameTraits.length} hírnév-tulajdonság` : ''}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      {skills.length > 0 && (
+        <section class="dso-class__section">
+          <h2 id="kepessegek">Képességek</h2>
+          <p class="dso-class__note">
+            A képességek a játék kliensének adataiból származnak. A leírásokban az <code>X</code> a
+            képesség szintjétől függő érték helyét jelöli.
+          </p>
+          <div class="dso-class__grid">
+            {skills.map((skill: any) => (
+              <article class="dso-skill" id={`kepesseg-${skill.id}`}>
+                <header class="dso-skill__head">
+                  {skill.icon && (
+                    <img
+                      class="dso-skill__icon"
+                      src={iconUrl(skill.icon)}
+                      alt=""
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                    />
+                  )}
+                  <div class="dso-skill__titles">
+                    <h3 class="dso-skill__name">{skill.name}</h3>
+                    <p class="dso-skill__meta">
+                      {skill.slot > 0 && (
+                        <span class="dso-skill__tag" title="Hely a képességsávon">
+                          {skill.slot}. hely
+                        </span>
+                      )}
+                      <span class="dso-skill__tag">Szint: {skill.unlock}</span>
+                      {skill.maxLevel > 0 && (
+                        <span class="dso-skill__tag">Max. szint: {skill.maxLevel}</span>
+                      )}
+                      {skill.cooldown > 0 && (
+                        <span class="dso-skill__tag">
+                          Töltési idő: {formatNumber(skill.cooldown)} mp
+                        </span>
+                      )}
+                      {skill.skillType && <span class="dso-skill__tag">{skill.skillType}</span>}
+                      {skill.damageType && <span class="dso-skill__tag">{skill.damageType}</span>}
+                    </p>
+                  </div>
+                </header>
+                <div class="dso-skill__desc" set:html={renderGameText(skill.description)} />
+                {skill.talent?.description && (
+                  <details class="dso-skill__talent">
+                    <summary>Képesség-talent ({skill.talent.unlock}. szinttől)</summary>
+                    <div
+                      class="dso-skill__talent-body"
+                      set:html={renderGameText(skill.talent.description)}
+                    />
+                  </details>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {extraSections.map((section) => (
+        <section class="dso-class__section">
+          <h2 id={section.id}>{section.title}</h2>
+          <div class="dso-class__grid dso-class__grid--talents">
+            {section.items.map((item: any) => (
+              <article class="dso-talent">
+                <header class="dso-skill__head">
+                  {item.icon && (
+                    <img
+                      class="dso-skill__icon dso-skill__icon--small"
+                      src={iconUrl(item.icon)}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                    />
+                  )}
+                  <div class="dso-skill__titles">
+                    <h3 class="dso-skill__name">{item.name}</h3>
+                    <p class="dso-skill__meta">
+                      <span class="dso-skill__tag">Szint: {item.unlock}</span>
+                      {item.category && <span class="dso-skill__tag">{item.category}</span>}
+                    </p>
+                  </div>
+                </header>
+                <div class="dso-skill__desc" set:html={renderGameText(item.description)} />
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  ) : (
+    <p class="dso-class__note">A kaszt adatai nem érhetők el (hiányzó vagy hibás adatfájl).</p>
+  )
+}
+

@@ -46,6 +46,8 @@ export default defineConfig({
         SiteTitle: './src/components/SiteTitle.astro',
         Hero: './src/components/Hero.astro',
         Footer: './src/components/Footer.astro',
+        // A kasztoldalakra a MarkdownContent override teszi be a kaszt-sablont.
+        MarkdownContent: './src/components/MarkdownContent.astro',
       },
       plugins: [
         starlightLinksValidator({

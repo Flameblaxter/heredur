@@ -75,6 +75,8 @@ export const collections = {
         szerep: textString,
         /** Kaszt bonyolultsága */
         bonyolultsag: optionalSelect(['konnyu', 'kozepes', 'nehez']),
+        /** Kaszt azonosítója a kliens adataihoz (warrior, ranger, mage, dwarf, necro) */
+        kasztId: z.enum(['warrior', 'ranger', 'mage', 'dwarf', 'necro']).optional(),
         /** Stabil játék-ID a linkeléshez ([[targy:1234]] stb.) */
         jatekId: textString,
         /** Ikon útvonala a public mappából, pl. /media/ikonok/... */
