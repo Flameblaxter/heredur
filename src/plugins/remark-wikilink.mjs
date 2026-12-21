@@ -136,9 +136,19 @@ function getIndex(contentDir, base) {
   return linkIndex;
 }
 
+/** Kliens-szöveg megtisztítása a hover-kártyához: a játék szín-/formázótagjai nélkül. */
+function stripGameMarkup(value) {
+  return String(value ?? '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s*\n+\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /**
  * Tárgy-index a generált adatbázisból (`public/data/targyadatbazis/index.json` +
- * csoportonkénti JSON-ok): játék-ID és név szerinti feloldáshoz.
+ * csoportonkénti JSON-ok): játék-ID és név szerinti feloldáshoz, valamint a
+ * hover-kártya adataihoz.
  */
 function buildItemIndex(itemsDir, base) {
   const byId = new Map();
@@ -152,6 +162,11 @@ function buildItemIndex(itemsDir, base) {
   } catch {
     return { byId, byName };
   }
+
+  const typeLabels = meta.types ?? {};
+  const slotLabels = meta.slots ?? {};
+  const rarityLabels = Object.fromEntries((meta.rarities ?? []).map((r) => [r.id, r.name]));
+  const sets = meta.sets ?? {};
 
   const registerName = (name, id) => {
     const key = normalizeKey(name);
@@ -171,10 +186,19 @@ function buildItemIndex(itemsDir, base) {
     }
     for (const record of records) {
       if (!record || !record.id) continue;
+      const rarity = record.rarity || '';
       byId.set(String(record.id).toLowerCase(), {
         id: record.id,
         name: record.name || record.id,
         url: `${base}/targyadatbazis/#item=${encodeURIComponent(record.id)}`,
+        rarity,
+        rarityLabel: rarityLabels[rarity] || '',
+        typeLabel: typeLabels[record.type] || '',
+        slotLabel: record.slot ? slotLabels[record.slot] || '' : '',
+        lvl: Array.isArray(record.lvl) ? record.lvl : [0, 0],
+        desc: stripGameMarkup(record.desc),
+        iconUrl: record.icon ? `${base}/media/icons/${record.icon}.webp` : '',
+        setLabel: record.set && sets[record.set] ? sets[record.set].name || '' : '',
       });
       registerName(record.name, record.id);
       if (record.nameEn) registerName(record.nameEn, record.id);
@@ -202,6 +226,72 @@ function getItemIndex(itemsDir, base) {
     itemSignature = signature;
   }
   return itemIndex;
+}
+
+/** mdast csomópont tetszőleges HTML-elemhez (a remark-rehype a hName/hProperties-t követi). */
+function elNode(tag, properties, children = []) {
+  return { type: 'dsoElement', data: { hName: tag, hProperties: properties }, children };
+}
+
+function textNode(value) {
+  return { type: 'text', value };
+}
+
+/** Tárgy hover-kártya a hivatkozott tárgyhoz (a játékbeli tárgykártya mintájára). */
+function buildItemCard(entry) {
+  const headChildren = [];
+  if (entry.iconUrl) {
+    headChildren.push(
+      elNode('img', {
+        className: ['dso-itemlink__icon'],
+        src: entry.iconUrl,
+        alt: '',
+        width: '40',
+        height: '40',
+        loading: 'lazy',
+      }),
+    );
+  }
+  const tags = [];
+  if (entry.rarityLabel) {
+    tags.push(
+      elNode('span', { className: ['dso-rarity', `dso-rarity--${entry.rarity}`] }, [
+        textNode(entry.rarityLabel),
+      ]),
+    );
+  }
+  if (entry.typeLabel) {
+    tags.push(elNode('span', { className: ['dso-itemlink__type'] }, [textNode(entry.typeLabel)]));
+  }
+  headChildren.push(
+    elNode('span', { className: ['dso-itemlink__titles'] }, [
+      elNode('span', { className: ['dso-itemlink__title', `dso-rarity-text--${entry.rarity}`] }, [
+        textNode(entry.name),
+      ]),
+      ...(tags.length ? [elNode('span', { className: ['dso-itemlink__tags'] }, tags)] : []),
+    ]),
+  );
+
+  const cardChildren = [elNode('span', { className: ['dso-itemlink__head'] }, headChildren)];
+
+  const meta = [];
+  if (entry.lvl && entry.lvl[0]) meta.push(`Szint: ${entry.lvl[0]}–${entry.lvl[1]}`);
+  if (entry.slotLabel) meta.push(`Hely: ${entry.slotLabel}`);
+  if (entry.setLabel) meta.push(`Szett: ${entry.setLabel}`);
+  if (meta.length) {
+    cardChildren.push(
+      elNode('span', { className: ['dso-itemlink__meta'] }, [textNode(meta.join(' · '))]),
+    );
+  }
+  if (entry.desc) {
+    const desc = entry.desc.length > 220 ? `${entry.desc.slice(0, 217).trimEnd()}…` : entry.desc;
+    cardChildren.push(elNode('span', { className: ['dso-itemlink__desc'] }, [textNode(desc)]));
+  }
+  cardChildren.push(
+    elNode('span', { className: ['dso-itemlink__hint'] }, [textNode('Kattints a részletekhez →')]),
+  );
+
+  return elNode('span', { className: ['dso-itemlink__card'], role: 'tooltip' }, cardChildren);
 }
 
 /**
@@ -287,15 +377,28 @@ function splitWikilinks(value, resolve) {
       rawLabel ??
       (isItem ? entry.name : rawHeading ? `${target} > ${rawHeading}` : target)
     ).trim();
-    const anchor = isItem || !rawHeading ? '' : '#' + toAnchor(rawHeading);
+
+    if (isItem) {
+      // A tárgy neve a játék ritkasági színével, hover-kártyával (a link köré csomagolva).
+      const link = {
+        type: 'link',
+        url: entry.url,
+        data: {
+          hProperties: {
+            className: ['dso-wikilink', 'dso-wikilink--item', `dso-rarity-text--${entry.rarity}`],
+          },
+        },
+        children: [textNode(label)],
+      };
+      nodes.push(elNode('span', { className: ['dso-itemlink'] }, [link, buildItemCard(entry)]));
+      continue;
+    }
+
+    const anchor = !rawHeading ? '' : '#' + toAnchor(rawHeading);
     nodes.push({
       type: 'link',
       url: entry.url + anchor,
-      data: {
-        hProperties: {
-          className: isItem ? ['dso-wikilink', 'dso-wikilink--item'] : ['dso-wikilink'],
-        },
-      },
+      data: { hProperties: { className: ['dso-wikilink'] } },
       children: [{ type: 'text', value: label }],
     });
   }

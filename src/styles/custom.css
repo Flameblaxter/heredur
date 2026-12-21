@@ -300,15 +300,15 @@ site-search button[data-open-modal]:hover {
 .dso-rarity--set { color: var(--dso-set); }
 .dso-rarity--mythic { color: var(--dso-mythic); }
 
-/* A tárgy nevének színe a ritkaság szerint (tárgyadatbázis) */
-.dso-rarity-text--common { color: var(--dso-common); }
-.dso-rarity-text--uncommon { color: var(--dso-uncommon); }
-.dso-rarity-text--magic { color: var(--dso-magic); }
-.dso-rarity-text--rare { color: var(--dso-rare); }
-.dso-rarity-text--epic { color: var(--dso-epic); }
-.dso-rarity-text--unique { color: var(--dso-unique); }
-.dso-rarity-text--set { color: var(--dso-set); }
-.dso-rarity-text--mythic { color: var(--dso-mythic); }
+/* A tárgy nevének színe a ritkaság szerint (tárgyadatbázis, tárgy-hivatkozások) */
+.dso-rarity-text--common { color: var(--dso-common); --dso-item-color: var(--dso-common); }
+.dso-rarity-text--uncommon { color: var(--dso-uncommon); --dso-item-color: var(--dso-uncommon); }
+.dso-rarity-text--magic { color: var(--dso-magic); --dso-item-color: var(--dso-magic); }
+.dso-rarity-text--rare { color: var(--dso-rare); --dso-item-color: var(--dso-rare); }
+.dso-rarity-text--epic { color: var(--dso-epic); --dso-item-color: var(--dso-epic); }
+.dso-rarity-text--unique { color: var(--dso-unique); --dso-item-color: var(--dso-unique); }
+.dso-rarity-text--set { color: var(--dso-set); --dso-item-color: var(--dso-set); }
+.dso-rarity-text--mythic { color: var(--dso-mythic); --dso-item-color: var(--dso-mythic); }
 
 /* Infobox (jobb oldali, újságszerű adatdoboz a szócikkekhez) */
 .dso-infobox {
@@ -785,5 +785,108 @@ footer .meta {
   .dso-itemdb__type {
     display: none;
   }
+}
+
+
+/* Tárgy-hivatkozások a lapokon ([[targy:...]]): ritkasági szín + hover tárgykártya */
+.sl-markdown-content a.dso-wikilink--item {
+  color: var(--dso-item-color, var(--dso-gold));
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.sl-markdown-content a.dso-wikilink--item:hover,
+.sl-markdown-content a.dso-wikilink--item:focus-visible {
+  color: var(--dso-item-color, var(--dso-gold));
+  text-decoration-color: currentColor;
+  filter: brightness(1.18);
+}
+.dso-itemlink {
+  position: relative;
+  display: inline;
+}
+.dso-itemlink__card {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 60;
+  display: block;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.98), rgba(26, 20, 12, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.55);
+  color: var(--dso-text);
+  font-size: var(--sl-text-xs);
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(var(--dso-card-shift-x, 0px), var(--dso-card-shift-y, 0px));
+  transition:
+    opacity 0.12s ease,
+    visibility 0.12s;
+  pointer-events: none;
+}
+.dso-itemlink:hover .dso-itemlink__card,
+.dso-itemlink:focus-within .dso-itemlink__card {
+  visibility: visible;
+  opacity: 1;
+}
+.dso-itemlink__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.dso-itemlink__icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: radial-gradient(circle at 50% 40%, rgba(42, 33, 20, 0.9) 0%, rgba(18, 14, 9, 0.95) 75%);
+}
+.dso-itemlink__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.dso-itemlink__title {
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dso-itemlink__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.dso-itemlink__type {
+  color: var(--dso-text-dim);
+}
+.dso-itemlink__meta {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--dso-text-dim);
+}
+.dso-itemlink__desc {
+  display: block;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--dso-border-soft);
+  color: var(--dso-text);
+}
+.dso-itemlink__hint {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--dso-bronze);
+  font-style: italic;
 }
 

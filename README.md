@@ -135,6 +135,11 @@ Az ismeretlen cél „törött linkként” (szaggatott, pirosas) jelenik meg, �
 figyelmeztetés jelzi. A tárgyhivatkozások (`targy:` előtag) a generált
 `public/data/targyadatbazis/*.json` adatokból oldódnak fel, és a
 `/targyadatbazis/#item=<játék-ID>` horgonyra mutatnak (a részletpanel megnyitja a tárgyat).
+A tárgyhivatkozás neve a játék **ritkasági színében** jelenik meg (közönséges, nem gyakori,
+mágikus, ritka, epikus, egyedi, szett, mitikus), és az egérrel ráhúzva **hover-kártya**
+(tooltip) nyílik: ikon, név, ritkaság, típus, szinttartomány, szett, leírás és egy
+„Kattints a részletekhez” hivatkozás. A kártya a viewporton belülre igazodik (a
+`src/components/Footer.astro` apró szkriptje tolja el, ha kilógna).
 Ha egy tárgynév több tárgyra is illik, a build figyelmeztet, és a játék-ID-t kell használni
 (a játék-ID és a kész `[[targy:…]]` hivatkozás a tárgy részletpanelének alján látható).
 A frontmatterben használható mezők: `title`, `description`, `cimkek`,

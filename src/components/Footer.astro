@@ -60,3 +60,49 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     color: var(--dso-fire, #ff8a2a);
   }
 </style>
+
+<script>
+  /**
+   * Tárgy-hivatkozások hover-kártyájának pozicionálása: a kártya alapból a link alatt
+   * jelenik meg (CSS), itt csak annyit igazítunk, hogy ne lógjon ki a viewportból
+   * (vízszintesen eltoljuk, ha kell; ha lent nincs hely, a link fölé kerül).
+   */
+  const CARD_MARGIN = 8;
+
+  function clampItemCard(wrapper) {
+    const card = wrapper.querySelector('.dso-itemlink__card');
+    if (!card) return;
+    card.style.setProperty('--dso-card-shift-x', '0px');
+    card.style.setProperty('--dso-card-shift-y', '0px');
+    const cardRect = card.getBoundingClientRect();
+    const linkRect = wrapper.getBoundingClientRect();
+    let shiftX = 0;
+    let shiftY = 0;
+    if (cardRect.right > window.innerWidth - CARD_MARGIN) {
+      shiftX = window.innerWidth - CARD_MARGIN - cardRect.right;
+    }
+    if (cardRect.left + shiftX < CARD_MARGIN) {
+      shiftX = CARD_MARGIN - cardRect.left;
+    }
+    if (cardRect.bottom > window.innerHeight - CARD_MARGIN) {
+      shiftY = -(cardRect.height + linkRect.height + 12);
+      if (cardRect.top + shiftY < CARD_MARGIN) {
+        shiftY = CARD_MARGIN - cardRect.top;
+      }
+    }
+    card.style.setProperty('--dso-card-shift-x', `${Math.round(shiftX)}px`);
+    card.style.setProperty('--dso-card-shift-y', `${Math.round(shiftY)}px`);
+  }
+
+  const itemLinkFromEvent = (event) =>
+    event.target instanceof Element ? event.target.closest('.dso-itemlink') : null;
+
+  document.addEventListener('pointerover', (event) => {
+    const wrapper = itemLinkFromEvent(event);
+    if (wrapper) clampItemCard(wrapper);
+  });
+  document.addEventListener('focusin', (event) => {
+    const wrapper = itemLinkFromEvent(event);
+    if (wrapper) clampItemCard(wrapper);
+  });
+</script>
