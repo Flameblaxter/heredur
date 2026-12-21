@@ -86,13 +86,6 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'eventek' }, { autogenerate: { directory: 'eventek' } }],
         },
         {
-          label: 'Küldetések',
-          items: [
-            { label: 'Áttekintés', slug: 'kuldetesek' },
-            { autogenerate: { directory: 'kuldetesek' } },
-          ],
-        },
-        {
           label: 'Hasznos információk',
           items: [
             { label: 'Áttekintés', slug: 'hasznos-informaciok' },
@@ -104,37 +97,35 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'kasztok' }, { autogenerate: { directory: 'kasztok' } }],
         },
         {
-          label: 'Szörnyek',
-          items: [{ label: 'Áttekintés', slug: 'szornyek' }],
-        },
-        {
-          label: 'NPC-k',
-          items: [{ label: 'Áttekintés', slug: 'npck' }],
-        },
-        {
-          label: 'Szettek',
-          items: [{ label: 'Áttekintés', slug: 'szettek' }],
-        },
-        {
-          label: 'Kézműves receptek',
-          items: [{ label: 'Áttekintés', slug: 'receptek' }],
-        },
-        {
-          label: 'Teljesítmények',
-          items: [{ label: 'Áttekintés', slug: 'teljesitmenyek' }],
-        },
-        {
-          label: 'Térképek és Kazamaták',
+          // Az összes kliensből generált adatbázis egyetlen „fül” alatt.
+          label: 'Gyűjtemény',
           items: [
-            { label: 'Áttekintés', slug: 'terkep-kazamata' },
-            { autogenerate: { directory: 'terkep-kazamata' } },
-          ],
-        },
-        {
-          label: 'Tárgyadatbázis',
-          items: [
-            { label: 'Áttekintés', slug: 'targyadatbazis' },
-            { autogenerate: { directory: 'targyadatbazis' } },
+            {
+              label: 'Tárgyadatbázis',
+              items: [
+                { label: 'Áttekintés', slug: 'targyadatbazis' },
+                { autogenerate: { directory: 'targyadatbazis' } },
+              ],
+            },
+            { label: 'Szörnyek', slug: 'szornyek' },
+            { label: 'NPC-k', slug: 'npck' },
+            { label: 'Szettek', slug: 'szettek' },
+            { label: 'Kézműves receptek', slug: 'receptek' },
+            { label: 'Teljesítmények', slug: 'teljesitmenyek' },
+            {
+              label: 'Térképek és Kazamaták',
+              items: [
+                { label: 'Áttekintés', slug: 'terkep-kazamata' },
+                { autogenerate: { directory: 'terkep-kazamata' } },
+              ],
+            },
+            {
+              label: 'Küldetések',
+              items: [
+                { label: 'Áttekintés', slug: 'kuldetesek' },
+                { autogenerate: { directory: 'kuldetesek' } },
+              ],
+            },
           ],
         },
         {

@@ -98,19 +98,28 @@ A tartalom gyűjteményekbe (mappákba) rendezve él a `src/content/docs/` alatt
 saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseket
 (`src/components/CollectionList.astro`).
 
-| Gyűjtemény (mappa) | Mit tartalmaz | CMS kiterjesztés |
+| gyűjtemény (mappa) | Mit tartalmaz | CMS kiterjesztés |
 | --- | --- | --- |
 | `hirek/` | **Hírek** – az oldal és a közösség hírei (dátum, szerző) | `.md` |
 | `frissitesek/` | **Frissítések** – változáslisták (dátum, verzió) | `.md` |
 | `bonuszkodok/` | **Bónuszkódok** – kód, jutalom, érvényesség | `.md` |
 | `eventek/` | **Eventek** – események (kezdet, vége, helyszín, jutalom) | `.md` |
-| `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
 | `hasznos-informaciok/` | **Hasznos információk** – útmutatók, tippek, GYIK | `.md` |
 | `kasztok/` | **Kasztok** – szerep, bonyolultság, játékstílus | `.md` |
-| `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `targyadatbazis/` | **Tárgyadatbázis** – tárgyak infoboxszal, ritkasággal | `.mdx` |
+| `szornyek/` | **Szörnyek** – kliensből generált adatbázis (EntityDatabase) | – |
+| `npck/` | **NPC-k** – kliensből generált adatbázis | – |
+| `szettek/` | **Szettek** – kliensből generált adatbázis | – |
+| `receptek/` | **Kézműves receptek** – kliensből generált adatbázis | – |
+| `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
+| `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
+| `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
 | `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők | `.mdx` |
 | `index.mdx` | kezdőlap (hero + 9 gyűjteménykártya) | – |
+
+Az oldalsávon a kliensből generált adatbázisok egyetlen **Gyűjtemény** fül alatt,
+beágyazva jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis, Szörnyek, NPC-k,
+Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták, Küldetések.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard,
 CollectionList), `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`),
