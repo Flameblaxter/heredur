@@ -13,11 +13,23 @@
         text-underline-offset: 0.15em;
         cursor: pointer;
       }
-      /* Tárgyválasztó a "Tárgy-hivatkozás" dialógusban (editor-components.js) */
+      /* Adatbázis-választó az "Adatbázis-hivatkozás" dialógusban (editor-components.js) */
       .dso-itempicker {
         display: flex;
         flex-direction: column;
         gap: 0.4rem;
+      }
+      .dso-itempicker__label {
+        font-size: 0.85em;
+        opacity: 0.8;
+      }
+      .dso-itempicker__select {
+        padding: 0.3rem 0.45rem;
+        border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
       }
       .dso-itempicker__selected {
         display: flex;
@@ -55,6 +67,14 @@
         color: color-mix(in srgb, currentColor 65%, transparent);
         font-size: 0.78em;
         overflow-wrap: anywhere;
+      }
+      .dso-itempicker__meta {
+        color: color-mix(in srgb, currentColor 65%, transparent);
+        font-size: 0.78em;
+        white-space: nowrap;
+      }
+      .dso-itempicker__result {
+        flex-wrap: wrap;
       }
       .dso-itempicker__hint {
         margin: 0;
@@ -100,12 +120,12 @@
   <body>
     <!--
       Sveltia CMS: a beállítások a mellette lévő config.yml-ben vannak,
-      az egyéni gyorsgombok (kiemelt doboz, wiki-hivatkozás, tárgy-hivatkozás)
-      az editor-components.js-ben, a tárgykereső az item-search.js-ben.
+      az egyéni gyorsgombok (kiemelt doboz, wiki-hivatkozás, adatbázis-hivatkozás)
+      az editor-components.js-ben, az adatbázis-kereső a db-search.js-ben.
       A verzió rögzítve van, hogy egy új Sveltia-kiadás ne törje el a szerkesztőt.
     -->
     <script src="https://unpkg.com/@sveltia/cms@5.15.1/dist/sveltia-cms.js"></script>
-    <script src="item-search.js"></script>
+    <script src="db-search.js"></script>
     <script src="editor-components.js"></script>
   </body>
 </html>

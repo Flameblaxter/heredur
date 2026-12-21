@@ -85,7 +85,7 @@ collections:
           - hr
           - aside
           - wikilink
-          - targylink
+          - adatbazislink
 
   # --- Frissítések ---------------------------------------------------------
   - name: frissitesek

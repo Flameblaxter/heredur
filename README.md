@@ -72,11 +72,14 @@ A tartalommezők (minden gyűjtemény `body` mezője) közös eszköztár-beáll
 - **Formázás:** félkövér, dőlt, áthúzott, inline kód, hivatkozás.
 - **Kiemelt doboz** (saját gomb) – Starlight-aside: `:::tip[Cím] … :::` típusokkal
   (Megjegyzés / Tipp / Figyelem / Veszély) és opcionális címmel.
-- **Tárgy-hivatkozás** (saját gomb) – `[[targy:<játék-ID>|felirat]]` beszúrása kereshető
-  **tárgyválasztóval**: a dialógusban név vagy játék-ID alapján lehet keresni a generált
-  tárgyadatbázisban (ikonnal, névvel, ID-vel), kattintásra bekerül a hivatkozás; a felirat
-  opcionális (üresen a tárgy neve látszik). Szöveg kijelölése után a kijelölt szöveg lesz
-  a felirat. A választó a `public/admin/item-search.js` modult használja.
+- **Adatbázis-hivatkozás** (saját gomb) – hivatkozás beszúrása **bármelyik generált
+  adatbázis** elemére: `[[targy:<ID>]]`, `[[szorny:<ID>]]`, `[[npc:<ID>]]`, `[[szett:<ID>]]`,
+  `[[recept:<ID>]]`, `[[teljesitmeny:<ID>]]`, `[[terulet:<ID>]]`, `[[kuldetes:<ID>]]`.
+  A dialógusban adatbázist lehet választani, majd név, angol név vagy játék-ID alapján
+  keresni (a tárgyaknál ikonnal); kattintásra bekerül a hivatkozás. A felirat opcionális
+  (üresen az elem neve látszik). Szöveg kijelölése után a kijelölt szöveg lesz a felirat.
+  A választó a `public/admin/db-search.js` modult használja, amely ugyanazokat a
+  `public/data/*` adatokat olvassa, mint a wiki-hivatkozások.
 - **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`; a meglévő
   wiki-linkek a szerkesztőben kattintható chipekként jelennek meg.
 - **Táblázat**, **Elválasztó vonal**, **Kép**, **Kódblokk** – a Beszúrás menüből, illetve
@@ -140,9 +143,19 @@ A Markdown/MDX tartalomban a következő szintaxis működik:
 | `[[targy:gem_amethyst_a\|Ametiszt]]` | tárgy saját felirattal |
 | `[[targy:Aranyozott lóhere]]` | tárgy név alapján, ha a név egyértelmű |
 | `[[szorny:g0012_normal_Herold]]` | szörny a Szörnyek adatbázisban (játék-ID alapján) |
+| `[[npc:a0101_smith]]` | NPC az NPC-k adatbázisban |
+| `[[szett:set_dwarf_undefeatables]]` | szett a Szettek adatbázisban |
+| `[[recept:gem_amethyst_a_to_b]]` | recept a Kézműves receptek adatbázisban |
+| `[[teljesitmeny:general_kill_heredur_01]]` | teljesítmény a Teljesítmények adatbázisban |
 | `[[terulet:a0200_kingscity]]` | térkép vagy fejezet a Területek adatbázisban |
 | `[[kuldetes:k0001-power-from-within]]` | küldetés a Küldetések adatbázisban |
 | `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
+
+Minden adatbázis-előtaghoz tartoznak magyar és angol változatok is (`szörny`, `monster`,
+`set`, `recipe`, `achievement`, `area`, `quest`, `tárgy`), és a név alapján is működik, ha
+egyértelmű (pl. `[[szorny:A romlás hírnöke]]`). A hivatkozott név a játék színét kapja
+(tárgynál ritkaság, szörnynél rang, térképnél típus stb.), és hoverre **kártya** jelenik meg
+a jellemző adatokkal, ugyanúgy, mint a tárgyaknál.
 
 Az ismeretlen cél „törött linkként” (szaggatott, pirosas) jelenik meg, és a build naplójában
 figyelmeztetés jelzi. A tárgyhivatkozások (`targy:` előtag) a generált
