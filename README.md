@@ -205,6 +205,12 @@ törlődnek. További opciók: `--skip-icons` (csak adatok), `--force-icons` (mi
 - Névfeloldás: magyar fordítás (`language/hu`), ha nincs, angol (`language/en`), ha az
   sincs, a tábla `NAME` mezője (ha olvasható). A magyar nélküli tételek a listában `EN`
   jelölést kapnak; a leírásoknál ugyanez a sorrend.
+- Leírások: elsődlegesen a tábla `LoID` kulcsa, ha az nincs, a cím kulcsából képzett
+  `…Desc` (`LoIT` → `Desc`), majd az `<IDEN>Desc` / `_Desc` / `Description` (illetve a
+  `BAES` alap-varázslat-azonosítók) változatai. Így a tárgyak mintegy 5000 leírása kerül
+  be (a kliensben az alapfelszereléseknek és a hagyományos drágaköveknek nincs szöveges
+  leírása). A játék színkódjai (`<cRRGGBBFF>`, `<Rarity…Start>`, `</>`, `</n>`, `<i>`) a
+  részletpanelben színes/kiemelt szövegként jelennek meg.
 - A feldolgozás kihagyja a belső/elavult táblákat (`itemlegacy*`, `item_unused`,
   `item_debug`, `item_templates`, `item_event_old`, `qa_items`).
 

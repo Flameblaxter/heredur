@@ -390,6 +390,48 @@ def normalize_text(text: str) -> str:
     return text.replace("\\n", "\n").strip()
 
 
+def description_keys(iden: str, loid: str, loit: str, baes: str) -> list[str]:
+    """Lehetséges leírás-kulcsok sorrendben: LoID, a cím kulcsából képzett Desc,
+    majd az IDEN-ből (és a BAES alap-varázslat-azonosítókból) képzett változatok."""
+    keys: list[str] = []
+    if loid:
+        keys.append(loid)
+    if loit:
+        if loit.endswith("Title"):
+            keys += [loit[: -len("Title")] + "Desc", loit[: -len("Title")] + "Description"]
+        if loit.endswith("_title"):
+            keys.append(loit[: -len("_title")] + "_desc")
+        if loit.endswith("_Title"):
+            keys.append(loit[: -len("_Title")] + "_Desc")
+    keys += [f"{iden}{suffix}" for suffix in ("Desc", "_Desc", "_desc", "Description", "_Description")]
+    for token in (baes or "").split(";"):
+        token = token.strip()
+        if token:
+            keys += [f"{token}{suffix}" for suffix in ("Desc", "_Desc", "Description")]
+    # ismétlődések kiszűrése, a sorrend megtartásával
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for key in keys:
+        if key and key not in seen:
+            seen.add(key)
+            ordered.append(key)
+    return ordered
+
+
+def resolve_description(
+    iden: str, loid: str, loit: str, baes: str, hu: dict[str, str], en: dict[str, str]
+) -> tuple[str, str]:
+    """A tárgy leírása: magyar -> angol, a leírás-kulcsok sorrendjében. (szöveg, nyelv)"""
+    for key in description_keys(iden, loid, loit, baes):
+        text_hu = clean_text(hu.get(key))
+        if text_hu:
+            return normalize_text(text_hu), "hu"
+        text_en = clean_text(en.get(key))
+        if text_en:
+            return normalize_text(text_en), "en"
+    return "", ""
+
+
 def build_sets(hu: dict[str, str], en: dict[str, str]):
     """Tárgyszettek: {setId: {"name": ..., "members": [...]}} és tag -> setId térkép."""
     sets: dict[str, dict] = {}
@@ -452,14 +494,17 @@ def build() -> int:
                 lvl_max = 0
 
             desc = ""
-            desc_hu = clean_text(hu.get(row.get("LoID", "")))
-            desc_en = clean_text(en.get(row.get("LoID", "")))
-            if desc_hu:
-                desc = normalize_text(desc_hu)
-                stats["desc_hu"] += 1
-            elif desc_en:
-                desc = normalize_text(desc_en)
-                stats["desc_en"] += 1
+            desc_lang = ""
+            desc, desc_lang = resolve_description(
+                iden,
+                row.get("LoID", ""),
+                row.get("LoIT", ""),
+                row.get("BAES", ""),
+                hu,
+                en,
+            )
+            if desc:
+                stats[f"desc_{desc_lang}"] += 1
 
             record: dict = {
                 "id": iden,
