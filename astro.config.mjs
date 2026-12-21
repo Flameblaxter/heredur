@@ -59,10 +59,64 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' }],
       sidebar: [
-        { label: 'Wiki', items: [{ autogenerate: { directory: 'wiki' } }] },
-        { label: 'Útmutatók', items: [{ autogenerate: { directory: 'utmutatok' } }] },
-        { label: 'Tárgyak', items: [{ autogenerate: { directory: 'targyak' } }] },
-        { label: 'GYIK', slug: 'gyik' },
+        {
+          label: 'Hírek',
+          items: [{ label: 'Áttekintés', slug: 'hirek' }, { autogenerate: { directory: 'hirek' } }],
+        },
+        {
+          label: 'Frissítések',
+          items: [
+            { label: 'Áttekintés', slug: 'frissitesek' },
+            { autogenerate: { directory: 'frissitesek' } },
+          ],
+        },
+        {
+          label: 'Bónuszkódok',
+          items: [
+            { label: 'Áttekintés', slug: 'bonuszkodok' },
+            { autogenerate: { directory: 'bonuszkodok' } },
+          ],
+        },
+        {
+          label: 'Eventek',
+          items: [{ label: 'Áttekintés', slug: 'eventek' }, { autogenerate: { directory: 'eventek' } }],
+        },
+        {
+          label: 'Küldetések',
+          items: [
+            { label: 'Áttekintés', slug: 'kuldetesek' },
+            { autogenerate: { directory: 'kuldetesek' } },
+          ],
+        },
+        {
+          label: 'Hasznos információk',
+          items: [
+            { label: 'Áttekintés', slug: 'hasznos-informaciok' },
+            { autogenerate: { directory: 'hasznos-informaciok' } },
+          ],
+        },
+        {
+          label: 'Kasztok',
+          items: [{ label: 'Áttekintés', slug: 'kasztok' }, { autogenerate: { directory: 'kasztok' } }],
+        },
+        {
+          label: 'Térképek és Kazamaták',
+          items: [
+            { label: 'Áttekintés', slug: 'terkep-kazamata' },
+            { autogenerate: { directory: 'terkep-kazamata' } },
+          ],
+        },
+        {
+          label: 'Tárgyadatbázis',
+          items: [
+            { label: 'Áttekintés', slug: 'targyadatbazis' },
+            { autogenerate: { directory: 'targyadatbazis' } },
+          ],
+        },
+        {
+          label: 'Wiki',
+          items: [{ label: 'Áttekintés', slug: 'wiki' }, { autogenerate: { directory: 'wiki' } }],
+        },
       ],
     }),
   ],

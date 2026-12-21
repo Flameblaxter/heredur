@@ -1,8 +1,7 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 #
 # Sveltia CMS beállítások a Heredúr oldalhoz.
-# A szerkesztő a https://<felhasznalo>.github.io/<repo>/admin/ címen érhető el.
-# A `repo` és a `site_url` értékét a saját GitHub-fiókodra kell állítani!
+# A szerkesztő a https://flameblaxter.github.io/heredur/admin/ címen érhető el.
 
 backend:
   name: github
@@ -23,41 +22,106 @@ backend:
 
 site_url: https://flameblaxter.github.io/heredur
 
-# A starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő útvonal,
-# a public_folder pedig a Markdownban megjelenő útvonal.
+# A Starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő
+# útvonal, a public_folder pedig a Markdownban megjelenő útvonal.
 media_folder: /public/media
 public_folder: /media
 
 collections:
-  - name: wiki
-    label: Wiki szócikkek
-    label_singular: Wiki szócikk
-    folder: /src/content/docs/wiki
-    extension: mdx
+  # --- Hírek ---------------------------------------------------------------
+  - name: hirek
+    label: Hírek
+    label_singular: Hír
+    folder: /src/content/docs/hirek
+    extension: md
     create: true
     fields:
       - { name: title, label: Cím, widget: string }
       - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: datum, label: Dátum – ÉÉÉÉ-HH-NN, widget: string }
+      - { name: szerzo, label: Szerző, widget: string, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
-      - { name: aliasok, label: Alternatív címek a wiki-linkhez, widget: list, required: false }
-      - name: tipus
-        label: Típus
-        widget: select
-        required: false
-        default: wiki
-        options: [wiki, utmutato, targy, kuldetes, szorny, terkep, npc, hir, gyik]
-      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
-      - name: allapot
-        label: Állapot
-        widget: select
-        options: [kesz, vazlat]
-        default: kesz
-      - { name: body, label: Tartalom, widget: richtext }
+      - { name: tipus, label: Típus, widget: hidden, default: hir }
+      - { name: body, label: Tartalom, widget: markdown }
 
-  - name: utmutatok
-    label: Útmutatók
-    label_singular: Útmutató
-    folder: /src/content/docs/utmutatok
+  # --- Frissítések ---------------------------------------------------------
+  - name: frissitesek
+    label: Frissítések
+    label_singular: Frissítés
+    folder: /src/content/docs/frissitesek
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: datum, label: Dátum – ÉÉÉÉ-HH-NN, widget: string }
+      - { name: verzio, label: Verzió, widget: string, required: false }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: tipus, label: Típus, widget: hidden, default: frissites }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Bónuszkódok ---------------------------------------------------------
+  - name: bonuszkodok
+    label: Bónuszkódok
+    label_singular: Bónuszkód
+    folder: /src/content/docs/bonuszkodok
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: kod, label: Bónuszkód, widget: string }
+      - { name: jutalom, label: Jutalom, widget: string, required: false }
+      - { name: ervenyes, label: Érvényes – ÉÉÉÉ-HH-NN, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: tipus, label: Típus, widget: hidden, default: bonuszkod }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Eventek -------------------------------------------------------------
+  - name: eventek
+    label: Eventek
+    label_singular: Event
+    folder: /src/content/docs/eventek
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Név, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: kezdet, label: Kezdete – ÉÉÉÉ-HH-NN, widget: string, required: false }
+      - { name: vege, label: Vége – ÉÉÉÉ-HH-NN, widget: string, required: false }
+      - { name: helyszin, label: Helyszín, widget: string, required: false }
+      - { name: jutalom, label: Jutalom, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: tipus, label: Típus, widget: hidden, default: event }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Küldetések ----------------------------------------------------------
+  - name: kuldetesek
+    label: Küldetések
+    label_singular: Küldetés
+    folder: /src/content/docs/kuldetesek
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: szint, label: Szint – pl. 1–10, widget: string, required: false }
+      - { name: fejezet, label: Fejezet, widget: string, required: false }
+      - { name: terkep, label: Térkép, widget: string, required: false }
+      - { name: jutalom, label: Jutalom, widget: string, required: false }
+      - { name: jatekId, label: Játék-ID, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: tipus, label: Típus, widget: hidden, default: kuldetes }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Hasznos információk --------------------------------------------------
+  - name: hasznos-informaciok
+    label: Hasznos információk
+    label_singular: Hasznos információ
+    folder: /src/content/docs/hasznos-informaciok
     extension: md
     create: true
     fields:
@@ -65,24 +129,59 @@ collections:
       - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: aliasok, label: Alternatív címek a wiki-linkhez, widget: list, required: false }
+      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: tipus, label: Típus, widget: hidden, default: hasznos-info }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Kasztok -------------------------------------------------------------
+  - name: kasztok
+    label: Kasztok
+    label_singular: Kaszt
+    folder: /src/content/docs/kasztok
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Név, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: szerep, label: Szerep, widget: string, required: false }
+      - name: bonyolultsag
+        label: Bonyolultság
+        widget: select
+        required: false
+        options: [konnyu, kozepes, nehez]
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: tipus, label: Típus, widget: hidden, default: kaszt }
+      - { name: body, label: Tartalom, widget: markdown }
+
+  # --- Térképek és Kazamaták ------------------------------------------------
+  - name: terkep-kazamata
+    label: Térképek és Kazamaták
+    label_singular: Térkép vagy kazamata
+    folder: /src/content/docs/terkep-kazamata
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Név, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
       - name: tipus
         label: Típus
         widget: select
         required: false
-        default: utmutato
-        options: [utmutato, wiki, gyik]
-      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
-      - name: allapot
-        label: Állapot
-        widget: select
-        options: [kesz, vazlat]
-        default: kesz
+        default: terkep
+        options: [terkep, kazamata]
+      - { name: szint, label: Szint – pl. 1–10, widget: string, required: false }
+      - { name: helyszin, label: Helyszín, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: body, label: Tartalom, widget: markdown }
 
-  - name: targyak
-    label: Tárgyak
+  # --- Tárgyadatbázis ------------------------------------------------------
+  - name: targyadatbazis
+    label: Tárgyadatbázis
     label_singular: Tárgy
-    folder: /src/content/docs/targyak
+    folder: /src/content/docs/targyadatbazis
     extension: mdx
     create: true
     fields:
@@ -98,22 +197,23 @@ collections:
         required: false
         options: [common, uncommon, magic, rare, epic, unique]
       - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
-      - name: allapot
-        label: Állapot
-        widget: select
-        options: [kesz, vazlat]
-        default: kesz
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: tipus, label: Típus, widget: hidden, default: targy }
       - { name: body, label: Tartalom, widget: richtext }
 
-  - name: oldalak
-    label: Statikus oldalak
-    files:
-      - name: gyik
-        label: GYIK
-        file: /src/content/docs/gyik.md
-        fields:
-          - { name: title, label: Cím, widget: string }
-          - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
-          - { name: cimkek, label: Címkék, widget: list, required: false }
-          - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
-          - { name: body, label: Tartalom, widget: markdown }
+  # --- Wiki ----------------------------------------------------------------
+  - name: wiki
+    label: Wiki
+    label_singular: Wiki szócikk
+    folder: /src/content/docs/wiki
+    extension: mdx
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat – kereső és megosztás, widget: text, required: false }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: aliasok, label: Alternatív címek a wiki-linkhez, widget: list, required: false }
+      - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
+      - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
+      - { name: tipus, label: Típus, widget: hidden, default: wiki }
+      - { name: body, label: Tartalom, widget: richtext }

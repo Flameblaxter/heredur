@@ -5,12 +5,12 @@ template: splash
 hero:
   tagline: Wiki, útmutatók és adatbázis a Drakensang Online magyar közösségének – sárkánybőrbe kötve.
   actions:
-    - text: Wiki böngészése
-      link: /wiki/heredur/
+    - text: Hírek
+      link: /hirek/
       icon: open-book
       variant: primary
     - text: Kezdő útmutató
-      link: /utmutatok/kezdo-utmutato/
+      link: /hasznos-informaciok/kezdo-utmutato/
       icon: rocket
       variant: secondary
 ---
@@ -20,31 +20,56 @@ import LinkCard from '../../components/LinkCard.astro';
 
 ## Üdv a Heredúron!
 
-Ez a honlap a **Drakensang Online** magyar közösségének készül: szócikkek, útmutatók és
-adatbázis egy helyen – az eredeti játék aranybarna, sötét hangulatában. A szócikkekben a
-`[[Heredúr]]` vagy a `[[Sárkányőr pajzs]]` formájú hivatkozások automatikusan linkké válnak,
-így a wiki-anyag könnyen átjárható.
+Ez a honlap a **Drakensang Online** magyar közösségének készül: hírek, frissítések,
+bónuszkódok, küldetések és tárgyadatbázis egy helyen – az eredeti játék aranybarna, sötét
+hangulatában. A szócikkekben a `[[Heredúr]]` vagy a `[[Sárkányőr pajzs]]` formájú
+hivatkozások automatikusan linkké válnak, így az anyag könnyen átjárható.
 
 <CardGrid>
   <LinkCard
-    title="Heredúr"
-    href="/wiki/heredur/"
-    description="A sárkány, akiről az oldal a nevét kapta – minta wiki-szócikk adatdobozzal és hivatkozásokkal."
+    title="Hírek"
+    href="/hirek/"
+    description="Az oldal és a magyar közösség hírei, legfrissebb elöl."
   />
   <LinkCard
-    title="Kezdő útmutató"
-    href="/utmutatok/kezdo-utmutato/"
-    description="Első lépések, karakterválasztás és a legfontosabb tennivalók új játékosoknak."
+    title="Frissítések"
+    href="/frissitesek/"
+    description="A játék frissítései, javításai és változáslistái."
   />
   <LinkCard
-    title="Sárkányőr pajzs"
-    href="/targyak/sarkanyor-pajzs/"
-    description="Minta tárgyoldal a játék ritkasági színeivel és adatdobozzal."
+    title="Bónuszkódok"
+    href="/bonuszkodok/"
+    description="Aktív és lejárt bónuszkódok, a hozzájuk tartozó jutalmakkal."
   />
   <LinkCard
-    title="GYIK"
-    href="/gyik/"
-    description="Gyakori kérdések a Drakensang Online-ról és erről az oldalról."
+    title="Eventek"
+    href="/eventek/"
+    description="Események, fesztiválok és időszakos programok."
+  />
+  <LinkCard
+    title="Küldetések"
+    href="/kuldetesek/"
+    description="Küldetések szinttel, helyszínnel és jutalmakkal."
+  />
+  <LinkCard
+    title="Hasznos információk"
+    href="/hasznos-informaciok/"
+    description="Útmutatók, tippek és gyakori kérdések."
+  />
+  <LinkCard
+    title="Kasztok"
+    href="/kasztok/"
+    description="Játszható kasztok: szerep, játékstílus és kezdő tippek."
+  />
+  <LinkCard
+    title="Térképek és Kazamaták"
+    href="/terkep-kazamata/"
+    description="Térképek, kazamaták, szintek és jutalmak."
+  />
+  <LinkCard
+    title="Tárgyadatbázis"
+    href="/targyadatbazis/"
+    description="Tárgyak ritkasággal, statokkal és beszerzési hellyel."
   />
 </CardGrid>
 

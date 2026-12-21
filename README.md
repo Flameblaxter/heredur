@@ -58,21 +58,30 @@ előtaggal látja el őket. Saját domain később: `public/CNAME` + `BASE = '/'
 - A mentés egyenesen a `main` ágra commitol, a GitHub Actions 1–2 perc alatt újrapublikálja
   az oldalt.
 
-## Oldalszerkezet
+## Oldalszerkezet és gyűjtemények
 
-| Mappa | Mit tartalmaz |
-| --- | --- |
-| `src/content/docs/wiki/` | kézzel írt wiki-szócikkek (MDX) |
-| `src/content/docs/utmutatok/` | útmutatók (Markdown) |
-| `src/content/docs/targyak/` | tárgyoldalak (MDX, később generálva) |
-| `src/content/docs/gyik.md` | GYIK |
-| `src/content/docs/index.mdx` | kezdőlap (hero + kártyák) |
-| `src/components/` | SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard |
-| `src/plugins/` | `remark-wikilink.mjs` ([[wiki-linkek]]), `remark-dso-links.mjs` (base előtag) |
-| `src/styles/custom.css` | a DSO-s téma (színek a kliens textúráiból) |
-| `public/admin/` | Sveltia CMS |
-| `public/media/` | képek (a logó és a festett hátterek a kliensből) |
-| `tools/` | Python scriptek a kliens assetjeinek kinyeréséhez |
+A tartalom gyűjteményekbe (mappákba) rendezve él a `src/content/docs/` alatt; mindegyiknek van
+saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseket
+(`src/components/CollectionList.astro`).
+
+| Gyűjtemény (mappa) | Mit tartalmaz | CMS kiterjesztés |
+| --- | --- | --- |
+| `hirek/` | **Hírek** – az oldal és a közösség hírei (dátum, szerző) | `.md` |
+| `frissitesek/` | **Frissítések** – változáslisták (dátum, verzió) | `.md` |
+| `bonuszkodok/` | **Bónuszkódok** – kód, jutalom, érvényesség | `.md` |
+| `eventek/` | **Eventek** – események (kezdet, vége, helyszín, jutalom) | `.md` |
+| `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
+| `hasznos-informaciok/` | **Hasznos információk** – útmutatók, tippek, GYIK | `.md` |
+| `kasztok/` | **Kasztok** – szerep, bonyolultság, játékstílus | `.md` |
+| `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
+| `targyadatbazis/` | **Tárgyadatbázis** – tárgyak infoboxszal, ritkasággal | `.mdx` |
+| `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők | `.mdx` |
+| `index.mdx` | kezdőlap (hero + 9 gyűjteménykártya) | – |
+
+További mappák: `src/components/` (SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard,
+CollectionList), `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`),
+`src/styles/custom.css` (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek),
+`tools/` (Python scriptek a kliens assetjeihez).
 
 ## Wiki-hivatkozások
 

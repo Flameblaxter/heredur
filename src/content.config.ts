@@ -12,8 +12,47 @@ export const collections = {
         cimkek: z.array(z.string()).optional(),
         /** Oldaltípus (a későbbi adatvezérelt generálás jelölése) */
         tipus: z
-          .enum(['wiki', 'utmutato', 'targy', 'kuldetes', 'szorny', 'terkep', 'npc', 'hir', 'gyik'])
+          .enum([
+            'wiki',
+            'utmutato',
+            'hasznos-info',
+            'hir',
+            'frissites',
+            'bonuszkod',
+            'event',
+            'kuldetes',
+            'kaszt',
+            'terkep',
+            'kazamata',
+            'targy',
+            'gyik',
+          ])
           .optional(),
+        /** Dátum (YYYY-MM-DD): hírek, frissítések */
+        datum: z.string().optional(),
+        /** Szerző / szerkesztő */
+        szerzo: z.string().optional(),
+        /** Bónuszkód (pl. HEREDUR-2026) */
+        kod: z.string().optional(),
+        /** Jutalom leírása (bónuszkód, event, küldetés) */
+        jutalom: z.string().optional(),
+        /** Bónuszkód érvényessége (YYYY-MM-DD) */
+        ervenyes: z.string().optional(),
+        /** Frissítés verziója (pl. 2026.12) */
+        verzio: z.string().optional(),
+        /** Event kezdete / vége (YYYY-MM-DD) */
+        kezdet: z.string().optional(),
+        vege: z.string().optional(),
+        /** Helyszín (event, térkép, kazamata) */
+        helyszin: z.string().optional(),
+        /** Szint vagy szinttartomány (pl. "1–10") */
+        szint: z.string().optional(),
+        /** Küldetés fejezete */
+        fejezet: z.string().optional(),
+        /** Kaszt szerepe (pl. "Közelharc / tank") */
+        szerep: z.string().optional(),
+        /** Kaszt bonyolultsága */
+        bonyolultsag: z.enum(['konnyu', 'kozepes', 'nehez']).optional(),
         /** Stabil játék-ID a linkeléshez ([[targy:1234]] stb.) */
         jatekId: z.string().optional(),
         /** Ikon útvonala a public mappából, pl. /media/ikonok/... */

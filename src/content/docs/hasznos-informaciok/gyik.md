@@ -2,7 +2,7 @@
 title: GYIK – Gyakori kérdések
 description: Gyakori kérdések a Drakensang Online-ról és a Heredúr wiki oldalról.
 cimkek: [gyik, minta]
-tipus: gyik
+tipus: hasznos-info
 frissitve: 2026-12-21
 allapot: vazlat
 ---

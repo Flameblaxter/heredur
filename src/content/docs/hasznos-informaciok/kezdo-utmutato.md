@@ -2,7 +2,7 @@
 title: Kezdő útmutató
 description: Első lépések a Drakensang Online-ban – karakterválasztás, irányítás és a legfontosabb tennivalók.
 cimkek: [útmutató, kezdők, minta]
-tipus: utmutato
+tipus: hasznos-info
 frissitve: 2026-12-21
 allapot: vazlat
 ---
@@ -38,5 +38,5 @@ nagyobb kihívásokra.
 | 11–25 | ritka (kék) | ritka (kék) | csapatban könnyebb |
 | 26–40 | epikus (narancs) | epikus (narancs) | mintaadat |
 
-➜ Ha elakadsz, nézd meg a [tárgyakat](/targyak/sarkanyor-pajzs/), vagy kérdezz a
+➜ Ha elakadsz, nézd meg a [tárgyakat](/targyadatbazis/sarkanyor-pajzs/), vagy kérdezz a
 [[GYIK]] oldalon.

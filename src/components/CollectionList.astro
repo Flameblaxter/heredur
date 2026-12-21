@@ -1,0 +1,41 @@
+---
+/**
+ * Egy gyűjtemény (tartalom-mappa) bejegyzéseinek automatikus listája.
+ * A gyűjtemények nyitóoldalai (pl. `hirek/index.mdx`) használják:
+ *   import CollectionList from '../../../components/CollectionList.astro';
+ *   <CollectionList folder="hirek" />
+ */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  folder: string;
+}
+
+const { folder } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const entries = (await getCollection('docs'))
+  .filter((entry) => entry.id.startsWith(folder + '/') && !entry.id.endsWith('/index'))
+  .sort((a, b) => {
+    const dateA = String(a.data.datum ?? '');
+    const dateB = String(b.data.datum ?? '');
+    if (dateA !== dateB) return dateB.localeCompare(dateA);
+    return a.data.title.localeCompare(b.data.title, 'hu');
+  });
+---
+
+{
+  entries.length === 0 ? (
+    <p class="dso-collection-empty">Még nincsenek bejegyzések ebben a gyűjteményben.</p>
+  ) : (
+    <ul class="dso-collection-list">
+      {entries.map((entry) => (
+        <li>
+          <a href={`${base}/${entry.id}/`}>{entry.data.title}</a>
+          {entry.data.datum && <span class="dso-collection-date">{entry.data.datum}</span>}
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}

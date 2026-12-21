@@ -367,3 +367,46 @@ site-search button[data-open-modal]:hover {
 footer .meta {
   color: var(--dso-text-dim);
 }
+
+/* Gyűjtemény-nyitóoldalak automatikus listája (CollectionList.astro) */
+.dso-collection-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.dso-collection-list li {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--dso-border);
+  border-inline-start: 3px solid var(--dso-bronze);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.9), rgba(26, 20, 12, 0.9));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.dso-collection-list a {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-lg);
+  text-decoration: none;
+}
+.dso-collection-list a:hover {
+  color: var(--dso-fire);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.dso-collection-date {
+  margin-inline-start: 0.6rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-collection-list p {
+  margin: 0.3rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+.dso-collection-empty {
+  color: var(--dso-text-dim);
+  font-style: italic;
+}
