@@ -83,8 +83,8 @@ Sveltia `CMS.registerEditorComponent` API-jával; a mintáik (`pattern`, `toBloc
 
 > **Dátum mezők:** a Sveltia a dátumokat idézőjel nélkül írja (YAML 1.2), az Astro
 > YAML-parsere viszont `Date` objektummá alakítja őket. A `src/content.config.ts`
-> dátum-sémái (`datum`, `ervenyes`, `kezdet`, `vege`, `frissitve`) ezért mindkét formát
-> elfogadják, és ISO-szöveggé alakítják – így a CMS-ből mentett tartalom is buildelhető.
+> szöveges és dátum-sémái (`textString`, `dateValue`) ezért mindkét formát elfogadják,
+> és ISO-szöveggé alakítják – így a CMS-ből mentett tartalom is buildelhető.
 
 ## Oldalszerkezet és gyűjtemények
 

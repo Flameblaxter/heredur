@@ -4,11 +4,11 @@ import { docsSchema } from '@astrojs/starlight/schema';
 import { z } from 'astro/zod';
 
 /**
- * Dátum mező a CMS-ből: a Sveltia a dátumokat idézőjel nélkül írja (YAML 1.2),
- * az Astro YAML-parsere viszont Date objektummá alakítja őket. Mindkettőt elfogadjuk,
- * és ÉÉÉÉ-HH-NN szövegként adjuk tovább.
+ * Szöveg mező a CMS-ből: a Sveltia a dátumhoz hasonló értékeket idézőjel nélkül írja
+ * (YAML 1.2), az Astro YAML-parsere viszont Date objektummá alakítja őket. Mindkettőt
+ * elfogadjuk, és szövegként (dátumnál ÉÉÉÉ-HH-NN formában) adjuk tovább.
  */
-const dateString = z
+const textString = z
   .union([z.string(), z.date()])
   .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value))
   .optional();
@@ -51,34 +51,34 @@ export const collections = {
           'gyik',
         ]),
         /** Dátum (YYYY-MM-DD): hírek, frissítések */
-        datum: dateString,
+        datum: textString,
         /** Szerző / szerkesztő */
-        szerzo: z.string().optional(),
+        szerzo: textString,
         /** Bónuszkód (pl. HEREDUR-2026) */
-        kod: z.string().optional(),
+        kod: textString,
         /** Jutalom leírása (bónuszkód, event, küldetés) */
-        jutalom: z.string().optional(),
+        jutalom: textString,
         /** Bónuszkód érvényessége (YYYY-MM-DD) */
-        ervenyes: dateString,
+        ervenyes: textString,
         /** Frissítés verziója (pl. 2026.12) */
-        verzio: z.string().optional(),
+        verzio: textString,
         /** Event kezdete / vége (YYYY-MM-DD) */
-        kezdet: dateString,
-        vege: dateString,
+        kezdet: textString,
+        vege: textString,
         /** Helyszín (event, térkép, kazamata) */
-        helyszin: z.string().optional(),
+        helyszin: textString,
         /** Szint vagy szinttartomány (pl. "1–10") */
-        szint: z.string().optional(),
+        szint: textString,
         /** Küldetés fejezete */
-        fejezet: z.string().optional(),
+        fejezet: textString,
         /** Kaszt szerepe (pl. "Közelharc / tank") */
-        szerep: z.string().optional(),
+        szerep: textString,
         /** Kaszt bonyolultsága */
         bonyolultsag: optionalSelect(['konnyu', 'kozepes', 'nehez']),
         /** Stabil játék-ID a linkeléshez ([[targy:1234]] stb.) */
-        jatekId: z.string().optional(),
+        jatekId: textString,
         /** Ikon útvonala a public mappából, pl. /media/ikonok/... */
-        ikon: z.string().optional(),
+        ikon: textString,
         /** Alternatív nevek, amikre a [[wikilink]] hivatkozhat */
         aliasok: z.array(z.string()).optional(),
         /** Szerkesztési állapot */
