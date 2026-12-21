@@ -30,18 +30,21 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_client_assets import DEFAULT_SOURCE, iter_bundle_blocks, iter_bundle_names  # noqa: E402
 
-# A kasztoldalakhoz kellett további táblák (a tárgy-táblákon felül).
-CLASS_TABLES = (
+# A kaszt- és világadatokhoz kellett további táblák (a tárgy-táblákon felül).
+EXTRA_TABLES = (
     "player|playercharacter|playertemplate|skill_player|skill_newclass|skilltalent|"
     "talents|talentcategories|trait|focustalent|skillattribute|actorattribute|"
-    "startequipment|skilluiconfig"
+    "startequipment|skilluiconfig|"
+    "monster|monster_boss|monster_event|monster_pvp|monsterranks|monsterlvlcurves|monsterxp|"
+    "npc|travelmap|travelmap_regions|map_templates|map_difficulty|map_accessgroup|chapter|act"
 )
 
-# A tárgyadatbázishoz és a kasztoldalakhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
+# A tárgy-, kaszt- és világadatokhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
 DEFAULT_PATTERNS = [
     r"^export_win32/data/tables/db/item[^/]*\.(ert|xml)$",
-    rf"^export_win32/data/tables/db/({CLASS_TABLES})\.ert$",
+    rf"^export_win32/data/tables/db/({EXTRA_TABLES})\.(ert|xml)$",
     r"^export_win32/language/(hu|en)/(db|gui)\.[^/]*\.xml$",
+    r"^export_win32/language/(hu|en)/quest\.[^/]*\.xml$",
 ]
 
 
@@ -98,9 +101,10 @@ def main() -> int:
         return 1
 
     patterns = list(DEFAULT_PATTERNS)
-    # A nyelvi mintát a megadott nyelvekre szűkítjük (a táblák mintái maradnak).
+    # A nyelvi mintákat a megadott nyelvekre szűkítjük (a táblák mintái maradnak).
     langs = "|".join(re.escape(lang) for lang in args.lang)
     patterns[2] = rf"^export_win32/language/({langs})/(db|gui)\.[^/]*\.xml$"
+    patterns[3] = rf"^export_win32/language/({langs})/quest\.[^/]*\.xml$"
 
     written = extract(source, os.path.abspath(args.out), patterns)
     for name in sorted(written):

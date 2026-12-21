@@ -1,12 +1,18 @@
 ---
 title: Térképek és Kazamaták
-description: Térképek, kazamaták, szintek és jutalmak.
+description: Térképek, kazamaták, szintek és jutalmak – a játék klienséből kinyert adatokból.
 sidebar:
   hidden: true
 ---
 
 import CollectionList from '../../../components/CollectionList.astro';
+import EntityDatabase from '../../../components/EntityDatabase.astro';
 
-Térképek és kazamaták: szintek, helyszínek, ellenfelek és a megszerezhető jutalmak.
+Térképek és kazamaták: szintek, helyszínek, típusok és fejezetek a játék klienséből
+kinyert adatokból (régió, típus, szinttartomány, utazási pontok, történeti fejezetek).
+
+<EntityDatabase dataset="teruletek" searchPlaceholder="Térkép neve vagy azonosítója…" />
+
+## Kézzel szerkesztett térkép-szócikkek
 
 <CollectionList folder="terkep-kazamata" />

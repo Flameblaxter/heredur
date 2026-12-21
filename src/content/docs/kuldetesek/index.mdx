@@ -1,12 +1,19 @@
 ---
 title: Küldetések
-description: Küldetések leírásai, jutalmakkal és helyszínekkel.
+description: Küldetések leírásai, szövegeik és céljaik a játék klienséből kinyert adatokból.
 sidebar:
   hidden: true
 ---
 
 import CollectionList from '../../../components/CollectionList.astro';
+import EntityDatabase from '../../../components/EntityDatabase.astro';
 
 Küldetések szinttel, fejezettel, helyszínnel és jutalmakkal – kezdőknek és haladóknak.
+Az alábbi adatbázis a játék klienséből kinyert küldetésszövegeket (ajánlat, folyamat,
+befejezés) és célokat tartalmazza, helyszín szerint csoportosítva.
+
+<EntityDatabase dataset="kuldetesek" searchPlaceholder="Küldetés neve vagy azonosítója…" />
+
+## Kézzel szerkesztett küldetés-szócikkek
 
 <CollectionList folder="kuldetesek" />

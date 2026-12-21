@@ -1030,3 +1030,295 @@ footer .meta {
   line-height: 1.5;
 }
 
+
+/* Általános adatbázis-böngésző (EntityDatabase.astro: szörnyek, területek, küldetések) */
+.dso-entitydb {
+  margin: 1.5rem 0 2.5rem;
+  font-size: var(--sl-text-sm);
+}
+.dso-entitydb__toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.9), rgba(26, 20, 12, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.dso-entitydb__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.dso-entitydb__field--search {
+  grid-column: 1 / -1;
+}
+.dso-entitydb__field label {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dso-entitydb__field input,
+.dso-entitydb__field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: var(--dso-bg);
+  color: var(--dso-text);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+}
+.dso-entitydb__field input:focus-visible,
+.dso-entitydb__field select:focus-visible {
+  outline: 2px solid var(--dso-gold-soft);
+  outline-offset: 1px;
+  border-color: var(--dso-gold-soft);
+}
+.dso-entitydb__field input::placeholder {
+  color: #8a7452;
+}
+.dso-entitydb__range {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.dso-entitydb__range span {
+  color: var(--dso-text-dim);
+}
+.dso-entitydb__status {
+  margin: 0.75rem 0 0.5rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.03em;
+}
+.dso-entitydb__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.dso-entitydb__results {
+  min-width: 0;
+}
+.dso-entitydb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.dso-entitydb__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 3px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.75);
+  color: var(--dso-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dso-entitydb__row:hover {
+  border-color: var(--dso-bronze);
+  background: rgba(42, 33, 20, 0.9);
+}
+.dso-entitydb__row.is-selected {
+  border-color: var(--dso-gold-soft);
+  border-inline-start-color: var(--dso-gold);
+  background: linear-gradient(180deg, rgba(56, 43, 24, 0.95), rgba(30, 23, 13, 0.95));
+}
+.dso-entitydb__name {
+  overflow-wrap: anywhere;
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-base);
+  line-height: 1.3;
+}
+.dso-entitydb__kind,
+.dso-entitydb__group,
+.dso-entitydb__level {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  white-space: nowrap;
+}
+.dso-entitydb__level {
+  min-width: 3rem;
+  text-align: right;
+}
+.dso-entitydb__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-entitydb__pager button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: rgba(33, 26, 16, 0.85);
+  color: var(--dso-gold);
+  font: inherit;
+  cursor: pointer;
+}
+.dso-entitydb__pager button:hover:not(:disabled) {
+  border-color: var(--dso-bronze);
+  color: var(--dso-fire);
+}
+.dso-entitydb__pager button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dso-entitydb__detail {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.95), rgba(26, 20, 12, 0.95));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.dso-entitydb__hint {
+  margin: 0;
+  color: var(--dso-text-dim);
+  font-style: italic;
+}
+.dso-entitydb__detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--dso-border-soft);
+}
+.dso-entitydb__detail-name {
+  margin: 0;
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-lg);
+  line-height: 1.25;
+}
+.dso-entitydb__detail-en {
+  margin: 0.5rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-entitydb__detail-label {
+  color: var(--dso-text-dim);
+}
+.dso-entitydb .dso-entitydb__detail-table {
+  width: 100%;
+  margin: 0.6rem 0 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--sl-text-xs);
+}
+.dso-entitydb .dso-entitydb__detail-table th,
+.dso-entitydb .dso-entitydb__detail-table td {
+  padding: 0.3rem 0.45rem;
+  border: 0;
+  border-bottom: 1px solid var(--dso-border-soft);
+  background: transparent;
+  font-size: var(--sl-text-xs);
+  text-align: left;
+  vertical-align: top;
+}
+.dso-entitydb .dso-entitydb__detail-table th {
+  width: 38%;
+  color: var(--dso-text-dim);
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dso-entitydb .dso-entitydb__detail-table tr:last-child th,
+.dso-entitydb .dso-entitydb__detail-table tr:last-child td {
+  border-bottom: 0;
+}
+.dso-entitydb__section {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--dso-border-soft);
+}
+.dso-entitydb__section-title {
+  margin: 0 0 0.4rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-sm);
+  letter-spacing: 0.02em;
+}
+.dso-entitydb__section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.dso-entitydb__section-list li {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(18, 14, 9, 0.45);
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+}
+.dso-entitydb__item-name {
+  color: var(--dso-text);
+  font-weight: 600;
+}
+.dso-entitydb__item-meta {
+  margin-inline-start: 0.4rem;
+  color: var(--dso-text-dim);
+}
+.dso-entitydb__item-text {
+  margin-top: 0.2rem;
+  color: var(--dso-text);
+}
+.dso-entitydb__id {
+  margin: 0.6rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  overflow-wrap: anywhere;
+}
+.dso-entitydb__id code {
+  padding: 0 0.25rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  color: var(--dso-text);
+}
+
+@media (max-width: 56rem) {
+  .dso-entitydb__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dso-entitydb__detail {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .dso-entitydb__row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .dso-entitydb__kind {
+    display: none;
+  }
+}
+

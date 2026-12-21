@@ -24,6 +24,33 @@ const DEFAULT_ITEMS_DIR = 'public/data/targyadatbazis';
 const LINK_RE = /(!?)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g;
 const ITEM_PREFIX_RE = /^(?:targy|tárgy)\s*:\s*(.+)$/i;
 
+/**
+ * További adatbázisok, amelyekre wiki-hivatkozással lehet mutatni:
+ *   [[szorny:<ID>]]   – szörnyek (public/data/szornyek)
+ *   [[terulet:<ID>]]  – térképek, fejezetek (public/data/teruletek)
+ *   [[kuldetes:<ID>]] – küldetések (public/data/kuldetesek)
+ */
+const ENTITY_DATASETS = [
+  { key: 'szornyek', page: 'szornyek', prefixes: ['szorny', 'szörny', 'monster'] },
+  { key: 'teruletek', page: 'terkep-kazamata', prefixes: ['terulet', 'terület', 'area'] },
+  { key: 'kuldetesek', page: 'kuldetesek', prefixes: ['kuldetes', 'küldetés', 'quest'] },
+];
+const ENTITY_PREFIX_RE = new RegExp(
+  `^(${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*:\\s*(.+)$`,
+  'iu',
+);
+
+/** A `[[prefix` szövegrész, amelyet a remark-directive szétszed (a `:név` részt direktívává alakítja). */
+const WIKILINK_PREFIX_RE = new RegExp(
+  `\\[\\[\\s*(?:targy|tárgy|${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*$`,
+  'iu',
+);
+
+function entityDatasetFor(prefix) {
+  const low = String(prefix ?? '').toLowerCase();
+  return ENTITY_DATASETS.find((dataset) => dataset.prefixes.includes(low)) ?? null;
+}
+
 /** @type {Map<string, { url: string, file: string }> | null} */
 let linkIndex = null;
 let indexSignature = '';
@@ -31,6 +58,10 @@ let indexSignature = '';
 /** @type {{ byId: Map<string, { id: string, name: string, url: string }>, byName: Map<string, Set<string>> } | null} */
 let itemIndex = null;
 let itemSignature = '';
+
+/** @type {Map<string, { byId: Map<string, any>, byName: Map<string, Set<string>> }> | null} */
+let entityIndexes = null;
+let entitySignature = '';
 
 /** Ékezet-tűrő, kisbetűs kulcs (Heredúr → heredur, "A sárkány" → a-sarkany). */
 function normalizeKey(value) {
@@ -294,6 +325,103 @@ function buildItemCard(entry) {
   return elNode('span', { className: ['dso-itemlink__card'], role: 'tooltip' }, cardChildren);
 }
 
+function buildEntityIndex(dataset, dataRoot, base) {
+  const byId = new Map();
+  const byName = new Map();
+  const indexPath = path.join(dataRoot, dataset.key, 'index.json');
+  if (!fs.existsSync(indexPath)) return { byId, byName };
+  let meta;
+  try {
+    meta = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  } catch {
+    return { byId, byName };
+  }
+  const groupNames = new Map((meta.groups ?? []).map((group) => [group.id, group.name]));
+  const kindNames = new Map((meta.kinds ?? []).map((kind) => [kind.id, kind.name]));
+  for (const record of meta.records ?? []) {
+    if (!record || !record.id) continue;
+    const entry = {
+      id: record.id,
+      name: record.name || record.id,
+      nameEn: record.nameEn || '',
+      url: `${base}/${dataset.page}/#${encodeURIComponent(record.id)}`,
+      color: record.color || 'common',
+      kindName: kindNames.get(record.kind) || record.kind || '',
+      groupName: groupNames.get(record.group) || record.group || '',
+      level: record.level || [0, 0],
+      summary: record.summary || '',
+      datasetTitle: meta.title || dataset.key,
+      datasetKey: dataset.key,
+    };
+    byId.set(String(record.id).toLowerCase(), entry);
+    for (const name of [record.name, record.nameEn]) {
+      const key = normalizeKey(name);
+      if (!key) continue;
+      if (!byName.has(key)) byName.set(key, new Set());
+      byName.get(key).add(record.id);
+    }
+  }
+  return { byId, byName };
+}
+
+function getEntityIndexes(dataRoot, base) {
+  const signature = ENTITY_DATASETS.map((dataset) => {
+    const file = path.join(dataRoot, dataset.key, 'index.json');
+    if (!fs.existsSync(file)) return `${dataset.key}:missing`;
+    const stat = fs.statSync(file);
+    return `${dataset.key}:${stat.mtimeMs}:${stat.size}`;
+  }).join('|');
+  if (!entityIndexes || signature !== entitySignature) {
+    entityIndexes = new Map();
+    for (const dataset of ENTITY_DATASETS) {
+      entityIndexes.set(dataset.key, buildEntityIndex(dataset, dataRoot, base));
+    }
+    entitySignature = signature;
+  }
+  return entityIndexes;
+}
+
+/** Szörny-/terület-/küldetés-hivatkozás hover-kártyája (a tárgykártya stílusával). */
+function buildEntityCard(entry) {
+  const tags = [];
+  if (entry.kindName) {
+    tags.push(
+      elNode('span', { className: ['dso-rarity', `dso-rarity--${entry.color}`] }, [
+        textNode(entry.kindName),
+      ]),
+    );
+  }
+  if (entry.groupName && entry.groupName !== 'Egyéb') {
+    tags.push(elNode('span', { className: ['dso-itemlink__type'] }, [textNode(entry.groupName)]));
+  }
+  const cardChildren = [
+    elNode('span', { className: ['dso-itemlink__head'] }, [
+      elNode('span', { className: ['dso-itemlink__titles'] }, [
+        elNode('span', { className: ['dso-itemlink__title', `dso-rarity-text--${entry.color}`] }, [
+          textNode(entry.name),
+        ]),
+        ...(tags.length ? [elNode('span', { className: ['dso-itemlink__tags'] }, tags)] : []),
+      ]),
+    ]),
+  ];
+
+  const [low, high] = entry.level ?? [0, 0];
+  const metaBits = [];
+  if (low || high) metaBits.push(`${high && high !== low ? `${low}–${high}` : low || high}. szint`);
+  metaBits.push(entry.datasetTitle);
+  cardChildren.push(elNode('span', { className: ['dso-itemlink__meta'] }, [textNode(metaBits.join(' · '))]));
+
+  if (entry.summary) {
+    const summary =
+      entry.summary.length > 200 ? `${entry.summary.slice(0, 197).trimEnd()}…` : entry.summary;
+    cardChildren.push(elNode('span', { className: ['dso-itemlink__desc'] }, [textNode(summary)]));
+  }
+  cardChildren.push(
+    elNode('span', { className: ['dso-itemlink__hint'] }, [textNode('Kattints a részletekhez →')]),
+  );
+  return elNode('span', { className: ['dso-itemlink__card'], role: 'tooltip' }, cardChildren);
+}
+
 /**
  * A Starlight remark-directive pluginja a `[[targy:...]]` hivatkozások `:név` részét
  * `textDirective` csomóponttá alakítja (pl. `[[targy` + `:gem_amethyst_a` + `]]`).
@@ -315,7 +443,7 @@ function mergeWikilinkDirectives(node) {
       prev.type !== 'text' ||
       !next ||
       next.type !== 'text' ||
-      !/\[\[\s*(?:targy|tárgy)\s*$/i.test(prev.value)
+      !WIKILINK_PREFIX_RE.test(prev.value)
     ) {
       continue;
     }
@@ -357,7 +485,7 @@ function splitWikilinks(value, resolve) {
       const ambiguous = entry?.error === 'ambiguous';
       if (ambiguous) {
         console.warn(
-          `[wikilink] nem egyedi tárgynév: "${target}" (${entry.count} találat) – használd a játék-ID-t, pl. [[targy:${entry.example}]]`,
+          `[wikilink] nem egyedi név: "${target}" (${entry.count} találat) – használd az azonosítót, pl. [[${entry.prefix ?? 'targy'}:${entry.example}]]`,
         );
       } else {
         console.warn(`[wikilink] ismeretlen cél: "${target}"`);
@@ -365,7 +493,7 @@ function splitWikilinks(value, resolve) {
       nodes.push({
         type: 'link',
         url: '#',
-        title: ambiguous ? `Nem egyedi tárgynév: ${target}` : `Hiányzó szócikk: ${target}`,
+        title: ambiguous ? `Nem egyedi név: ${target}` : `Hiányzó szócikk: ${target}`,
         data: { hProperties: { className: ['dso-wikilink', 'dso-wikilink--missing'] } },
         children: [{ type: 'text', value: label }],
       });
@@ -373,24 +501,27 @@ function splitWikilinks(value, resolve) {
     }
 
     const isItem = entry.kind === 'item';
+    const isEntity = entry.kind === 'entity';
     const label = (
       rawLabel ??
-      (isItem ? entry.name : rawHeading ? `${target} > ${rawHeading}` : target)
+      (isItem || isEntity ? entry.name : rawHeading ? `${target} > ${rawHeading}` : target)
     ).trim();
 
-    if (isItem) {
-      // A tárgy neve a játék ritkasági színével, hover-kártyával (a link köré csomagolva).
+    if (isItem || isEntity) {
+      // A hivatkozott név a játék színével (ritkaság/rang/típus), hover-kártyával.
+      const color = isItem ? entry.rarity : entry.color;
       const link = {
         type: 'link',
         url: entry.url,
         data: {
           hProperties: {
-            className: ['dso-wikilink', 'dso-wikilink--item', `dso-rarity-text--${entry.rarity}`],
+            className: ['dso-wikilink', 'dso-wikilink--item', `dso-rarity-text--${color}`],
           },
         },
         children: [textNode(label)],
       };
-      nodes.push(elNode('span', { className: ['dso-itemlink'] }, [link, buildItemCard(entry)]));
+      const card = isItem ? buildItemCard(entry) : buildEntityCard(entry);
+      nodes.push(elNode('span', { className: ['dso-itemlink'] }, [link, card]));
       continue;
     }
 
@@ -409,19 +540,46 @@ function splitWikilinks(value, resolve) {
 }
 
 /**
- * @param {{ base?: string, contentDir?: string, itemsDir?: string }} [options]
+ * @param {{ base?: string, contentDir?: string, itemsDir?: string, dataDir?: string }} [options]
  */
 export default function remarkWikilink(options = {}) {
   const base = normalizeBase(options.base);
   const contentDir = path.resolve(process.cwd(), options.contentDir ?? DEFAULT_CONTENT_DIR);
   const itemsDir = path.resolve(process.cwd(), options.itemsDir ?? DEFAULT_ITEMS_DIR);
+  const dataDir = path.resolve(process.cwd(), options.dataDir ?? 'public/data');
 
   const transformer = (tree) => {
     mergeWikilinkDirectives(tree);
     const index = getIndex(contentDir, base);
     const items = getItemIndex(itemsDir, base);
+    const entities = getEntityIndexes(dataDir, base);
 
     const resolve = (target) => {
+      const entityMatch = ENTITY_PREFIX_RE.exec(target);
+      if (entityMatch) {
+        const dataset = entityDatasetFor(entityMatch[1]);
+        const query = entityMatch[2].trim();
+        if (!dataset || !query) return null;
+        const entityIndex = entities.get(dataset.key);
+        const direct = entityIndex?.byId.get(query.toLowerCase());
+        if (direct) return { kind: 'entity', ...direct };
+        const ids = entityIndex?.byName.get(normalizeKey(query));
+        if (ids && ids.size === 1) {
+          const [id] = [...ids];
+          const entry = entityIndex.byId.get(String(id).toLowerCase());
+          if (entry) return { kind: 'entity', ...entry };
+        }
+        if (ids && ids.size > 1) {
+          return {
+            error: 'ambiguous',
+            count: ids.size,
+            example: [...ids][0],
+            prefix: dataset.prefixes[0],
+          };
+        }
+        return null;
+      }
+
       const itemMatch = ITEM_PREFIX_RE.exec(target);
       if (itemMatch) {
         const query = itemMatch[1].trim();
@@ -435,7 +593,7 @@ export default function remarkWikilink(options = {}) {
           if (entry) return { kind: 'item', ...entry };
         }
         if (ids && ids.size > 1) {
-          return { error: 'ambiguous', count: ids.size, example: [...ids][0] };
+          return { error: 'ambiguous', count: ids.size, example: [...ids][0], prefix: 'targy' };
         }
         return null;
       }

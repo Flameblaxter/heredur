@@ -129,6 +129,9 @@ A Markdown/MDX tartalomban a következő szintaxis működik:
 | `[[targy:gem_amethyst_a]]` | tárgy a Tárgyadatbázisban, játék-ID alapján (felirat: a tárgy neve) |
 | `[[targy:gem_amethyst_a\|Ametiszt]]` | tárgy saját felirattal |
 | `[[targy:Aranyozott lóhere]]` | tárgy név alapján, ha a név egyértelmű |
+| `[[szorny:g0012_normal_Herold]]` | szörny a Szörnyek adatbázisban (játék-ID alapján) |
+| `[[terulet:a0200_kingscity]]` | térkép vagy fejezet a Területek adatbázisban |
+| `[[kuldetes:k0001-power-from-within]]` | küldetés a Küldetések adatbázisban |
 | `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
 
 Az ismeretlen cél „törött linkként” (szaggatott, pirosas) jelenik meg, és a build naplójában
@@ -244,6 +247,32 @@ python tools/build_item_icons.py       # a képesség-/talentikonok is ide kerü
   (a tárgyadatbázis és a kasztoldalak is ezt használják).
 - A `tools/update_item_database.py` játékfrissítésnél a tárgyak mellett a kasztadatokat is
   újraépíti, az ikonokat pedig a közös ikon-manifest kezeli.
+
+## Világ-adatbázisok (szörnyek, területek, küldetések)
+
+A tárgyak mellett a kliensből kinyert adatokból három további adatbázis épül, közös
+böngészővel (`src/components/EntityDatabase.astro`):
+
+| Adatbázis | Oldal | Tartalom |
+| --- | --- | --- |
+| Szörnyek | `/szornyek/` | rang (szörny, bajnok, vezető, őrző, boss…), régió, szint, életerő, páncél, ellenállások, képességek |
+| Területek | `/terkep-kazamata/` | térképek (típus, régió, szinttartomány, fejezet, utazási pont) és történeti fejezetek |
+| Küldetések | `/kuldetesek/` | küldetésszövegek (ajánlat, folyamat, befejezés) és célok, helyszín szerint csoportosítva |
+
+A böngésző kliens oldalon keres, szűr (csoport, típus, szint), rendez és lapoz; a kiválasztott
+elem részletei az oldalsó panelen jelennek meg, és `#<azonosító>` horgonnyal linkelhető.
+A lapokról a `[[szorny:<ID>]]`, `[[terulet:<ID>]]`, `[[kuldetes:<ID>]]` wiki-hivatkozások
+mutathatnak rájuk (név alapján is, ha egyértelmű), ugyanazzal a hover-kártyával, mint a
+tárgyaknál.
+
+```powershell
+python tools/extract_client_data.py    # monster/travelmap/map/chapter táblák + quest.*.xml szövegek
+python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
+```
+
+- `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
+- `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).
+- A `tools/update_item_database.py` játékfrissítésnél ezeket is újraépíti.
 
 ## Licenc
 

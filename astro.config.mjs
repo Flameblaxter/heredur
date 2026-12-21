@@ -104,6 +104,10 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'kasztok' }, { autogenerate: { directory: 'kasztok' } }],
         },
         {
+          label: 'Szörnyek',
+          items: [{ label: 'Áttekintés', slug: 'szornyek' }],
+        },
+        {
           label: 'Térképek és Kazamaták',
           items: [
             { label: 'Áttekintés', slug: 'terkep-kazamata' },

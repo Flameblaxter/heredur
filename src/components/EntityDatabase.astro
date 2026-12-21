@@ -1,0 +1,436 @@
+---
+/**
+ * Általános adatbázis-böngésző (szörnyek, területek, küldetések).
+ *
+ * A `public/data/<dataset>/index.json` metaadatait és a csoportonkénti JSON-okat
+ * tölti be, majd kliens oldalon keres, szűr (csoport, típus, szint), rendez és
+ * lapoz. A kiválasztott elem részletei az oldalsó panelen jelennek meg, a
+ * `#<azonosító>` horgonnyal közvetlenül linkelhető.
+ */
+interface Props {
+  dataset: string;
+  pageSize?: number;
+  searchPlaceholder?: string;
+}
+
+const {
+  dataset,
+  pageSize = 50,
+  searchPlaceholder = 'Név vagy azonosító…',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataBase = `${base}/data/${dataset}`;
+const idPrefix = `dso-${dataset}`;
+---
+
+<div
+  class="dso-entitydb"
+  data-dso-entitydb
+  data-data-base={dataBase}
+  data-page-size={pageSize}
+>
+  <div class="dso-entitydb__toolbar">
+    <div class="dso-entitydb__field dso-entitydb__field--search">
+      <label for={`${idPrefix}-search`}>Keresés</label>
+      <input
+        id={`${idPrefix}-search`}
+        type="search"
+        placeholder={searchPlaceholder}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <div class="dso-entitydb__field">
+      <label for={`${idPrefix}-group`}>Csoport</label>
+      <select id={`${idPrefix}-group`} disabled>
+        <option value="">Minden csoport</option>
+      </select>
+    </div>
+    <div class="dso-entitydb__field">
+      <label for={`${idPrefix}-kind`}>Típus</label>
+      <select id={`${idPrefix}-kind`} disabled>
+        <option value="">Minden típus</option>
+      </select>
+    </div>
+    <div class="dso-entitydb__field dso-entitydb__field--level">
+      <label for={`${idPrefix}-lvlmin`}>Szint</label>
+      <div class="dso-entitydb__range">
+        <input
+          id={`${idPrefix}-lvlmin`}
+          type="number"
+          min="0"
+          max="200"
+          step="1"
+          placeholder="0"
+          aria-label="Legkisebb szint"
+        />
+        <span aria-hidden="true">–</span>
+        <input
+          id={`${idPrefix}-lvlmax`}
+          type="number"
+          min="0"
+          max="200"
+          step="1"
+          placeholder="200"
+          aria-label="Legnagyobb szint"
+        />
+      </div>
+    </div>
+    <div class="dso-entitydb__field">
+      <label for={`${idPrefix}-sort`}>Rendezés</label>
+      <select id={`${idPrefix}-sort`}>
+        <option value="name">Név (A–Z)</option>
+        <option value="level-asc">Szint (növekvő)</option>
+        <option value="level-desc">Szint (csökkenő)</option>
+      </select>
+    </div>
+  </div>
+
+  <p class="dso-entitydb__status" aria-live="polite" data-dso-entitydb-status>
+    Adatok betöltése…
+  </p>
+
+  <div class="dso-entitydb__layout">
+    <div class="dso-entitydb__results">
+      <ul class="dso-entitydb__list" data-dso-entitydb-list aria-label="Találatok"></ul>
+      <nav class="dso-entitydb__pager" aria-label="Lapozás">
+        <button type="button" data-dso-page="prev" disabled>Előző</button>
+        <span data-dso-entitydb-page>1 / 1</span>
+        <button type="button" data-dso-page="next" disabled>Következő</button>
+      </nav>
+    </div>
+
+    <aside class="dso-entitydb__detail" data-dso-entitydb-detail aria-live="polite">
+      <p class="dso-entitydb__hint">Válassz egy elemet a listából a részletekhez.</p>
+    </aside>
+  </div>
+
+  <noscript>
+    <p class="dso-entitydb__hint">A böngészéshez engedélyezd a JavaScriptet.</p>
+  </noscript>
+</div>
+
+<script>
+  /**
+   * Általános adatbázis-böngésző kliens oldali logikája (függőségek nélkül).
+   * Az adatfájlok: <dataBase>/index.json és <dataBase>/<csoport>.json
+   */
+  import { renderGameText } from '../lib/game-text.mjs';
+
+  const normalize = (value) =>
+    String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  function initEntityDatabase(root) {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const dataBase = root.dataset.dataBase;
+    const pageSize = Number(root.dataset.pageSize) || 50;
+    const $ = (selector) => root.querySelector(selector);
+    const els = {
+      search: $('[id$="-search"]'),
+      group: $('[id$="-group"]'),
+      kind: $('[id$="-kind"]'),
+      lvlMin: $('[id$="-lvlmin"]'),
+      lvlMax: $('[id$="-lvlmax"]'),
+      sort: $('[id$="-sort"]'),
+      status: $('[data-dso-entitydb-status]'),
+      list: $('[data-dso-entitydb-list]'),
+      page: $('[data-dso-entitydb-page]'),
+      prev: $('[data-dso-page="prev"]'),
+      next: $('[data-dso-page="next"]'),
+      detail: $('[data-dso-entitydb-detail]'),
+    };
+
+    const state = {
+      meta: null,
+      items: [],
+      byId: new Map(),
+      filtered: [],
+      page: 1,
+      selectedId: '',
+    };
+
+    const groupNames = new Map();
+    const kindNames = new Map();
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${response.status} – ${url}`);
+      return response.json();
+    }
+
+    function fillSelect(select, entries, keepValue = '') {
+      select.innerHTML = '';
+      for (const [value, label] of entries) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        select.append(option);
+      }
+      select.disabled = entries.length <= 1;
+      select.value = entries.some(([value]) => value === keepValue) ? keepValue : '';
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function levelText(record) {
+      const [low, high] = record.level ?? [0, 0];
+      if (!low && !high) return '';
+      if (!high || high === low) return String(low || high);
+      return `${low}–${high}`;
+    }
+
+    function applyFilters() {
+      const term = normalize(els.search.value.trim());
+      const group = els.group.value;
+      const kind = els.kind.value;
+      const lvlMin = els.lvlMin.value === '' ? 0 : Number(els.lvlMin.value);
+      const lvlMax = els.lvlMax.value === '' ? 0 : Number(els.lvlMax.value);
+      const sortKey = els.sort.value;
+
+      const filtered = state.items.filter((record) => {
+        if (group && record.group !== group) return false;
+        if (kind && record.kind !== kind) return false;
+        if (lvlMin || lvlMax) {
+          const [low, high] = record.level ?? [0, 0];
+          if (!low && !high) return false;
+          if (lvlMin && high < lvlMin) return false;
+          if (lvlMax && low > lvlMax) return false;
+        }
+        if (term && !record._h.includes(term)) return false;
+        return true;
+      });
+
+      if (sortKey === 'level-asc') {
+        filtered.sort(
+          (a, b) => (a.level?.[0] ?? 0) - (b.level?.[0] ?? 0) || a.name.localeCompare(b.name, 'hu'),
+        );
+      } else if (sortKey === 'level-desc') {
+        filtered.sort(
+          (a, b) => (b.level?.[0] ?? 0) - (a.level?.[0] ?? 0) || a.name.localeCompare(b.name, 'hu'),
+        );
+      }
+
+      state.filtered = filtered;
+      state.page = 1;
+      renderPage();
+    }
+
+
+    function renderPage() {
+      const total = state.filtered.length;
+      const pages = Math.max(1, Math.ceil(total / pageSize));
+      state.page = Math.min(Math.max(1, state.page), pages);
+      const start = (state.page - 1) * pageSize;
+      const slice = state.filtered.slice(start, start + pageSize);
+
+      const fragment = document.createDocumentFragment();
+      for (const record of slice) {
+        const li = document.createElement('li');
+        const button = el('button', 'dso-entitydb__row');
+        button.type = 'button';
+        button.dataset.entityId = record.id;
+        if (record.id === state.selectedId) button.classList.add('is-selected');
+
+        const name = el(
+          'span',
+          `dso-entitydb__name dso-rarity-text--${record.color || 'common'}`,
+          record.name,
+        );
+        const kind = el('span', 'dso-entitydb__kind', kindNames.get(record.kind) || record.kind || '');
+        const group = el(
+          'span',
+          'dso-entitydb__group',
+          groupNames.get(record.group) || record.group || '',
+        );
+        const level = el('span', 'dso-entitydb__level', levelText(record));
+        level.title = 'Szinttartomány';
+
+        button.append(name, kind, group, level);
+        li.append(button);
+        fragment.append(li);
+      }
+      els.list.replaceChildren(fragment);
+
+      els.page.textContent = `${state.page} / ${pages}`;
+      els.prev.disabled = state.page <= 1;
+      els.next.disabled = state.page >= pages;
+
+      const shown =
+        total === state.meta.total
+          ? `${total} elem`
+          : `${total} találat / ${state.meta.total} elem`;
+      els.status.textContent = `${shown} • ${state.page}. oldal`;
+    }
+
+    function renderDetail(record) {
+      if (!record) {
+        els.detail.replaceChildren(
+          el('p', 'dso-entitydb__hint', 'Válassz egy elemet a listából a részletekhez.'),
+        );
+        return;
+      }
+      const nodes = [];
+      const head = el('div', 'dso-entitydb__detail-head');
+      head.append(
+        el('h3', `dso-entitydb__detail-name dso-rarity-text--${record.color || 'common'}`, record.name),
+        el('span', `dso-rarity dso-rarity--${record.color || 'common'}`, kindNames.get(record.kind) || record.kind || ''),
+      );
+      nodes.push(head);
+
+      if (record.nameEn) {
+        const en = el('p', 'dso-entitydb__detail-en');
+        en.append(el('span', 'dso-entitydb__detail-label', 'Angol név: '), document.createTextNode(record.nameEn));
+        nodes.push(en);
+      }
+
+      if (Array.isArray(record.details) && record.details.length > 0) {
+        const table = el('table', 'dso-entitydb__detail-table');
+        const tbody = document.createElement('tbody');
+        for (const [label, value] of record.details) {
+          const row = document.createElement('tr');
+          row.append(el('th', '', label), el('td', '', value));
+          tbody.append(row);
+        }
+        table.append(tbody);
+        nodes.push(table);
+      }
+
+      for (const section of record.sections ?? []) {
+        if (!section.items?.length) continue;
+        const box = el('div', 'dso-entitydb__section');
+        box.append(el('h4', 'dso-entitydb__section-title', section.title));
+        const list = el('ul', 'dso-entitydb__section-list');
+        for (const item of section.items) {
+          const li = document.createElement('li');
+          if (item.text) {
+            const title = el('span', 'dso-entitydb__item-name', item.name);
+            const text = el('div', 'dso-entitydb__item-text');
+            text.innerHTML = renderGameText(item.text);
+            li.append(title, text);
+          } else {
+            li.append(el('span', 'dso-entitydb__item-name', item.name));
+            if (item.meta) li.append(el('span', 'dso-entitydb__item-meta', item.meta));
+          }
+          list.append(li);
+        }
+        box.append(list);
+        nodes.push(box);
+      }
+
+      const idLine = el('p', 'dso-entitydb__id');
+      idLine.append(el('span', 'dso-entitydb__detail-label', 'Azonosító: '), el('code', '', record.id));
+      nodes.push(idLine);
+
+      els.detail.replaceChildren(...nodes);
+    }
+
+    function selectItem(id) {
+      const record = state.byId.get(id);
+      if (!record) return;
+      state.selectedId = id;
+      renderDetail(record);
+      for (const row of els.list.querySelectorAll('.dso-entitydb__row')) {
+        row.classList.toggle('is-selected', row.dataset.entityId === id);
+      }
+      const hash = `#${encodeURIComponent(id)}`;
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+      if (window.matchMedia('(max-width: 56rem)').matches) {
+        els.detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+
+    let searchTimer = 0;
+    els.search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => applyFilters(), 140);
+    });
+
+    els.group.addEventListener('change', () => applyFilters());
+    els.kind.addEventListener('change', () => applyFilters());
+    els.sort.addEventListener('change', () => applyFilters());
+
+    let levelTimer = 0;
+    const onLevelInput = () => {
+      clearTimeout(levelTimer);
+      levelTimer = setTimeout(() => applyFilters(), 160);
+    };
+    els.lvlMin.addEventListener('input', onLevelInput);
+    els.lvlMax.addEventListener('input', onLevelInput);
+
+    els.prev.addEventListener('click', () => {
+      state.page -= 1;
+      renderPage();
+    });
+    els.next.addEventListener('click', () => {
+      state.page += 1;
+      renderPage();
+    });
+
+    els.list.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-entity-id]');
+      if (row) selectItem(row.dataset.entityId);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+      if (id && state.byId.has(id)) selectItem(id);
+    });
+
+    async function start() {
+      try {
+        state.meta = await fetchJson(`${dataBase}/index.json`);
+        for (const group of state.meta.groups ?? []) groupNames.set(group.id, group.name);
+        for (const kind of state.meta.kinds ?? []) kindNames.set(kind.id, kind.name);
+
+        fillSelect(els.group, [
+          ['', 'Minden csoport'],
+          ...(state.meta.groups ?? []).map((group) => [group.id, `${group.name} (${group.count})`]),
+        ]);
+        fillSelect(els.kind, [
+          ['', 'Minden típus'],
+          ...(state.meta.kinds ?? []).map((kind) => [kind.id, `${kind.name} (${kind.count})`]),
+        ]);
+
+        const lists = await Promise.all(
+          (state.meta.groups ?? []).map((group) => fetchJson(`${dataBase}/${group.id}.json`)),
+        );
+        for (const records of lists) {
+          for (const record of records) {
+            record._h = normalize(`${record.name} ${record.nameEn || ''} ${record.id}`);
+            state.byId.set(record.id, record);
+            state.items.push(record);
+          }
+        }
+
+        applyFilters();
+
+        const initialId = decodeURIComponent(location.hash.replace(/^#/, ''));
+        if (initialId && state.byId.has(initialId)) selectItem(initialId);
+      } catch (error) {
+        console.error(error);
+        els.status.textContent = 'Az adatok betöltése nem sikerült.';
+      }
+    }
+
+    start();
+  }
+
+  function setupEntityDatabases() {
+    for (const root of document.querySelectorAll('[data-dso-entitydb]')) initEntityDatabase(root);
+  }
+
+  setupEntityDatabases();
+  document.addEventListener('astro:page-load', setupEntityDatabases);
+</script>
+
