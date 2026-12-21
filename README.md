@@ -81,6 +81,11 @@ Az egyéni komponensek a `public/admin/editor-components.js`-ben vannak regisztr
 Sveltia `CMS.registerEditorComponent` API-jával; a mintáik (`pattern`, `toBlock`,
 `toInline`) az oldal saját szintaxisát követik (Starlight-aside, wiki-link).
 
+> **Dátum mezők:** a Sveltia a dátumokat idézőjel nélkül írja (YAML 1.2), az Astro
+> YAML-parsere viszont `Date` objektummá alakítja őket. A `src/content.config.ts`
+> dátum-sémái (`datum`, `ervenyes`, `kezdet`, `vege`, `frissitve`) ezért mindkét formát
+> elfogadják, és ISO-szöveggé alakítják – így a CMS-ből mentett tartalom is buildelhető.
+
 ## Oldalszerkezet és gyűjtemények
 
 A tartalom gyűjteményekbe (mappákba) rendezve él a `src/content/docs/` alatt; mindegyiknek van
