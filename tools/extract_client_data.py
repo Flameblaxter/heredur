@@ -38,7 +38,8 @@ EXTRA_TABLES = (
     "monster|monster_boss|monster_event|monster_pvp|monsterranks|monsterlvlcurves|monsterxp|"
     "npc|travelmap|travelmap_regions|map_templates|map_difficulty|map_accessgroup|chapter|act|"
     "achievements|achievementscategory|itemset|craftingrecipes[^/]*|recipebook[^/]*|"
-    "skill_monster|skill_bossmonster"
+    "skill_monster|skill_bossmonster|"
+    "events|events_legacy|events_sales|events_maplocal|event_progressbar|statuseffect_events"
 )
 
 # A tárgy-, kaszt- és világadatokhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).

@@ -301,14 +301,40 @@ wiki-hivatkozások mutathatnak rájuk (név alapján is, ha egyértelmű), ugyan
 hover-kártyával, mint a tárgyaknál.
 
 ```powershell
-python tools/extract_client_data.py    # tárgy-, kaszt-, világ- és kiegészítő táblák + szövegek
+python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő és esemény táblák + szövegek
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
+python tools/build_event_data.py       # -> public/data/esemenyek
 ```
 
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
 - `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).
 - A `tools/update_item_database.py` játékfrissítésnél ezeket is újraépíti.
+
+## Események (kliensből generált eseményoldalak)
+
+A kliens `events.ert`, `events_legacy.ert`, `events_sales.ert` és `event_progressbar.ert`
+tábláiból, valamint a `db.event.xml` szövegeiből a `tools/build_event_data.py` esemény-adatokat
+állít elő; ezeket az `EventTemplate.astro` jeleníti meg az esemény oldalán.
+
+- `public/data/esemenyek/index.json` – a 389 esemény összefoglalója (név, kategória,
+  szinttartomány, ikon, darabszámok).
+- `public/data/esemenyek/<id>.json` – egy esemény teljes adata: leírás (a kliens `Progress`
+  szövege a játék színkódjaival), kategória (`EVCA`), szinttartomány, banner/ikon,
+  haladási sáv (gyűjthető tárgy + küszöbök és jutalmak), jutalom-tárgyak (`AVIT`),
+  belépési helyszín (`TETA`), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`)
+  és szörnyek (`CMET` előtag alapján).
+- Az esemény oldal (`src/content/docs/eventek/<slug>.md`) frontmatterében az `eventId`
+  mező adja meg, melyik kliens-adatot jelenítse meg a sablon (pl.
+  `src/content/docs/eventek/esszencia-sivatag.md` → `eventId: desert_of_essences_02`).
+- A sablon minden hivatkozást a meglévő adatbázisokba tesz: tárgyak →
+  `/targyadatbazis/#item=<ID>`, küldetések → `/kuldetesek/#<ID>`, teljesítmények →
+  `/teljesitmenyek/#<ID>`, szörnyek → `/szornyek/#<ID>`, helyszín →
+  `/terkep-kazamata/#<ID>`.
+- Az esemény ikonjai/bannerjei a `textures/ui_event/…` textúrákból WebP-ként kerülnek a
+  `public/media/icons/` mappába (a közös ikon-manifest részeként).
+- **Dátumok nincsenek a kliensben** (kezdet/vége): ezeket a `kezdet`/`vege` frontmatter
+  mezőkben kézzel kell megadni, ha ismertek.
 
 ## Licenc
 

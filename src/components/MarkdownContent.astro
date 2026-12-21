@@ -1,18 +1,23 @@
 ---
 /**
  * Starlight MarkdownContent override: a kasztoldalakon (frontmatter: tipus: kaszt + kasztId)
- * a lap tartalma elé beszúrja az általános kaszt-sablont (ClassTemplate.astro).
+ * a lap tartalma elé beszúrja az általános kaszt-sablont (ClassTemplate.astro), az
+ * eseményoldalakon (frontmatter: eventId) pedig az esemény-sablont (EventTemplate.astro).
  * Minden más oldal tartalma változatlan.
  */
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import ClassTemplate from './ClassTemplate.astro';
+import EventTemplate from './EventTemplate.astro';
 
 const entryData = (Astro.locals.starlightRoute?.entry?.data ?? {}) as Record<string, any>;
 const classId =
   entryData.tipus === 'kaszt' && typeof entryData.kasztId === 'string' ? entryData.kasztId : '';
+const eventId =
+  entryData.tipus === 'event' && typeof entryData.eventId === 'string' ? entryData.eventId : '';
 ---
 
 <Default>
   {classId && <ClassTemplate classId={classId} />}
+  {eventId && <EventTemplate eventId={eventId} />}
   <slot />
 </Default>

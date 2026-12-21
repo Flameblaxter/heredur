@@ -143,6 +143,7 @@ collections:
       - { name: vege, label: Vége – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - { name: helyszin, label: Helyszín, widget: string, required: false }
       - { name: jutalom, label: Jutalom, widget: string, required: false }
+      - { name: eventId, label: 'Esemény azonosító (kliensből, pl. desert_of_essences_02)', widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: event }

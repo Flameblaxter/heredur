@@ -1,0 +1,268 @@
+---
+/**
+ * Eseményoldal-sablon: a kliensből generált adatokból
+ * (public/data/esemenyek/<id>.json) jeleníti meg az esemény leírását,
+ * haladási sávját, jutalmait és a kapcsolódó tartalmakat – a megfelelő
+ * adatbázisokba mutató linkekkel (tárgyak, küldetések, teljesítmények, szörnyek).
+ *
+ * Az esemény oldalakon a MarkdownContent override (src/components/MarkdownContent.astro)
+ * teszi be automatikusan, a frontmatter `eventId` mezője alapján.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { renderGameText } from '../lib/game-text.mjs';
+
+interface Props {
+  eventId: string;
+}
+
+const { eventId } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataPath = path.join(process.cwd(), 'public', 'data', 'esemenyek', `${eventId}.json`);
+
+let data: any = null;
+try {
+  data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+} catch {
+  data = null;
+}
+
+const iconUrl = (icon: string) => `${base}/media/icons/${icon}.webp`;
+const itemUrl = (id: string) => `${base}/targyadatbazis/#item=${encodeURIComponent(id)}`;
+const entityUrl = (page: string, id: string) => `${base}/${page}/#${encodeURIComponent(id)}`;
+
+const numberFormat = new Intl.NumberFormat('hu-HU');
+const formatNumber = (value: number) => numberFormat.format(value ?? 0);
+
+const SOURCE_LABELS: Record<string, string> = {
+  events: 'aktuális esemény',
+  legacy: 'korábbi esemény',
+  sales: 'akciós esemény',
+};
+
+const levels: number[] = Array.isArray(data?.level) ? data.level : [0, 0];
+const levelLabel =
+  levels[0] || levels[1]
+    ? levels[1] && levels[1] !== levels[0]
+      ? `${levels[0]}–${levels[1]}. szint`
+      : `${levels[0] || levels[1]}. szint`
+    : '';
+const collectibles: any[] = data?.progress?.[0]?.collectibles ?? [];
+---
+
+{
+  data ? (
+    <div class="dso-event" data-event={data.id}>
+      <header class="dso-event__head">
+        {data.banner && (
+          <img
+            class="dso-event__banner"
+            src={iconUrl(data.banner)}
+            alt=""
+            width="96"
+            height="96"
+            loading="lazy"
+          />
+        )}
+        <div class="dso-event__headtext">
+          <p class="dso-event__title">
+            {data.icon && (
+              <img
+                class="dso-event__icon"
+                src={iconUrl(data.icon)}
+                alt=""
+                width="32"
+                height="32"
+                loading="lazy"
+              />
+            )}
+            <span>{data.name}</span>
+          </p>
+          <p class="dso-event__tags">
+            {data.categoryLabel && <span class="dso-skill__tag">{data.categoryLabel}</span>}
+            {levelLabel && <span class="dso-skill__tag">{levelLabel}</span>}
+            {data.source && (
+              <span class="dso-skill__tag">{SOURCE_LABELS[data.source] ?? data.source}</span>
+            )}
+          </p>
+        </div>
+      </header>
+
+      {data.description && (
+        <div class="dso-event__desc" set:html={renderGameText(data.description)} />
+      )}
+
+      <table class="dso-event__facts">
+        <tbody>
+          {data.categoryLabel && (
+            <tr>
+              <th>Kategória</th>
+              <td>
+                {data.categoryLabel}
+                {data.category && data.category !== data.categoryLabel && (
+                  <span class="dso-event__muted"> ({data.category})</span>
+                )}
+              </td>
+            </tr>
+          )}
+          {levelLabel && (
+            <tr>
+              <th>Szinttartomány</th>
+              <td>{levelLabel}</td>
+            </tr>
+          )}
+          {data.location && (
+            <tr>
+              <th>Belépés</th>
+              <td>
+                <a href={entityUrl('terkep-kazamata', data.location.id)}>{data.location.name}</a>
+              </td>
+            </tr>
+          )}
+          {collectibles.length > 0 && (
+            <tr>
+              <th>Gyűjthető tárgy</th>
+              <td>
+                {collectibles.map((collectible: any) => (
+                  <a class="dso-event__inline-item" href={itemUrl(collectible.id)}>
+                    {collectible.name}
+                  </a>
+                ))}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      {data.progress?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="haladasi-sav">Haladási sáv</h2>
+          {data.progress.map((bar: any) => (
+            <div class="dso-event__progress">
+              <ol class="dso-event__steps">
+                {bar.steps.map((step: any) => (
+                  <li class="dso-event__step">
+                    <span class="dso-event__threshold">{formatNumber(step.threshold)}</span>
+                    <a class="dso-event__step-reward" href={itemUrl(step.reward.id)}>
+                      {step.reward.icon && (
+                        <img
+                          class="dso-event__step-icon"
+                          src={iconUrl(step.reward.icon)}
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />
+                      )}
+                      <span
+                        class={`dso-event__step-name dso-rarity-text--${step.reward.rarity || 'common'}`}
+                      >
+                        {step.reward.name}
+                      </span>
+                      <span class="dso-event__amount">×{formatNumber(step.amount)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {data.rewards?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="jutalmak">Jutalmak és tárgyak</h2>
+          <p class="dso-event__note">
+            Az eseményhez a kliensben kapcsolt tárgyak – kattints a tárgyadatbázisban a részletekért.
+          </p>
+          <ul class="dso-event__items">
+            {data.rewards.map((item: any) => (
+              <li>
+                <a class="dso-event__item" href={itemUrl(item.id)}>
+                  {item.icon && (
+                    <img
+                      class="dso-event__item-icon"
+                      src={iconUrl(item.icon)}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                    />
+                  )}
+                  <span class="dso-event__item-text">
+                    <span class={`dso-event__item-name dso-rarity-text--${item.rarity || 'common'}`}>
+                      {item.name}
+                    </span>
+                    <span class="dso-event__item-meta">
+                      {[item.classLabel, item.typeLabel, item.slotLabel].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+
+      {data.quests?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="kuldetesek">Kapcsolódó küldetések</h2>
+          <ul class="dso-event__links">
+            {data.quests.map((quest: any) => (
+              <li>
+                <a href={entityUrl('kuldetesek', quest.id)}>{quest.name}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.achievements?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="teljesitmenyek">
+            Kapcsolódó teljesítmények{' '}
+            <span class="dso-event__count">({data.achievements.length})</span>
+          </h2>
+          <ul class="dso-event__links dso-event__links--grid">
+            {data.achievements.map((achievement: any) => (
+              <li>
+                <a href={entityUrl('teljesitmenyek', achievement.id)}>{achievement.name}</a>
+                {achievement.points > 0 && (
+                  <span class="dso-event__points">{achievement.points} pont</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.monsters?.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="szornyek">
+            Kapcsolódó szörnyek{' '}
+            <span class="dso-event__count">({data.monsters.length})</span>
+          </h2>
+          <details class="dso-event__details">
+            <summary>Szörnyek megjelenítése</summary>
+            <ul class="dso-event__links dso-event__links--grid">
+              {data.monsters.map((monster: any) => (
+                <li>
+                  <a href={entityUrl('szornyek', monster.id)}>{monster.name}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
+      <p class="dso-event__source">
+        Az adatok a játék klienséből generálódnak (events.ert, event_progressbar.ert,
+        db.event.xml).{data.source && ` A kliens szerint ez egy ${SOURCE_LABELS[data.source] ?? data.source}.`}
+      </p>
+    </div>
+  ) : (
+    <p class="dso-class__note">Az esemény adatai nem érhetők el (hiányzó vagy hibás adatfájl).</p>
+  )
+}
+

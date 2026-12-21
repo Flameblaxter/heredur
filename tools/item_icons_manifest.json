@@ -12,6 +12,28 @@
    "icons_payment/summer_lucky_chest",
    "icons_payment/summer_nightdream_chest"
   ],
+  "bundles_optional_bundle14.nb._c2012f9a71a4c9e0a7b45be50998f5cd": [
+   "ui_event/banner_glyph_biggame",
+   "ui_event/banner_glyph_birthday",
+   "ui_event/banner_glyph_bonus_wisdom",
+   "ui_event/banner_glyph_bonusgroup",
+   "ui_event/banner_glyph_bonusxp",
+   "ui_event/banner_glyph_christmas",
+   "ui_event/banner_glyph_dragan",
+   "ui_event/banner_glyph_easter",
+   "ui_event/banner_glyph_essences",
+   "ui_event/banner_glyph_fullmoon",
+   "ui_event/banner_glyph_gnob",
+   "ui_event/banner_glyph_halloween",
+   "ui_event/banner_glyph_happyhour",
+   "ui_event/banner_glyph_helios",
+   "ui_event/banner_glyph_newmoon",
+   "ui_event/banner_glyph_pve_season",
+   "ui_event/banner_glyph_pvp_season",
+   "ui_event/banner_glyph_sales",
+   "ui_event/banner_glyph_sewerevent",
+   "ui_event/banner_glyph_undefeatable"
+  ],
   "bundles_optional_bundle154.nb._de5b0c80f246f9ec9b52da7d7f792887": [
    "icons/item_ingredient_alloy_of_winter_guardian",
    "icons/item_mercenary_ember_knight_kain",
@@ -28,6 +50,9 @@
   "bundles_optional_bundle206.nb._b8b0e0ab2f4dea90a4f568c3c9b4bec5": [
    "ui/gamblerwindow_jackpot_andermant",
    "ui/gamblerwindow_jackpot_gold"
+  ],
+  "bundles_optional_bundle207.nb._3672f6848d25385c667940044d16a12b": [
+   "ui/icon_notifications_event_pvp"
   ],
   "bundles_optional_bundle216.nb._e1af1908982be485f7d3840932a99db5": [
    "icons/2025_lucky_bag",
@@ -146,7 +171,9 @@
    "icons_equipment_all/unique_all_helmet_black_general_mythic_sp",
    "icons_equipment_all/unique_all_shoulders_black_general_mythic",
    "icons_equipment_all/unique_all_shoulders_black_general_mythic_sp",
-   "icons_equipment_all/unique_dwarf_banner_heredur_intensified"
+   "icons_equipment_all/unique_dwarf_banner_heredur_intensified",
+   "ui_event/banner_endlesstower",
+   "ui_event/banner_valentines_day_2025"
   ],
   "bundles_optional_bundle227.nb._7dc61dfba027532e692ddaf4b12be182": [
    "icons/e_anniversary_main_progress_crystal",
@@ -845,7 +872,8 @@
    "icons_mounts/mount_VM",
    "icons_payment/ce2023_bundle_high",
    "icons_payment/ce2023_bundle_low",
-   "icons_payment/daily_sewers_pack"
+   "icons_payment/daily_sewers_pack",
+   "ui_event/banner_fp"
   ],
   "bundles_optional_bundle315.nb._c5174f7c5f41c67794791290fa8eba48": [
    "icons/key_crafting_stateobject"
@@ -892,6 +920,9 @@
    "icons_wisdomtree/trait_wisdom_warrior_block_trigger",
    "icons_wisdomtree/trait_wisdom_warrior_stun_trigger"
   ],
+  "bundles_optional_bundle339.nb._50a20ae8be6935e91db324ff32072814": [
+   "ui/tabicon_group"
+  ],
   "bundles_optional_bundle357.nb._fee447fc3569b9aae1261fb8dfa6f492": [
    "icons_costumes/costume_chuseok_01",
    "icons_costumes/costume_sargon_mythic_01",
@@ -936,6 +967,31 @@
    "icons_skills/talent_warrior_immoveable",
    "icons_weapons_warrior/warrior_weaponmodifier_01a",
    "icons_weapons_warrior/warrior_weaponmodifier_medusalevel_01"
+  ],
+  "bundles_optional_bundle377.nb._1d97cd969db281622331144a6b54d159": [
+   "ui_event/tabicon_bonus_group",
+   "ui_event/tabicon_bonus_wisdom",
+   "ui_event/tabicon_bonus_xp",
+   "ui_event/tabicon_dragan",
+   "ui_event/tabicon_essences",
+   "ui_event/tabicon_event_biggame",
+   "ui_event/tabicon_event_happyhour",
+   "ui_event/tabicon_event_sewer",
+   "ui_event/tabicon_event_spring",
+   "ui_event/tabicon_fullmoon",
+   "ui_event/tabicon_gnob",
+   "ui_event/tabicon_helios_pvp",
+   "ui_event/tabicon_newmoon",
+   "ui_event/tabicon_season_birthday",
+   "ui_event/tabicon_season_christmas",
+   "ui_event/tabicon_season_halloween",
+   "ui_event/tabicon_season_pve",
+   "ui_event/tabicon_season_pvp",
+   "ui_event/tabicon_undefeatables"
+  ],
+  "bundles_optional_bundle379.nb._721accfe555cc80e37bb9084c7f39a3e": [
+   "ui/icon_notifications_sale_generic_01",
+   "ui/icon_notifications_sale_special_01"
   ],
   "bundles_optional_bundle389.nb._7d3b22b841ffa1125af7124680d53206": [
    "icons_skills/necro_talent_skill_cat_01_01",
@@ -1810,6 +1866,14 @@
    "icons_weapons_necro/necro_unique_ce2026_lh_book",
    "icons_weapons_necro/necro_unique_ce2026_rh_staff"
   ],
+  "bundles_optional_bundle437.nb._5598813cbcdb2bf671cc94de73f678ff": [
+   "ui_event/tabicon_newyear",
+   "ui_event/tabicon_premium"
+  ],
+  "bundles_optional_bundle438.nb._6db500cb5c458415f318f6f537096a5e": [
+   "ui_event/banner_glyph_newyear",
+   "ui_event/banner_glyph_premium"
+  ],
   "bundles_optional_bundle440.nb._252400aa8b4cf315dfb3b460cafc4e16": [
    "icons_payment/package_bf2020_defense_big",
    "icons_payment/package_bf2020_defense_medium",
@@ -2242,7 +2306,13 @@
   ],
   "bundles_optional_bundle467.nb._6dd740c0ff30a79332958d8a09d5f2b4": [
    "icons_buffs/basic_ingredient_buff_rarity_01",
-   "icons_costumes/costume_event_pass_sargon"
+   "icons_costumes/costume_event_pass_sargon",
+   "ui/tabicon_sargon"
+  ],
+  "bundles_optional_bundle470.nb._8d019c662a52fca455aabb64e08ac056": [
+   "ui_event/banner_summerfest",
+   "ui_event/tabicon_stego",
+   "ui_event/tabicon_summerfest"
   ],
   "bundles_optional_bundle471.nb._31d2fbf52fff4c129c1c33ae14d0ab7d": [
    "icons_weapons_dwarf/dwarf_weaponmodifier_01",
@@ -2416,7 +2486,9 @@
    "icons_gems/gem_diamond_ice_n",
    "icons_gems/gem_diamond_ice_o",
    "icons_gems/gem_diamond_ice_p",
-   "icons_gems/gem_diamond_ice_q"
+   "icons_gems/gem_diamond_ice_q",
+   "ui_event/banner_stream_jess",
+   "ui_event/tabicon_stream_jess"
   ],
   "bundles_optional_bundle484.nb._c1719172e45749bce8b057d20ad63e67": [
    "icons_armor_mage/unique_mage_helmet_cardhun_region_set_01",
@@ -2861,7 +2933,8 @@
    "icons_jewelry/unique_sargon_amulet_ranger_01",
    "icons_jewelry/unique_sargon_amulet_warrior_01",
    "icons_jewelry/unique_warrior_amulet_01_destruktor",
-   "icons_jewelry/unique_warrior_amulet_01_mortis"
+   "icons_jewelry/unique_warrior_amulet_01_mortis",
+   "ui_event/banner_glyph_sargon"
   ],
   "bundles_optional_bundle511.nb._49bdd240ae6a311fb86dee134e252057": [
    "icons/mage_skill03a",
@@ -3139,6 +3212,9 @@
    "icons_travelitems/travelitem_e_doe_map_2_red",
    "icons_travelitems/travelitem_e_doe_map_2_white",
    "icons_travelitems/travelitem_e_doe_map_2_yellow"
+  ],
+  "bundles_optional_bundle517.nb._f0cab63f3d25672adaf3d706e63bfddf": [
+   "ui_event/banner_glyph_stego"
   ],
   "bundles_optional_bundle518.nb._e91fb9c9728a525e3fac2e9d6928978b": [
    "icons/dwarf_skill_ironman_end",
@@ -4117,6 +4193,16 @@
    "icons_weapons_mage/unique_mage_2h_staff2h_01_event_hal2016",
    "icons_weapons_mage/unique_mage_lh_2h_staff2h_oriental"
   ],
+  "bundles_optional_bundle558.nb._0eb00a71f774d6e4cf60df5c3cb89a08": [
+   "ui/icon_tab_time",
+   "ui/icon_tab_zahir",
+   "ui/icon_tab_zahir_challenge",
+   "ui/tabicon_fullmoonevent",
+   "ui/tabicon_gemsale",
+   "ui/tabicon_newmoon",
+   "ui/tabicon_sales",
+   "ui/tabicon_stellargold"
+  ],
   "bundles_optional_bundle563.nb._b3a5f291e7024e4a6832a8c6ba5a3c96": [
    "icons_gems/pet_melt_tool_01",
    "icons_ingredients/rune_powder_01",
@@ -4130,7 +4216,8 @@
    "icons_jewelry/all_premium_amulet_01",
    "icons_jewelry/all_unique_ring_pw_creation_01",
    "icons_mounts/mount_wings_premiumday_01",
-   "icons_pets/pet_gemcollector"
+   "icons_pets/pet_gemcollector",
+   "ui/tabicon_pw_event"
   ],
   "bundles_optional_bundle565.nb._62b67f154108bc878ecda0ad3d46a1af": [
    "icons/quest_demon_horn_01",
@@ -4173,6 +4260,10 @@
    "icons/lootbox_mount_random",
    "icons/lootbox_pet_random"
   ],
+  "bundles_optional_bundle572.nb._fa7365d0b5ea34c28c9af0199b98ff56": [
+   "ui_event/banner_glyph_levelrallye",
+   "ui_event/tabicon_levelrallye"
+  ],
   "bundles_optional_bundle573.nb._e8cc0077e2735a5e1dac9d6c601a1141": [
    "icons/e_anniversary_boss_kill_prove",
    "icons/e_anniversary_boss_portal_key",
@@ -4183,6 +4274,10 @@
    "icons_weapons_mage/mage_unique_2h_staff_anniversary",
    "icons_weapons_ranger/ranger_unique_2h_bow_anniversary",
    "icons_weapons_warrior/warrior_unique_2h_mace_anniversary"
+  ],
+  "bundles_optional_bundle576.nb._dcfdf3f99d273092d27541b904d86d1e": [
+   "ui_event/banner_thanksgiving_2023",
+   "ui_event/tabicon_thanksgiving_2023"
   ],
   "bundles_optional_bundle579.nb._fb4f136e91e44f9c43a8e02726cd1e18": [
    "icons_equipment_all/unique_all_helmet_strawhat_01",
@@ -4327,8 +4422,15 @@
    "icons_mercenary/mercenary_all_base_naturebelt_set",
    "icons_payment/fool_eulen_package"
   ],
+  "bundles_optional_bundle594.nb._10506460ec74e4881820fc63c4ff05e4": [
+   "ui_event/banner_newyear_2024"
+  ],
   "bundles_optional_bundle596.nb._3224d0ad00e64aaec4509a448e006749": [
-   "ui/eventprogress_pve_season"
+   "ui/eventprogress_pve_season",
+   "ui_event/tabicon_dwarf_heist",
+   "ui_event/tabicon_season_newyear2024",
+   "ui_event/tabicon_steamwelcome",
+   "ui_event/tabicon_valentines_day_2025"
   ],
   "bundles_optional_bundle598.nb._8aa710a7dd6aca9676b37b758a96f9e7": [
    "icons/vanity_groundmarker_36",
@@ -4418,7 +4520,9 @@
    "icons/costume_effect_Breeze",
    "icons/pet_FSS",
    "icons/vanity_groundmarker_37",
-   "icons/vanity_trail_30"
+   "icons/vanity_trail_30",
+   "ui_event/tabicon_endlesstower",
+   "ui_event/tabicon_fp"
   ],
   "bundles_optional_bundle645.nb._65f5c2d78ecc33afc05c26323bcc489c": [
    "icons/pet_bobr_an2026",
@@ -4539,7 +4643,9 @@
   "icons_recipebook/warrior_all_1h_epic",
   "icons_recipebook/warrior_all_2h_epic",
   "icons_recipebook/warrior_shield_epic",
-  "ui/eventprogress_pvp_season"
+  "ui/event_mini_kill_event",
+  "ui/eventprogress_pvp_season",
+  "ui_event/wisdom_drop_gold_event_100"
  ],
  "quality": 82,
  "size": 64

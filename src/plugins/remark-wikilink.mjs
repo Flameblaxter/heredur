@@ -156,6 +156,7 @@ function buildIndex(contentDir, base) {
       for (const alias of frontmatter.aliasok) register(alias, url, file);
     }
     if (frontmatter.jatekId) register(frontmatter.jatekId, url, file);
+    if (frontmatter.eventId) register(frontmatter.eventId, url, file);
   }
   return map;
 }
