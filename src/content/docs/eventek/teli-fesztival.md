@@ -1,12 +1,15 @@
 ---
-title: Téli fesztivál
-description: Minta esemény – így néz ki majd egy időszakos program leírása.
-kezdet: "2026-12-01"
-vege: "2026-12-31"
-helyszin: Királyváros (minta)
-jutalom: Minta jutalmak és gyűjthető tárgyak
+title: A tél ünnepe
+description: A tél ünnepe. Drakensang Online egyik legnagyobb eseménye.
+kezdet: 2026-12-04
+vege: 2026-12-31
+helyszin: Kingshill
+jutalom: ''
 allapot: vazlat
-cimkek: [event, teli, minta]
+cimkek:
+  - event
+  - teli
+  - minta
 tipus: event
 ---
 
