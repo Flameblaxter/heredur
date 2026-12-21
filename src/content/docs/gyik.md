@@ -1,6 +1,6 @@
 ---
 title: GYIK – Gyakori kérdések
-description: Gyakori kérdések a Drakensang Online-ról és a Héredur wiki oldalról.
+description: Gyakori kérdések a Drakensang Online-ról és a Heredúr wiki oldalról.
 cimkek: [gyik, minta]
 tipus: gyik
 frissitve: 2026-12-21
@@ -9,7 +9,7 @@ allapot: vazlat
 
 ## Mi ez az oldal?
 
-A **Héredur** egy nem hivatalos, rajongói oldal a Drakensang Online magyar közösségének.
+A **Heredúr** egy nem hivatalos, rajongói oldal a Drakensang Online magyar közösségének.
 A cél, hogy a játékhoz kapcsolódó tudás – útmutatók, szócikkek, adatok – egy helyen,
 magyarul és könnyen szerkeszthető formában elérhető legyen.
 
@@ -23,14 +23,14 @@ nem áll. A részletes jogi nyilatkozat az oldalak legalján olvasható.
 
 A szöveges oldalakat a szerkesztők írják a `/admin` felületen (böngészőből, vizuálisan),
 a tárgy- és küldetésoldalakat pedig a játék adataiból generáljuk. Ahol egy szócikk még
-nem készült el, pirosas, szaggatott hivatkozás jelzi – például a [[Héredur]] szócikkben
+nem készült el, pirosas, szaggatott hivatkozás jelzi – például a [[Heredúr]] szócikkben
 a [[Tűzvölgy]].
 
 ## Hol találom a kezdő tippeket?
 
 - [[Kezdő útmutató]] – első lépések
 - [[Sárkányőr pajzs]] – minta tárgyoldal
-- [[Héredur]] – minta wiki-szócikk
+- [[Heredúr]] – minta wiki-szócikk
 
 ## Észrevételed van?
 

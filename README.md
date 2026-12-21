@@ -1,4 +1,4 @@
-# Héredur – Drakensang Online magyar rajongói wiki
+# Heredúr – Drakensang Online magyar rajongói wiki
 
 Statikus wiki és útmutató-oldal a **Drakensang Online** magyar közösségének.
 Az oldal hangulata és színpalettája az eredeti játék klienséből származik.
@@ -23,13 +23,16 @@ npm run preview  # a build eredményének előnézete
 
 ## GitHub Pages beállítás
 
-1. Hozz létre egy **publikus** repót (pl. `heredur`), és tolja fel a kódot a `main` ágra.
+A repó: **[Flameblaxter/heredur](https://github.com/Flameblaxter/heredur)** – az oldal címe:
+`https://flameblaxter.github.io/heredur/`.
+
+1. A repó **publikus**, a `main` ágra pusholt kód automatikusan buildel és publikál
+   (`.github/workflows/deploy.yml`).
 2. A repóban: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. A `.github/workflows/deploy.yml` minden `main`-re történő push után buildel és publikál.
-4. Az `astro.config.mjs`-ben állítsd be a saját adataidat:
+3. Az `astro.config.mjs`-ben az oldal címe és a `base`:
 
 ```js
-export const SITE = 'https://<felhasznalo>.github.io';
+export const SITE = 'https://flameblaxter.github.io';
 export const BASE = '/heredur'; // projekt-oldal; user-oldalnál vagy saját domainnél: '/'
 ```
 
@@ -39,9 +42,9 @@ előtaggal látja el őket. Saját domain később: `public/CNAME` + `BASE = '/'
 
 ## Tartalom szerkesztése (Sveltia CMS)
 
-- Az admin felület: `https://<felhasznalo>.github.io/heredur/admin/`
-- A beállítások: `public/admin/config.yml` – itt kell a `repo:` és a `site_url:` értékét a
-  saját GitHub-fiókodra állítani.
+- Az admin felület: `https://flameblaxter.github.io/heredur/admin/`
+- A beállítások: `public/admin/config.yml` – a `repo:` és a `site_url:` már a repóra van
+  állítva; más fiókra másolásnál ezeket kell átírni.
 - Bejelentkezés: GitHub fiókkal (a repóba írási joggal rendelkező felhasználók). A Sveltia
   támogatja az access tokenes gyors belépést és a PKCE/OAuth folyamatot is.
 - A mentés egyenesen a `main` ágra commitol, a GitHub Actions 1–2 perc alatt újrapublikálja
@@ -69,8 +72,8 @@ A Markdown/MDX tartalomban a következő szintaxis működik:
 
 | Írás | Eredmény |
 | --- | --- |
-| `[[Héredur]]` | link a cím vagy az `aliasok` alapján |
-| `[[Héredur\|a sárkány]]` | saját felirat |
+| `[[Heredúr]]` | link a cím vagy az `aliasok` alapján |
+| `[[Heredúr\|a sárkány]]` | saját felirat |
 | `[[Kezdő útmutató#Első lépések]]` | szakaszra mutató link |
 | `[[targy:...]]` / `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
 

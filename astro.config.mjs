@@ -17,7 +17,7 @@ import remarkWikilink from './src/plugins/remark-wikilink.mjs';
  * A BASE-t a remark pluginnok is megkapják, így a `/wiki/...` és `/media/...` linkek
  * automatikusan a helyes előtaggal jelennek meg.
  */
-export const SITE = 'https://example.github.io';
+export const SITE = 'https://flameblaxter.github.io';
 export const BASE = '/heredur';
 
 export default defineConfig({
@@ -35,7 +35,7 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Héredur',
+      title: 'Heredúr',
       description:
         'Magyar Drakensang Online wiki, útmutatók és adatbázis a közösségnek. Nem hivatalos rajongói oldal.',
       locales: { root: { label: 'Magyar', lang: 'hu' } },

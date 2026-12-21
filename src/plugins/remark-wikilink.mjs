@@ -2,10 +2,10 @@
  * Remark plugin: Obsidian-stílusú wiki-hivatkozások támogatása a Markdown/MDX tartalomban.
  *
  * Szintaxis:
- *   [[Héredur]]                – hivatkozás cím vagy alias alapján
- *   [[Héredur|a sárkány]]      – saját felirat
- *   [[Héredur#Támadások]]      – szakaszra mutató hivatkozás
- *   [[Héredur#Támadások|támadásai]]
+ *   [[Heredúr]]                – hivatkozás cím vagy alias alapján
+ *   [[Heredúr|a sárkány]]      – saját felirat
+ *   [[Heredúr#Támadások]]      – szakaszra mutató hivatkozás
+ *   [[Heredúr#Támadások|támadásai]]
  *
  * A feloldáshoz a `src/content/docs` mappában lévő oldalak frontmatterét olvassa
  * (title, slug, aliasok, jatekId). Az ismeretlen célt jelölt „törött linkként”
@@ -22,7 +22,7 @@ const LINK_RE = /(!?)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g;
 let linkIndex = null;
 let indexSignature = '';
 
-/** Ékezet-tűrő, kisbetűs kulcs (Héredur → heredur, "A sárkány" → a-sarkany). */
+/** Ékezet-tűrő, kisbetűs kulcs (Heredúr → heredur, "A sárkány" → a-sarkany). */
 function normalizeKey(value) {
   return String(value)
     .normalize('NFD')

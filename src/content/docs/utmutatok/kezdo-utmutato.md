@@ -20,13 +20,13 @@ wiki-hivatkozások). A részletes tartalmat a szerkesztők töltik fel.
 
 :::tip[Tipp kezdőknek]
 Ne költsd el az első aranyat felszerelésre: a küldetésekből kapott tárgyak bőven elegendők
-az első szintekhez. Inkább a [[Héredur]] szócikkben olvasottak szerint készülj fel a
+az első szintekhez. Inkább a [[Heredúr]] szócikkben olvasottak szerint készülj fel a
 nagyobb kihívásokra.
 :::
 
 ## Hasznos hivatkozások
 
-- [[Héredur]] – a sárkány szócikke (minta)
+- [[Heredúr]] – a sárkány szócikke (minta)
 - [[Sárkányőr pajzs]] – minta tárgyoldal
 - [[GYIK]] – gyakori kérdések
 

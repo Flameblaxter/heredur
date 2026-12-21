@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 #
-# Sveltia CMS beállítások a Héredur oldalhoz.
+# Sveltia CMS beállítások a Heredúr oldalhoz.
 # A szerkesztő a https://<felhasznalo>.github.io/<repo>/admin/ címen érhető el.
 # A `repo` és a `site_url` értékét a saját GitHub-fiókodra kell állítani!
 
 backend:
   name: github
-  repo: OWNER/heredur # TODO: GitHub felhasználónév/repo (pl. flame/heredur)
+  repo: Flameblaxter/heredur
   branch: main
 
-site_url: https://OWNER.github.io/heredur # TODO: a publikált oldal címe
+site_url: https://flameblaxter.github.io/heredur
 
 # A starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő útvonal,
 # a public_folder pedig a Markdownban megjelenő útvonal.
