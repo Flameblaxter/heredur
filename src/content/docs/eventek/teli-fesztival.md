@@ -24,6 +24,8 @@ jutalom), a részletek a közösségi szerkesztés során kerülnek bele.
 
 ## 2026 - Új ékkő: Tél ünnepe ékkő
 
+Az event során [[targy:jewel_chillingly_cold_2026]]
+
 ## Tippek
 
 :::tip[Készülj fel!]
