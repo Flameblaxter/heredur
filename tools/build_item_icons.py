@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Tárgy-inventory ikonok kinyerése a kliensből és webes WebP-vé alakítása.
+
+Bemenet:
+    public/data/targyadatbazis/*.json  – a build_item_database.py kimenete (icon mezők)
+    a kliens bundle-jei               – export_win32/textures/<icon>.dds (128×128 DDS)
+
+Kimenet:
+    public/media/icons/<icon>.webp    – 64×64-es WebP ikonok (a tárgyak listájához
+                                        és részletpaneljéhez)
+
+A kliensben nem létező ikonokhoz üres, átlátszó helyőrző kerül, hogy a weboldal
+ne indítson 404-es kéréseket. Mindig a legfrissebb (legkésőbbi módosítású) bundle-ből
+dolgozunk, ugyanúgy, mint az ``extract_client_data.py``-nál.
+
+Használat:
+    python tools/build_item_database.py
+    python tools/build_item_icons.py
+    python tools/build_item_icons.py --limit 5      # próba néhány ikonnal
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import glob
+import io
+import json
+import os
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extract_client_assets import (  # noqa: E402
+    DEFAULT_SOURCE,
+    iter_bundle_blocks,
+    iter_bundle_names,
+)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(ROOT, "public", "data", "targyadatbazis")
+OUT_DIR = os.path.join(ROOT, "public", "media", "icons")
+ICON_PREFIX = "export_win32/textures/"
+ICON_SIZE = 64
+ICON_QUALITY = 82
+
+
+def collect_icons() -> list[str]:
+    """A generált tárgyadatokban szereplő összes ikonút (ICON mező)."""
+    icons: set[str] = set()
+    for path in sorted(glob.glob(os.path.join(DATA_DIR, "*.json"))):
+        if os.path.basename(path) == "index.json":
+            continue
+        with open(path, encoding="utf-8") as fh:
+            for item in json.load(fh):
+                icon = item.get("icon")
+                if icon:
+                    icons.add(icon)
+    return sorted(icons)
+
+
+def scan_textures(source: str):
+    """A kliens textúra-DDS-ei: legfrissebb bundle fájlnév szerint + basename-térkép."""
+    best: dict[str, tuple[str, float]] = {}
+    by_basename: dict[str, set[str]] = collections.defaultdict(set)
+    for path in sorted(glob.glob(os.path.join(source, "bundles_*.nb.*"))):
+        mtime = os.stat(path).st_mtime
+        for name in iter_bundle_names(path):
+            lower = name.lower()
+            if not lower.startswith(ICON_PREFIX) or not lower.endswith(".dds"):
+                continue
+            by_basename[os.path.basename(name).lower()].add(name)
+            prev = best.get(name)
+            if prev is None or mtime > prev[1]:
+                best[name] = (path, mtime)
+    return best, by_basename
+
+
+def resolve_icon(icon: str, best: dict, by_basename: dict) -> str | None:
+    """A kliens fájlnév az ikonúthoz: közvetlen találat, majd egyértelmű basename."""
+    direct = f"{ICON_PREFIX}{icon}.dds"
+    if direct in best:
+        return direct
+    candidates = sorted(by_basename.get(os.path.basename(icon).lower() + ".dds", set()))
+    if len(candidates) == 1:
+        return candidates[0]
+    return None
+
+
+def icon_target(icon: str) -> str:
+    return os.path.join(OUT_DIR, *icon.split("/")) + ".webp"
+
+
+def save_webp(image: Image.Image, icon: str, size: int, quality: int) -> int:
+    target = icon_target(icon)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    if image.size != (size, size):
+        image = image.resize((size, size), Image.Resampling.LANCZOS)
+    image.save(target, "WEBP", quality=quality, method=6)
+    return os.path.getsize(target)
+
+
+def save_placeholder(icon: str, size: int) -> int:
+    """Átlátszó helyőrző a kliensben nem létező ikonokhoz (nincs 404)."""
+    target = icon_target(icon)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    image.save(target, "WEBP", quality=50, method=6)
+    return os.path.getsize(target)
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
+    parser.add_argument("--size", type=int, default=ICON_SIZE, help="kimeneti ikonméret képpontban")
+    parser.add_argument("--quality", type=int, default=ICON_QUALITY, help="WebP minőség")
+    parser.add_argument("--limit", type=int, default=0, help="csak az első N ikon (próbához)")
+    args = parser.parse_args()
+
+    source = os.path.abspath(args.source)
+    if not os.path.isdir(source):
+        print(f"forrás mappa nem található: {source}", file=sys.stderr)
+        return 1
+
+    icons = collect_icons()
+    if args.limit:
+        icons = icons[: args.limit]
+    if not icons:
+        print("nincs ikon a tárgyadatokban (futtasd a build_item_database.py-t)", file=sys.stderr)
+        return 1
+
+    best, by_basename = scan_textures(source)
+
+    wanted: dict[str, dict[str, list[str]]] = collections.defaultdict(
+        lambda: collections.defaultdict(list)
+    )
+    missing: list[str] = []
+    for icon in icons:
+        name = resolve_icon(icon, best, by_basename)
+        if name is None:
+            missing.append(icon)
+        else:
+            # Egy kliens-DDS-hez több ikonút is tartozhat (pl. eltérő előtaggal).
+            wanted[best[name][0]][name].append(icon)
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    converted = 0
+    total_bytes = 0
+    for bundle in sorted(wanted):
+        name_map = wanted[bundle]
+        names = iter_bundle_names(bundle)
+        last_index = max(index for index, name in enumerate(names) if name in name_map)
+        count = 0
+        for index, (name, (_raw, data)) in enumerate(zip(names, iter_bundle_blocks(bundle))):
+            if name in name_map:
+                try:
+                    image = Image.open(io.BytesIO(data)).convert("RGBA")
+                except Exception as exc:  # noqa: BLE001
+                    print(f"hibás DDS: {name} ({exc}) – helyőrző kerül a helyére", file=sys.stderr)
+                    missing.extend(name_map[name])
+                else:
+                    for icon in name_map[name]:
+                        total_bytes += save_webp(image, icon, args.size, args.quality)
+                        converted += 1
+                        count += 1
+            if index >= last_index:
+                break
+        print(f"kész: {os.path.basename(bundle)} ({count} ikon)", flush=True)
+
+    for icon in missing:
+        total_bytes += save_placeholder(icon, args.size)
+
+    print(f"ikonok: {converted} kinyerve, {len(missing)} helyőrző, összesen {total_bytes / 1e6:.1f} MB")
+    print(f"kimenet: {OUT_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

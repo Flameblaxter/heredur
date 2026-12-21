@@ -15,9 +15,16 @@ interface Props {
 const { pageSize = 50 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const dataBase = `${base}/data/targyadatbazis`;
+const iconBase = `${base}/media/icons`;
 ---
 
-<div class="dso-itemdb" data-dso-itemdb data-data-base={dataBase} data-page-size={pageSize}>
+<div
+  class="dso-itemdb"
+  data-dso-itemdb
+  data-data-base={dataBase}
+  data-icon-base={iconBase}
+  data-page-size={pageSize}
+>
   <div class="dso-itemdb__toolbar">
     <div class="dso-itemdb__field dso-itemdb__field--search">
       <label for="dso-itemdb-search">Keresés</label>
@@ -129,6 +136,7 @@ const dataBase = `${base}/data/targyadatbazis`;
     root.dataset.ready = 'true';
 
     const dataBase = root.dataset.dataBase;
+    const iconBase = root.dataset.iconBase;
     const pageSize = Number(root.dataset.pageSize) || 50;
     const $ = (selector) => root.querySelector(selector);
     const els = {
@@ -273,6 +281,8 @@ const dataBase = `${base}/data/targyadatbazis`;
         button.dataset.itemId = item.id;
         if (item.id === state.selectedId) button.classList.add('is-selected');
 
+        const icon = createIcon(item, 'dso-itemdb__icon', 36);
+
         const name = document.createElement('span');
         name.className = `dso-itemdb__name dso-rarity-text--${item.rarity}`;
         name.textContent = item.name;
@@ -298,7 +308,7 @@ const dataBase = `${base}/data/targyadatbazis`;
         level.textContent = `${item.lvl[0]}–${item.lvl[1]}`;
         level.title = 'Szinttartomány';
 
-        button.append(name, type, badge, level);
+        button.append(icon, name, type, badge, level);
         li.append(button);
         fragment.append(li);
       }
@@ -323,6 +333,22 @@ const dataBase = `${base}/data/targyadatbazis`;
     }
 
 
+    function createIcon(item, className, size) {
+      const img = document.createElement('img');
+      img.className = `${className} dso-itemdb__icon--${item.rarity}`;
+      if (item.icon) {
+        img.src = `${iconBase}/${item.icon}.webp`;
+      } else {
+        img.classList.add('is-empty');
+      }
+      img.alt = '';
+      img.width = size;
+      img.height = size;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      return img;
+    }
+
     function el(tag, className, text) {
       const node = document.createElement(tag);
       if (className) node.className = className;
@@ -338,10 +364,12 @@ const dataBase = `${base}/data/targyadatbazis`;
 
       const nodes = [];
       const head = el('div', 'dso-itemdb__detail-head');
-      head.append(
+      const title = el('div', 'dso-itemdb__detail-title');
+      title.append(
         el('h3', `dso-itemdb__detail-name dso-rarity-text--${item.rarity}`, item.name),
         el('span', `dso-rarity dso-rarity--${item.rarity}`, rarityName(item.rarity)),
       );
+      head.append(createIcon(item, 'dso-itemdb__detail-icon', 64), title);
       nodes.push(head);
 
       if (item.nameEn) {
@@ -360,10 +388,14 @@ const dataBase = `${base}/data/targyadatbazis`;
         for (const memberId of set.members) {
           const member = state.byId.get(memberId);
           const item2 = el('li');
-          const button = el('button', 'dso-itemdb__member', member ? member.name : memberId);
+          const button = el('button', 'dso-itemdb__member');
           button.type = 'button';
           button.dataset.memberId = memberId;
-          if (member) button.classList.add(`dso-rarity-text--${member.rarity}`);
+          if (member) {
+            button.classList.add(`dso-rarity-text--${member.rarity}`);
+            button.append(createIcon(member, 'dso-itemdb__member-icon', 20));
+          }
+          button.append(document.createTextNode(member ? member.name : memberId));
           if (memberId === item.id) button.classList.add('is-current');
           item2.append(button);
           members.append(item2);

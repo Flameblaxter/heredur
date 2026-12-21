@@ -128,15 +128,20 @@ A **Tárgyadatbázis** adatai a játék klienséből generálódnak (nem kézzel
 ```powershell
 python tools/extract_client_data.py    # item*.ert táblák + hu/en db.*.xml szövegek
 python tools/build_item_database.py    # -> public/data/targyadatbazis/*.json
+python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory ikonok)
 ```
 
 - `public/data/targyadatbazis/index.json` – csoportok, ritkaságok, típusok, felszerelési
   helyek és tárgyszettek (metaadatok).
 - `public/data/targyadatbazis/<csoport>.json` – az adott csoport tárgyai (név, angol név,
   típus, ritkaság, szinttartomány, szett, leírás, kliens ikon-útvonal).
+- `public/media/icons/<ikon-út>.webp` – a tárgyak inventory ikonjai 64×64-es WebP-ben, a
+  kliens 128×128-as DDS textúráiból (`export_win32/textures/<ICON>.dds`); a kliensben nem
+  létező ikonokhoz átlátszó helyőrző kerül, hogy ne legyen 404.
 - A böngésző (`src/components/ItemDatabase.astro`) ezeket tölti be és kliens oldalon
   keres, szűr (csoport, típus, ritkaság, hely, szint), rendez és lapoz; a kiválasztott
   tárgy részletei az oldalsó panelen jelennek meg (`#item=<IDEN>` horgonnyal linkelhető).
+  Az ikonok a listában, a részletpanelben és a szett tagjainál is látszanak.
 - Névfeloldás: magyar fordítás (`language/hu`), ha nincs, angol (`language/en`), ha az
   sincs, a tábla `NAME` mezője (ha olvasható). A magyar nélküli tételek a listában `EN`
   jelölést kapnak; a leírásoknál ugyanez a sorrend.
