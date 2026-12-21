@@ -229,17 +229,6 @@ header.header {
   letter-spacing: 0.03em;
 }
 
-/* Oldalsáv: beágyazott csoportok (pl. Gyűjtemény → adatbázisok) címe kisebb,
-   hogy a fő szakaszoktól elkülönüljön */
-.sidebar-content ul ul details > summary .group-label .large {
-  color: var(--dso-gold-soft);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-}
-.sidebar-content ul ul details > summary .caret {
-  width: 1rem;
-}
-
 /* Asides (:::tip, :::note) a DSO panel színeivel */
 .starlight-aside {
   border: 1px solid var(--dso-border-soft);

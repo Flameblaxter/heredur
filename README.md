@@ -117,9 +117,10 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők | `.mdx` |
 | `index.mdx` | kezdőlap (hero + 9 gyűjteménykártya) | – |
 
-Az oldalsávon a kliensből generált adatbázisok egyetlen **Gyűjtemény** fül alatt,
-beágyazva jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis, Szörnyek, NPC-k,
-Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták, Küldetések.
+Az oldalsávon a kliensből generált adatbázisok egyetlen **Adatbázisok** fül alatt,
+közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis,
+Szörnyek, NPC-k, Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták,
+Küldetések.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard,
 CollectionList), `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`),

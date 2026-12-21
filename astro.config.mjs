@@ -97,35 +97,18 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'kasztok' }, { autogenerate: { directory: 'kasztok' } }],
         },
         {
-          // Az összes kliensből generált adatbázis egyetlen „fül” alatt.
-          label: 'Gyűjtemény',
+          // Az összes kliensből generált adatbázis egyetlen „fül” alatt,
+          // közvetlen linkekként (mint a Szörnyek, Szettek stb.).
+          label: 'Adatbázisok',
           items: [
-            {
-              label: 'Tárgyadatbázis',
-              items: [
-                { label: 'Áttekintés', slug: 'targyadatbazis' },
-                { autogenerate: { directory: 'targyadatbazis' } },
-              ],
-            },
+            { label: 'Tárgyadatbázis', slug: 'targyadatbazis' },
             { label: 'Szörnyek', slug: 'szornyek' },
             { label: 'NPC-k', slug: 'npck' },
             { label: 'Szettek', slug: 'szettek' },
             { label: 'Kézműves receptek', slug: 'receptek' },
             { label: 'Teljesítmények', slug: 'teljesitmenyek' },
-            {
-              label: 'Térképek és Kazamaták',
-              items: [
-                { label: 'Áttekintés', slug: 'terkep-kazamata' },
-                { autogenerate: { directory: 'terkep-kazamata' } },
-              ],
-            },
-            {
-              label: 'Küldetések',
-              items: [
-                { label: 'Áttekintés', slug: 'kuldetesek' },
-                { autogenerate: { directory: 'kuldetesek' } },
-              ],
-            },
+            { label: 'Térképek és Kazamaták', slug: 'terkep-kazamata' },
+            { label: 'Küldetések', slug: 'kuldetesek' },
           ],
         },
         {
