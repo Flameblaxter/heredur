@@ -11,7 +11,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderGameText } from '../lib/game-text.mjs';
+import { getTiming } from '../lib/event-calendar.mjs';
 import ItemCard from './ItemCard.astro';
+import EventTiming from './EventTiming.astro';
 
 interface Props {
   eventId: string;
@@ -41,6 +43,10 @@ const family = data
     ) ?? null
   : null;
 const variants: any[] = family?.variants ?? [];
+
+/** A fórum-bejelentésekből származó időpontok (calendar.json) az esemény családjához. */
+const timing = family ? getTiming(family.key) : null;
+const isLive = Boolean(timing?.current);
 
 const iconUrl = (icon: string) => `${base}/media/icons/${icon}.webp`;
 const itemUrl = (id: string) => `${base}/targyadatbazis/#item=${encodeURIComponent(id)}`;
@@ -165,6 +171,11 @@ const hasClassVariants = progressBars.some((bar: any) =>
             <span>{data.name}</span>
           </p>
           <p class="dso-event__tags">
+            {isLive && (
+              <span class="dso-skill__tag dso-skill__tag--live">
+                <span class="dso-event__live-dot" aria-hidden="true" /> most fut
+              </span>
+            )}
             {data.categoryLabel && <span class="dso-skill__tag">{data.categoryLabel}</span>}
             {levelLabel && <span class="dso-skill__tag">{levelLabel}</span>}
             {data.year > 0 && <span class="dso-skill__tag">{data.year}</span>}
@@ -225,6 +236,7 @@ const hasClassVariants = progressBars.some((bar: any) =>
         </tbody>
       </table>
 
+      {family && <EventTiming familyKey={family.key} />}
 
       {progressBars.length > 0 && (
         <section class="dso-event__section">

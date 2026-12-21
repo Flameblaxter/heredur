@@ -1,10 +1,13 @@
 // @ts-check
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import remarkDsoLinks from './src/plugins/remark-dso-links.mjs';
 import remarkWikilink from './src/plugins/remark-wikilink.mjs';
+import { formatRange, getLiveFamilies } from './src/lib/event-calendar.mjs';
 
 /**
  * GitHub Pages beállítások.
@@ -19,6 +22,41 @@ import remarkWikilink from './src/plugins/remark-wikilink.mjs';
  */
 export const SITE = 'https://flameblaxter.github.io';
 export const BASE = '/heredur';
+
+/**
+ * Az éppen futó események oldalsáv-elemei (a fórum havi bejelentésein alapuló
+ * `public/data/esemenyek/calendar.json` szerint). Ezek az „Eventek” fül alatt,
+ * az Áttekintés alatt, kiemelve jelennek meg.
+ */
+function liveEventSidebarItems() {
+  const pagesPath = path.join(process.cwd(), 'public', 'data', 'esemenyek', 'pages.json');
+  /** @type {Record<string, { family?: string, title?: string }>} */
+  let pages = {};
+  try {
+    pages = JSON.parse(fs.readFileSync(pagesPath, 'utf8')).pages ?? {};
+  } catch {
+    pages = {};
+  }
+  const pageByFamily = new Map();
+  for (const [slug, meta] of Object.entries(pages)) {
+    if (meta?.family) pageByFamily.set(meta.family, { slug, title: meta.title || slug });
+  }
+  return getLiveFamilies(new Date())
+    .filter((timing) => pageByFamily.has(timing.key))
+    .sort((a, b) => a.current.start.localeCompare(b.current.start))
+    .map((timing) => {
+      const page = pageByFamily.get(timing.key);
+      return {
+        label: page.title,
+        slug: `eventek/${page.slug}`,
+        badge: { text: 'most fut', variant: 'success', class: 'dso-sidebar-live-badge' },
+        attrs: {
+          'data-live': 'true',
+          title: `Most fut: ${formatRange(timing.current)} (CET)`,
+        },
+      };
+    });
+}
 
 export default defineConfig({
   site: SITE,
@@ -83,9 +121,9 @@ export default defineConfig({
         },
         {
           label: 'Eventek',
-          // Az események listája az Áttekintés oldalon érhető el (EventList.astro),
-          // az egyes eseményoldalak nem kerülnek az oldalsávba.
-          items: [{ label: 'Áttekintés', slug: 'eventek' }],
+          // Az események listája az Áttekintés oldalon érhető el (EventList.astro);
+          // az egyes eseményoldalak nem kerülnek az oldalsávba, csak az éppen futók.
+          items: [{ label: 'Áttekintés', slug: 'eventek' }, ...liveEventSidebarItems()],
         },
         {
           label: 'Hasznos információk',

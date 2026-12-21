@@ -1,34 +1,37 @@
----
+﻿---
 /**
  * Az Eventek gyűjtemény nyitóoldalának listája.
  *
- * A kliensből generált eseményeket (public/data/esemenyek/families.json) csoportosítja
- * év szerint, visszamenőleges időrendben – a kliens nem tárol dátumokat, ezért az
- * esemény saját tartalmában (azonosító, jutalmak, küldetések, teljesítmények) talált
- * legfrissebb évszám az irányadó, a szezonális eseményeknél hónap-becsléssel. A kézzel
- * szerkesztett oldalak (pl. A tél ünnepe) a `kezdet` dátumuk szerint sorolódnak be.
+ * A kliensből generált eseményeket (families.json) és a hivatalos fórum havi
+ * esemény-bejelentéseiből származó időpontokat (calendar.json) használja: az
+ * eseményeket a legutóbbi hirdetett időpontjuk szerint, visszamenőleges időrendben
+ * csoportosítja (év szerint), és kiemeli az éppen futó eseményeket.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection } from 'astro:content';
+import { getTiming, timingSummary } from '../lib/event-calendar.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataDir = path.join(process.cwd(), 'public', 'data', 'esemenyek');
 
-let families: any[] = [];
-try {
-  const raw = fs.readFileSync(
-    path.join(process.cwd(), 'public', 'data', 'esemenyek', 'families.json'),
-    'utf8',
-  );
-  families = JSON.parse(raw).families ?? [];
-} catch {
-  families = [];
+function readJson(name: string, fallback: any) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
+  } catch {
+    return fallback;
+  }
 }
+
+const families: any[] = readJson('families.json', { families: [] }).families ?? [];
+const pagesMeta: Record<string, any> = readJson('pages.json', { pages: {} }).pages ?? {};
 
 const familyByEventId = new Map<string, any>();
 for (const family of families) {
   for (const id of family.ids ?? []) familyByEventId.set(String(id).toLowerCase(), family);
 }
+
+const now = new Date();
 
 const levelText = (level: any): string => {
   const low = Number(level?.[0]) || 0;
@@ -44,15 +47,18 @@ const entries = (await getCollection('docs')).filter(
 
 const cards = entries
   .map((entry) => {
+    const slug = entry.id.replace(/^eventek\//, '');
     const data: any = entry.data;
-    const family = data.eventId
-      ? familyByEventId.get(String(data.eventId).toLowerCase()) ?? null
-      : null;
+    const family =
+      (data.eventId ? familyByEventId.get(String(data.eventId).toLowerCase()) : null) ?? null;
+    const familyKey = family?.key ?? pagesMeta[slug]?.family ?? '';
+    const timing = familyKey ? getTiming(familyKey, now) : null;
+    const summary = timingSummary(timing);
+    const latest = timing?.occurrences.length
+      ? timing.occurrences[timing.occurrences.length - 1].start
+      : '';
     const kezdet = String(data.kezdet ?? '');
-    const dateYear = kezdet ? Number(kezdet.slice(0, 4)) || 0 : 0;
-    const dateMonth = kezdet ? Number(kezdet.slice(5, 7)) || 0 : 0;
-    const year = family?.year || dateYear || 0;
-    const month = family?.month || dateMonth || 0;
+    const sortDate = latest || (kezdet ? `${kezdet}T00:00` : '');
     const counts = family?.counts ?? null;
     return {
       href: `${base}/${entry.id}/`,
@@ -61,14 +67,18 @@ const cards = entries
       categoryLabel: (family?.categoryLabel ?? '') as string,
       levelLabel: levelText(family?.level ?? null),
       media: (family?.banner || family?.icon || data.ikon || '') as string,
-      year,
-      sort: year ? year * 100 + month : month,
       steps: Number(counts?.progressSteps ?? 0),
       rewards: Number(counts?.rewards ?? 0),
       variants: (family?.variants?.length ?? 1) as number,
+      summary,
+      isLive: summary.state === 'live',
+      sortDate,
+      year: sortDate ? Number(sortDate.slice(0, 4)) || 0 : 0,
     };
   })
-  .sort((a, b) => b.sort - a.sort || a.title.localeCompare(b.title, 'hu'));
+  .sort(
+    (a, b) => (b.sortDate || '').localeCompare(a.sortDate || '') || a.title.localeCompare(b.title, 'hu'),
+  );
 
 const groups = new Map<number, typeof cards>();
 for (const card of cards) {
@@ -78,6 +88,7 @@ for (const card of cards) {
 }
 const orderedGroups = [...groups.entries()].sort((a, b) => b[0] - a[0]);
 const groupLabel = (year: number) => (year ? `${year}` : 'Ismétlődő és állandó események');
+const liveCount = cards.filter((card) => card.isLive).length;
 ---
 
 {
@@ -85,6 +96,12 @@ const groupLabel = (year: number) => (year ? `${year}` : 'Ismétlődő és álla
     <p class="dso-collection-empty">Még nincsenek bejegyzések ebben a gyűjteményben.</p>
   ) : (
     <div class="dso-evlist">
+      {liveCount > 0 && (
+        <p class="dso-evlist__live-note">
+          <span class="dso-event__live-dot" aria-hidden="true" />
+          {liveCount} esemény fut most – ezek az oldalsávban is ki vannak emelve.
+        </p>
+      )}
       {orderedGroups.map(([year, group]) => (
         <section class="dso-evlist__group">
           <h2 class="dso-evlist__group-title">
@@ -94,7 +111,7 @@ const groupLabel = (year: number) => (year ? `${year}` : 'Ismétlődő és álla
           <ul class="dso-evlist__grid">
             {group.map((card) => (
               <li>
-                <a class="dso-evlist__card" href={card.href}>
+                <a class={`dso-evlist__card${card.isLive ? ' is-live' : ''}`} href={card.href}>
                   <span class="dso-evlist__media">
                     {card.media ? (
                       <img
@@ -114,12 +131,22 @@ const groupLabel = (year: number) => (year ? `${year}` : 'Ismétlődő és álla
                   <span class="dso-evlist__body">
                     <span class="dso-evlist__title">{card.title}</span>
                     <span class="dso-evlist__tags">
+                      {card.isLive && (
+                        <span class="dso-skill__tag dso-skill__tag--live">
+                          <span class="dso-event__live-dot" aria-hidden="true" /> most fut
+                        </span>
+                      )}
                       {card.categoryLabel && <span class="dso-skill__tag">{card.categoryLabel}</span>}
                       {card.levelLabel && <span class="dso-skill__tag">{card.levelLabel}</span>}
                       {card.variants > 1 && (
                         <span class="dso-skill__tag">{card.variants} változat</span>
                       )}
                     </span>
+                    {card.summary.label && (
+                      <span class={`dso-evlist__when dso-evlist__when--${card.summary.state}`}>
+                        {card.summary.label}
+                      </span>
+                    )}
                     {card.description && (
                       <span class="dso-evlist__desc">{card.description}</span>
                     )}

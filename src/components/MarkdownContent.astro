@@ -3,21 +3,32 @@
  * Starlight MarkdownContent override: a kasztoldalakon (frontmatter: tipus: kaszt + kasztId)
  * a lap tartalma elé beszúrja az általános kaszt-sablont (ClassTemplate.astro), az
  * eseményoldalakon (frontmatter: eventId) pedig az esemény-sablont (EventTemplate.astro).
- * Minden más oldal tartalma változatlan.
+ * A kézzel szerkesztett eseményoldalakon (pl. A tél ünnepe) csak az időpontokat
+ * jeleníti meg (EventTiming.astro, a fórum-naptár alapján). Minden más oldal tartalma
+ * változatlan.
  */
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import ClassTemplate from './ClassTemplate.astro';
 import EventTemplate from './EventTemplate.astro';
+import EventTiming from './EventTiming.astro';
+import { getFamilyForSlug } from '../lib/event-calendar.mjs';
 
-const entryData = (Astro.locals.starlightRoute?.entry?.data ?? {}) as Record<string, any>;
+const routeEntry = Astro.locals.starlightRoute?.entry;
+const entryData = (routeEntry?.data ?? {}) as Record<string, any>;
+const entryId = String(routeEntry?.id ?? '');
 const classId =
   entryData.tipus === 'kaszt' && typeof entryData.kasztId === 'string' ? entryData.kasztId : '';
 const eventId =
   entryData.tipus === 'event' && typeof entryData.eventId === 'string' ? entryData.eventId : '';
+const manualEventFamily =
+  !eventId && entryData.tipus === 'event' && entryId.startsWith('eventek/')
+    ? getFamilyForSlug(entryId.slice('eventek/'.length))
+    : '';
 ---
 
 <Default>
   {classId && <ClassTemplate classId={classId} />}
   {eventId && <EventTemplate eventId={eventId} />}
+  {manualEventFamily && <EventTiming familyKey={manualEventFamily} />}
   <slot />
 </Default>

@@ -8,9 +8,11 @@ sidebar:
 import EventList from '../../../components/EventList.astro';
 
 Ismétlődő és időszakos események a játék klienséből származó adatokból: leírás, haladási
-sáv(ak), jutalmak és a kapcsolódó tartalmak. Az események visszamenőleges időrendben
-követik egymást (a kliens nem tárol dátumokat, ezért az esemény saját tartalmában talált
-legfrissebb évszám – és szezonális eseményeknél a szezon – alapján).
+sáv(ak), jutalmak és a kapcsolódó tartalmak. A sorrend és az időpontok a **hivatalos fórum
+havi esemény-bejelentésein** alapulnak (CET szerint; az időpontok változhatnak): az
+események a legutóbbi hirdetett időpontjuk szerint, visszamenőleges időrendben követik
+egymást, az éppen futók pedig ki vannak emelve (az oldalsávban is).
 
 <EventList />
+
 

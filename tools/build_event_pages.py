@@ -22,6 +22,7 @@ Használat:
 
 from __future__ import annotations
 
+import datetime as dt
 import glob
 import json
 import os
@@ -34,6 +35,12 @@ from build_world_data import OUT_ROOT, slugify  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVENT_DATA_DIR = os.path.join(OUT_ROOT, "esemenyek")
 PAGES_DIR = os.path.join(ROOT, "src", "content", "docs", "eventek")
+
+# Kézi oldal, amelyhez nincs generált család (a Tél ünnepe a fórum-naptárban
+# „Winter Solstice” néven szerepel).
+MANUAL_FAMILY_BY_SLUG = {
+    "teli-fesztival": "tel-unnepe",
+}
 
 FRONTMATTER_RE = re.compile(r"^---\r?\n(.*?)\r?\n---", re.S)
 KV_RE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
@@ -94,6 +101,7 @@ def main() -> int:
     # Meglévő oldalak: kézi (eventId vagy cím alapján) és generált (generated: true).
     manual_event_ids: set[str] = set()
     manual_slugs: set[str] = set()
+    manual_meta: dict[str, dict] = {}
     generated_slugs: set[str] = set()
     for path in glob.glob(os.path.join(PAGES_DIR, "*.md")) + glob.glob(
         os.path.join(PAGES_DIR, "*.mdx")
@@ -107,10 +115,12 @@ def main() -> int:
             generated_slugs.add(slug)
             continue
         manual_slugs.add(slug)
+        manual_meta[slug] = meta
         if meta.get("eventId"):
             manual_event_ids.add(meta["eventId"].strip().lower())
 
     written: list[str] = []
+    written_families: dict[str, dict] = {}
     skipped: list[str] = []
     kept_slugs: set[str] = set()
 
@@ -139,6 +149,7 @@ def main() -> int:
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(content)
         written.append(slug)
+        written_families[slug] = family
         kept_slugs.add(slug)
 
     removed: list[str] = []
@@ -149,12 +160,37 @@ def main() -> int:
                 os.remove(path)
                 removed.append(slug)
 
+    # Oldal -> esemény-család megfeleltetés (a naptárhoz és az oldalsávhoz).
+    event_to_family: dict[str, str] = {}
+    for family in families:
+        for item in family.get("ids", []):
+            event_to_family[str(item).lower()] = family["key"]
+
+    pages: dict[str, dict] = {}
+    for slug, family in written_families.items():
+        pages[slug] = {"family": family["key"], "title": family["name"], "manual": False}
+    for slug, meta in sorted(manual_meta.items()):
+        event_id = str(meta.get("eventId", "")).strip().lower()
+        family_key = event_to_family.get(event_id) or MANUAL_FAMILY_BY_SLUG.get(slug, "")
+        pages[slug] = {
+            "family": family_key,
+            "title": meta.get("title") or slug,
+            "manual": True,
+        }
+
+    pages_payload = {
+        "generated": dt.date.today().isoformat(),
+        "pages": pages,
+    }
+    with open(os.path.join(EVENT_DATA_DIR, "pages.json"), "w", encoding="utf-8") as fh:
+        json.dump(pages_payload, fh, ensure_ascii=False, separators=(",", ":"))
+
     print(f"== Eseményoldalak\n  {len(written)} oldal ({len(skipped)} kihagyva kézi oldal miatt)")
     for entry in skipped:
         print(f"    kihagyva: {entry}")
     if removed:
         print(f"  törölt elavult oldalak: {', '.join(removed)}")
-    print(f"kimenet: {PAGES_DIR}")
+    print(f"kimenet: {PAGES_DIR} (+ {os.path.join(EVENT_DATA_DIR, 'pages.json')})")
     return 0
 
 

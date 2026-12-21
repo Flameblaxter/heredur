@@ -305,6 +305,7 @@ python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
 python tools/build_event_data.py       # -> public/data/esemenyek
+python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json (fórum-naptár)
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
 ```
 
@@ -362,6 +363,41 @@ teljesítmény-kategórián (`ACCA`) osztozó események átveszik egymás évsz
   `public/media/icons/` mappába (a közös ikon-manifest részeként).
 - **Dátumok nincsenek a kliensben** (kezdet/vége): ezeket a `kezdet`/`vege` frontmatter
   mezőkben kézzel kell megadni, ha ismertek.
+
+### Esemény-naptár (a hivatalos fórum alapján)
+
+A kliens nem tartalmaz dátumokat, ezért az időpontok a hivatalos fórum havi
+esemény-bejelentéseiből származnak:
+<https://board-en.drakensang.com/forums/event-announcements.120/> („Events coming in
+&lt;hónap&gt;” témák, CET / UTC+1 időpontokkal).
+
+```powershell
+python tools/fetch_event_calendar.py            # 2023-tól napjainkig (hálózat)
+python tools/fetch_event_calendar.py --from 2024-01
+```
+
+- `public/data/esemenyek/calendar.json` – esemény-családonként az összes hirdetett időpont
+  (`start`, `end`, hónap, fórum-téma), valamint a nem hozzárendelt fórum-nevek listája.
+  A fórum-eseménynév a család angol/magyar nevéhez illeszkedik (prefix/substring és kézi
+  átnevezések, pl. `Happy Hour` → *Több andermantért*, `Winter Solstice` → *A tél ünnepe*).
+- `public/data/esemenyek/pages.json` – eseményoldal (slug) → család-kulcs megfeleltetés
+  (a `build_event_pages.py` írja; a kézi oldalakat is tartalmazza, pl. `teli-fesztival` →
+  `tel-unnepe`).
+- `src/lib/event-calendar.mjs` – build idejű segédek: éppen fut-e (`current`), következő
+  hirdetett időpont (`next`), legutóbbi (`last`), a korábbi időpontok medián ismétlődési
+  idejéből becsült várható időpont (`estimate`), ismétlődés-jelleg (havonta / évente / …).
+- **Az eseményoldalakon** (`EventTiming.astro`) az „Időpontok” szakasz mutatja: *Most fut* /
+  *Következő* / *Várható* / *Legutóbb*, valamint az összes hirdetett időpont lenyitható
+  listáját; éppen futó eseménynél a fejlécben „most fut” címke és zöld kiemelés van.
+  A kézi eseményoldalakon (pl. *A tél ünnepe*) is megjelenik (a `MarkdownContent` override
+  a `pages.json` alapján).
+- **Az Eventek lista** (`EventList.astro`) a legutóbbi hirdetett időpont szerint,
+  visszamenőleges időrendben csoportosít (év szerint), és kiemeli az éppen futó kártyákat.
+- **Oldalsáv**: az „Eventek” fül alatt, az Áttekintés alatt az **éppen futó események**
+  jelennek meg „most fut” jelvénnyel és zöld kiemeléssel (az `astro.config.mjs` a
+  `calendar.json` + `pages.json` alapján, build időben állítja össze).
+- A `tools/update_item_database.py` a frissítéskor a naptárt is letölti
+  (`--skip-calendar` kihagyja; hálózati hiba esetén a korábbi `calendar.json` marad).
 
 ## Licenc
 

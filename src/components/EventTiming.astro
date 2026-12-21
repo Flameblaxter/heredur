@@ -1,0 +1,80 @@
+---
+/**
+ * Az esemény időpontjai a hivatalos fórum havi esemény-bejelentései alapján
+ * (public/data/esemenyek/calendar.json): éppen fut-e, mikor volt legutóbb,
+ * mi a következő hirdetett időpont, és a korábbi időpontok alapján mi várható.
+ *
+ * Az EventTemplate (generált eseményoldalak) és a MarkdownContent override
+ * (kézi eseményoldalak, pl. A tél ünnepe) használja.
+ */
+import { formatDateTime, formatRange, getTiming } from '../lib/event-calendar.mjs';
+
+interface Props {
+  familyKey: string;
+}
+
+const { familyKey } = Astro.props;
+const timing = familyKey ? getTiming(familyKey) : null;
+const isLive = Boolean(timing?.current);
+---
+
+{
+  timing && timing.occurrences.length > 0 && (
+    <section class="dso-event__section">
+      <h2 id="idopontok">Időpontok</h2>
+      <div class={`dso-event__when${isLive ? ' is-live' : ''}`}>
+        <p class="dso-event__when-status">
+          {isLive ? (
+            <>
+              <span class="dso-event__live-dot" aria-hidden="true" />
+              <strong>Most fut:</strong> {formatRange(timing.current)}
+              {' '}
+              <span class="dso-event__when-tz">(CET)</span>
+            </>
+          ) : timing.next ? (
+            <>
+              <strong>Következő:</strong> {formatRange(timing.next)}
+              {' '}
+              <span class="dso-event__when-tz">(CET)</span>
+            </>
+          ) : timing.estimate ? (
+            <>
+              <strong>Várható:</strong> kb. {formatDateTime(timing.estimate.start)}
+              <span class="dso-event__when-tz">
+                (a korábbi időpontok alapján{timing.recurrence ? `, ${timing.recurrence}` : ''})
+              </span>
+            </>
+          ) : timing.last ? (
+            <>
+              <strong>Legutóbb:</strong> {formatRange(timing.last)}
+            </>
+          ) : null}
+        </p>
+        <p class="dso-event__when-meta">
+          {timing.last && (isLive || timing.next || timing.estimate) && (
+            <>Legutóbb: {formatRange(timing.last)} · </>
+          )}
+          {timing.recurrence && <>{timing.recurrence} · </>}
+          {timing.occurrences.length} hirdetett időpont (2023-tól)
+        </p>
+      </div>
+      <details class="dso-event__details">
+        <summary>Az összes időpont megjelenítése ({timing.occurrences.length})</summary>
+        <ul class="dso-event__occurrences">
+          {[...timing.occurrences].reverse().map((occurrence: any) => (
+            <li class={occurrence === timing.current ? 'is-live' : ''}>
+              <span class="dso-event__occurrence-date">{formatRange(occurrence)}</span>
+              {occurrence === timing.current && (
+                <span class="dso-event__occurrence-badge">most fut</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p class="dso-event__note">
+          A hivatalos fórum havi esemény-bejelentései alapján; az időpontok CET (UTC+1) szerint
+          értendők, és a fórum szerint változhatnak.
+        </p>
+      </details>
+    </section>
+  )
+}

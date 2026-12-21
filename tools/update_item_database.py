@@ -5,9 +5,10 @@ Végigfuttatja a teljes adat-pipeline-t:
   1. kliens adatok kinyerése           (extract_client_data.py)
   2. tárgy-, kaszt-, világ- és eseményadatok  (build_item_database.py, build_class_data.py,
      build_world_data.py, build_extra_data.py, build_event_data.py, build_event_pages.py)
-  3. változások összegzése             (új/törölt/módosult tárgyak, szettek, ikonok)
-  4. ikonok frissítése inkrementálisan (build_item_icons.py – csak új/változott ikonok, tárgy + kaszt)
-  5. opcionálisan az oldal buildjének ellenőrzése (--build -> npm run build)
+  3. esemény-naptár a fórum havi bejelentéseiből (fetch_event_calendar.py, hálózat)
+  4. változások összegzése             (új/törölt/módosult tárgyak, szettek, ikonok)
+  5. ikonok frissítése inkrementálisan (build_item_icons.py – csak új/változott ikonok, tárgy + kaszt)
+  6. opcionálisan az oldal buildjének ellenőrzése (--build -> npm run build)
 
 A kliens mappa alapértelmezése: %LOCALAPPDATA%\\Temp\\DSOClient (mint a többi eszköznél).
 
@@ -15,6 +16,7 @@ Használat:
     python tools/update_item_database.py
     python tools/update_item_database.py --build          # + npm run build ellenőrzés
     python tools/update_item_database.py --skip-icons     # csak az adatok
+    python tools/update_item_database.py --skip-calendar  # fórum-naptár frissítése nélkül
     python tools/update_item_database.py --force-icons    # minden ikon újraépítése
 """
 
@@ -36,6 +38,7 @@ import build_item_database  # noqa: E402
 import build_item_icons  # noqa: E402
 import build_world_data  # noqa: E402
 import extract_client_data  # noqa: E402
+import fetch_event_calendar  # noqa: E402
 from extract_client_assets import DEFAULT_SOURCE  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -159,6 +162,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
     parser.add_argument("--skip-icons", action="store_true", help="ikonok frissítésének kihagyása")
+    parser.add_argument(
+        "--skip-calendar",
+        action="store_true",
+        help="az esemény-naptár (fórum) frissítésének kihagyása",
+    )
     parser.add_argument("--force-icons", action="store_true", help="minden ikon újraépítése")
     parser.add_argument(
         "--build",
@@ -191,6 +199,13 @@ def main() -> int:
     build_world_data.main()
     build_extra_data.main()
     build_event_data.main()
+    if args.skip_calendar:
+        print("  esemény-naptár (fórum) frissítése kihagyva (--skip-calendar)")
+    else:
+        try:
+            fetch_event_calendar.build_calendar()
+        except Exception as exc:  # hálózati hiba: marad a korábbi calendar.json
+            print(f"  figyelem: az esemény-naptár frissítése nem sikerült ({exc})")
     build_event_pages.main()
     print(f"  kész ({time.time() - step:.1f} s)")
 

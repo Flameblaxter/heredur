@@ -1903,3 +1903,149 @@ footer .meta {
 }
 
 
+
+/* Éppen futó esemény jelölése (a fórum havi bejelentésein alapuló naptár szerint) */
+.dso-event__live-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.3rem;
+  border-radius: 50%;
+  background: #7bd88f;
+  box-shadow: 0 0 0 0 rgba(123, 216, 143, 0.65);
+  animation: dso-live-pulse 1.8s ease-out infinite;
+  vertical-align: middle;
+}
+@keyframes dso-live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(123, 216, 143, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 0.45rem rgba(123, 216, 143, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(123, 216, 143, 0);
+  }
+}
+.dso-skill__tag--live {
+  display: inline-flex;
+  align-items: center;
+  border-color: #4f8f5f;
+  background: rgba(35, 66, 44, 0.75);
+  color: #a9e9b8;
+  font-weight: 600;
+}
+.dso-event__when {
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 3px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.6);
+}
+.dso-event__when.is-live {
+  border-color: #4f8f5f;
+  border-inline-start-color: #7bd88f;
+  background: linear-gradient(180deg, rgba(30, 52, 36, 0.75), rgba(20, 30, 20, 0.75));
+}
+.dso-event__when-status {
+  margin: 0;
+  color: var(--dso-text);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+.dso-event__when-status strong {
+  color: var(--dso-gold);
+}
+.dso-event__when-tz {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-event__when-meta {
+  margin: 0.25rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-event__occurrences {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.dso-event__occurrences li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(18, 14, 9, 0.5);
+  font-size: var(--sl-text-xs);
+}
+.dso-event__occurrences li.is-live {
+  border-color: #4f8f5f;
+  background: rgba(30, 52, 36, 0.6);
+}
+.dso-event__occurrence-date {
+  color: var(--dso-text);
+}
+.dso-event__occurrence-badge {
+  margin-inline-start: auto;
+  color: #a9e9b8;
+  font-style: italic;
+}
+
+/* Eventek lista: időpont-sor és az éppen futó kártya kiemelése */
+.dso-evlist__live-note {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  color: #a9e9b8;
+  font-size: var(--sl-text-sm);
+}
+.dso-evlist__when {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-evlist__when--live {
+  color: #a9e9b8;
+  font-weight: 600;
+}
+.dso-evlist__when--upcoming {
+  color: var(--dso-gold-soft);
+}
+.dso-evlist a.dso-evlist__card.is-live {
+  border-color: #4f8f5f;
+  border-inline-start-color: #7bd88f;
+  background: linear-gradient(180deg, rgba(30, 52, 36, 0.85), rgba(20, 30, 20, 0.85));
+}
+
+/* Oldalsáv: az éppen futó események kiemelése az Eventek fül alatt */
+nav.sidebar a[data-live] {
+  border-inline-start: 3px solid #7bd88f;
+  background: rgba(30, 52, 36, 0.55);
+  color: #d7f3de;
+}
+nav.sidebar a[data-live]:hover,
+nav.sidebar a[data-live]:focus {
+  background: rgba(40, 70, 48, 0.75);
+  color: #fff;
+}
+nav.sidebar a[data-live][aria-current='page'] {
+  border-inline-start-color: #7bd88f;
+  background-color: #2f5a3c;
+  color: #fff;
+}
+.sl-badge.dso-sidebar-live-badge {
+  border: 1px solid #4f8f5f;
+  background: rgba(35, 66, 44, 0.9);
+  color: #a9e9b8;
+  font-size: 0.62rem;
+}
+
+
