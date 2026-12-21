@@ -168,7 +168,7 @@ const hasClassVariants = progressBars.some((bar: any) =>
                 loading="lazy"
               />
             )}
-            <span>{data.name}</span>
+            <span>{family?.name || data.name}</span>
           </p>
           <p class="dso-event__tags">
             {isLive && (

@@ -1,5 +1,5 @@
 ---
-title: "Valentin-nap"
+title: Valentin-nap
 description: "Mindent áthat a szerelem az újabb dracaniai Valentin-nap alkalmából, amely varázslatos ajándékokkal és édes finomságok csábító áradatával van tele. Lendülete…"
 tipus: event
 eventId: valentines_day_2025

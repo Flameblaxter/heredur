@@ -13,6 +13,7 @@ cimkek:
 sidebar:
   hidden: true
 tipus: event
+eventId: christmas_2012
 ---
 
 A **Téli fesztivál** minta esemény: a formátumot mutatja meg (kezdet, vége, helyszín,

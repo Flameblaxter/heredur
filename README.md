@@ -331,19 +331,39 @@ tábláiból, valamint a `db.event.xml` szövegeiből a `tools/build_event_data.
   (`EXMP`), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`) és szörnyek (`CMET`).
 
 **Mely események kapnak oldalt?** Csak a kliens aktuális eseménytáblájából (`events.ert`)
-származó, látható események: a `SILENT` (rejtett/technikai) sorok, a régi események
-(`events_legacy.ert`, `events_sales.ert`) és a **Tél ünnepe** család kimarad. A kliens nem
-tárol dátumokat, ezért a „legutóbbi változás” becslése az esemény saját tartalmában
-(azonosító, jutalmak, küldetések, szörnyek, teljesítmények) talált legfrissebb évszámon
-alapul (2023 előtti évjelölésű azonosító → régi esemény). A visszamenőleges időrendhez az
-évszám és szezonális eseményeknél a szezon (hónap) adja a `sorrend` értéket; a
-teljesítmény-kategórián (`ACCA`) osztozó események átveszik egymás évszámát.
+származó, látható események: a `SILENT` (rejtett/technikai) sorok és a régi események
+(`events_legacy.ert`, `events_sales.ert`) kimaradnak. A kliens nem tárol dátumokat, ezért a
+„legutóbbi változás” becslése az esemény saját tartalmában (azonosító, jutalmak, küldetések,
+szörnyek, teljesítmények) talált legfrissebb évszámon alapul (2023 előtti évjelölésű
+azonosító → régi esemény). A visszamenőleges időrendhez az évszám és szezonális eseményeknél
+a szezon (hónap) adja a `sorrend` értéket; a teljesítmény-kategórián (`ACCA`) osztozó
+események átveszik egymás évszámát.
 
-- `tools/build_event_pages.py` a `families.json` alapján létrehozza a
+A **Tél ünnepe** (`tel-unnepe`) külön szabály: a karácsonyi események (a fő esemény
+`christmas_2012`, a Kranparusz-kihívások, a téli ajánlat) egy közös családot alkotnak, és a
+régi azonosítójuk ellenére is aktuálisak (minden évben megismétlődnek). A családhoz a kézi
+oldal (`teli-fesztival.md`, `eventId: christmas_2012`) tartozik; a kliens-adatokat és a kézi
+tartalmat ugyanaz az oldal jeleníti meg.
+
+**Generált és kézi tartalom ugyanazon az oldalon.** Az eseményoldalak kétfélék:
+
+- **Generált oldal** (`generated: true`, ill. a `pages.json` szerint generált): a frontmatter
+  kezelt mezőit (`title`, `description`, `eventId`, `sorrend`, `aliasok`, `sidebar`) a
+  `build_event_pages.py` frissíti az adatokból, de a **Markdown-törzs és a nem kezelt
+  frontmatter-mezők** (pl. `kezdet`, `vege`, `helyszin`, `jutalom`, saját `cimkek`) érintetlenül
+  megmaradnak. Így a CMS-ben bármelyik generált eseményoldalhoz hozzáadható kézi leírás, és a
+  következő adatfrissítés sem törli. (A `generated: false` beírásával az oldal teljesen kézivé
+  tehető: onnantól a generátor nem nyúl hozzá.)
+- **Kézi oldal** (pl. `esszencia-sivatag.md`, `teli-fesztival.md`): a generátor soha nem írja
+  felül. Ha van `eventId`-ja, a kézi törzs fölé a sablon teszi be a kliens-adatokat
+  (leírás, időpontok, haladási sávok, jutalmak, kapcsolódó tartalmak) – így a kézi leírás és a
+  generált adat együtt jelenik meg.
+
+- `tools/build_event_pages.py` a `families.json` alapján létrehozza/frissíti a
   `src/content/docs/eventek/<slug>.md` oldalakat (`eventId`, `sorrend`, `generated: true`,
-  `sidebar: hidden: true`). A kézzel szerkesztett oldalakat (pl.
-  `esszencia-sivatag.md` → `eventId: desert_of_essences_02`, `teli-fesztival.md`) nem írja
-  felül; a korábban generált, már nem létező események oldalait törli.
+  `sidebar: hidden: true`), a kézi oldalakat kihagyja, a már nem létező generált oldalakat
+  törli. A `public/data/esemenyek/pages.json` tartja nyilván, mely oldal generált (`manual:
+  false`) és melyik kézi (`manual: true`), valamint az oldal → esemény-család megfeleltetést.
 - Az `Eventek` nyitóoldal (`EventList.astro`) a `families.json` és a tartalomgyűjtemény
   alapján kártyákat jelenít meg, **év szerinti csoportokban, visszamenőleges sorrendben**
   (a kézzel szerkesztett oldalak a `kezdet` dátumuk szerint sorolódnak be).

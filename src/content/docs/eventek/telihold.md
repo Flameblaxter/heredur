@@ -1,5 +1,5 @@
 ---
-title: "Telihold"
+title: Telihold
 description: "• Menj Kinghill vásárterére és beszélj Thabóval! • Gyűjts ezüst esszenciákat a Holdezüst bányában és használd fel azokat a vérfarkasok legyőzéséhez és a vérü…"
 tipus: event
 eventId: fullmoon_event_02

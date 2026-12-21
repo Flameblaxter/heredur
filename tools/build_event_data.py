@@ -463,6 +463,15 @@ def resolve_event(row, keys, hu, en, items, meta, ctx) -> dict | None:
 YEAR_RE = re.compile(r"(?<!\d)(20\d\d)(?!\d)")
 CHRISTMAS_ID_RE = re.compile(r"(?:^|[^a-z])chr(?:[^a-z]|$)|christmas")
 
+# A Tél ünnepe (Winter Solstice) eseményei egy közös családba kerülnek – a kézi
+# oldalához (src/content/docs/eventek/teli-fesztival.md) és a fórum-naptár
+# kulcsához (calendar.json: „tel-unnepe”) igazodva.
+CHRISTMAS_FAMILY = {
+    "key": "tel-unnepe",
+    "name": "A tél ünnepe",
+    "nameEn": "Winter Solstice",
+}
+
 
 def level_label(level: list | None) -> str:
     low, high = (level + [0, 0])[:2] if level else [0, 0]
@@ -514,7 +523,7 @@ def season_month(record: dict) -> int:
 
 
 def is_christmas_event(record: dict) -> bool:
-    """A Tél ünnepe (karácsonyi) esemény-család: külön oldala van, ide nem kerül."""
+    """A Tél ünnepe (karácsonyi) esemény-család: közös családba (tel-unnepe) kerülnek."""
     name = fold_text(record.get("name", ""))
     id_low = (record.get("id", "") or "").lower()
     if "tel unnepe" in name or "teli unnep" in name or "teli ajanlat" in name or "karacsony" in name:
@@ -525,17 +534,33 @@ def is_christmas_event(record: dict) -> bool:
 
 
 def is_page_candidate(record: dict) -> bool:
-    """Oldalra kerülő (aktuális, látható) esemény: nem régi, nem rejtett, nem téli ünnep."""
+    """Oldalra kerülő (aktuális, látható) esemény: nem régi, nem rejtett.
+
+    A Tél ünnepe eseményei külön szabály szerint kerülnek be: egy közös családot
+    alkotnak (tel-unnepe), és a régi azonosítójuk (pl. `e_chr_2015_…`) ellenére is
+    aktuálisak, mert minden évben megismétlődnek.
+    """
     if record.get("source") != "events":
         return False
     if (record.get("category") or "").strip().upper() == "SILENT":
         return False
     if is_christmas_event(record):
-        return False
+        return True
     year = id_year(record)
     if year and year < MIN_CONTENT_YEAR:
         return False
     return True
+
+
+def record_has_content(record: dict) -> bool:
+    """Van-e az eseménynek megjeleníthető tartalma (lépés, jutalom, leírás…)."""
+    counts = record.get("counts", {})
+    if any(
+        counts.get(key, 0)
+        for key in ("progressSteps", "rewards", "achievements", "quests", "monsters")
+    ):
+        return True
+    return bool((record.get("description") or "").strip())
 
 
 
@@ -590,18 +615,27 @@ def build_families(records: list[dict]) -> list[dict]:
     for record in records:
         if not record.get("candidate"):
             continue
+        if is_christmas_event(record):
+            # A Tél ünnepe minden eseménye (fő esemény, Kranparusz-kihívások, ajándékok)
+            # egy közös családba kerül.
+            grouped.setdefault(CHRISTMAS_FAMILY["key"], []).append(record)
+            continue
         grouped.setdefault(fold_text(record["name"]), []).append(record)
 
     families: list[dict] = []
-    for members in grouped.values():
+    for group_key, members in grouped.items():
+        is_christmas = group_key == CHRISTMAS_FAMILY["key"]
         primary = max(members, key=record_score)
         ordered = [primary] + sorted(
             (record for record in members if record is not primary),
             key=lambda record: (-record_score(record)[0], record["id"]),
         )
-        key = slugify(primary["name"])
+        key = CHRISTMAS_FAMILY["key"] if is_christmas else slugify(primary["name"])
         for record in ordered:
             record["family"] = key
+        variant_records = (
+            [record for record in ordered if record_has_content(record)] if is_christmas else ordered
+        )
         year = max(record["year"] for record in ordered)
         month = max((record["month"] for record in ordered), default=0)
         icon = next((record["icon"] for record in ordered if record.get("icon")), "")
@@ -618,8 +652,10 @@ def build_families(records: list[dict]) -> list[dict]:
         families.append(
             {
                 "key": key,
-                "name": primary["name"],
-                "nameEn": primary.get("nameEn", ""),
+                "name": CHRISTMAS_FAMILY["name"] if is_christmas else primary["name"],
+                "nameEn": (
+                    CHRISTMAS_FAMILY["nameEn"] if is_christmas else primary.get("nameEn", "")
+                ),
                 "primaryId": primary["id"],
                 "ids": [record["id"] for record in ordered],
                 "year": year,
@@ -639,7 +675,7 @@ def build_families(records: list[dict]) -> list[dict]:
                         "year": record.get("year", 0),
                         "counts": record.get("counts", {}),
                     }
-                    for record in ordered
+                    for record in variant_records
                 ],
             }
         )
@@ -719,7 +755,12 @@ def main() -> int:
     ctx = build_context(hu, en, event_rows)
 
     os.makedirs(EVENT_DIR, exist_ok=True)
+    # A naptár (calendar.json) és az oldal-nyilvántartás (pages.json) külön lépések
+    # kimenetei – ezeket nem töröljük, csak az esemény-adatokat írjuk újra.
+    keep_files = {"calendar.json", "pages.json"}
     for old in glob.glob(os.path.join(EVENT_DIR, "*.json")):
+        if os.path.basename(old) in keep_files:
+            continue
         os.remove(old)
 
     seen: set[str] = set()
