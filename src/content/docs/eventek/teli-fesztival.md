@@ -25,17 +25,18 @@ jutalom), a részletek a közösségi szerkesztés során kerülnek bele.
 ## 2026 - Új ékkő: Tél ünnepe ékkő
 
 Az event során megszerezhető az új  [[targy:jewel_chillingly_cold_2026]]. 
+
 Ehhez Kranparusztól kell beszerezni a következő összetevőket:
--1. Kranparusz rémségei (1/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_01]]
--2. Kranparusz rémségei (2/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_02]]
--3. Kranparusz rémségei (3/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_03]]
--4. Tél ünnepe - Fagyott mező mini eventből: 100 x [[targy:item_ingredient_midwinter_ice_soul]]
+
+- 1\. Kranparusz rémségei (1/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_01]]
+- 2\. Kranparusz rémségei (2/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_02]]
+- 3\. Kranparusz rémségei (3/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_03]]
+- 4\. Tél ünnepe - Fagyott mező mini eventből: 100 x [[targy:item_ingredient_midwinter_ice_soul]]
 
 ## Tippek
 
-:::tip[Készülj fel!]
-Indulás előtt érdemes átnézni a [[Kezdő útmutató]]t, és a [[Tárgyadatbázis]]ból
-összeválogatni a megfelelő felszerelést.
+:::tip[Téli szilánkok]
+A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szükséged, elengendő a bosst megölni és új kört futni.
 :::
 
 Lásd még: [[Frissítések]], [[Térképek és Kazamaták]].
