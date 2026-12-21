@@ -22,6 +22,8 @@ jutalom), a részletek a közösségi szerkesztés során kerülnek bele.
 - Gyűjthető tárgyak és kozmetikai jutalmak.
 - Kapcsolódó bónuszkódok: [[Bónuszkódok]].
 
+## 2026 - Új ékkő: Tél ünnepe ékkő
+
 ## Tippek
 
 :::tip[Készülj fel!]
