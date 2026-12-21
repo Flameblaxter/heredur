@@ -6,22 +6,106 @@
     <meta name="robots" content="noindex" />
     <title>Heredúr – tartalomszerkesztő</title>
     <style>
-      /* Wiki-hivatkozás chip a szerkesztőben (editor-components.js) */
+      /* Wiki-hivatkozás / tárgy-hivatkozás chip a szerkesztőben (editor-components.js) */
       .dso-cms-wikilink {
         color: #c79a3e;
         text-decoration: underline dotted;
         text-underline-offset: 0.15em;
         cursor: pointer;
       }
+      /* Tárgyválasztó a "Tárgy-hivatkozás" dialógusban (editor-components.js) */
+      .dso-itempicker {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .dso-itempicker__selected {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.5rem;
+        border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+        border-radius: 4px;
+      }
+      .dso-itempicker__selected .dso-itempicker__name {
+        font-weight: 600;
+      }
+      .dso-itempicker__clear {
+        margin-left: auto;
+        padding: 0.1rem 0.45rem;
+        border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font-size: 0.8em;
+      }
+      .dso-itempicker__clear:hover {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+      }
+      .dso-itempicker__icon {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        border-radius: 3px;
+        background: rgba(0, 0, 0, 0.25);
+      }
+      .dso-itempicker__id {
+        color: color-mix(in srgb, currentColor 65%, transparent);
+        font-size: 0.78em;
+        overflow-wrap: anywhere;
+      }
+      .dso-itempicker__hint {
+        margin: 0;
+        color: color-mix(in srgb, currentColor 65%, transparent);
+        font-size: 0.85em;
+      }
+      .dso-itempicker__hint--error {
+        color: #d9534f;
+      }
+      .dso-itempicker__results {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 16rem;
+        overflow-y: auto;
+        border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+        border-radius: 4px;
+      }
+      .dso-itempicker__result {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        width: 100%;
+        padding: 0.3rem 0.5rem;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .dso-itempicker__result:hover,
+      .dso-itempicker__result:focus-visible {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+        outline: none;
+      }
+      .dso-itempicker__results li:last-child .dso-itempicker__result {
+        border-bottom: 0;
+      }
     </style>
   </head>
   <body>
     <!--
       Sveltia CMS: a beállítások a mellette lévő config.yml-ben vannak,
-      az egyéni gyorsgombok (kiemelt doboz, wiki-hivatkozás) az editor-components.js-ben.
+      az egyéni gyorsgombok (kiemelt doboz, wiki-hivatkozás, tárgy-hivatkozás)
+      az editor-components.js-ben, a tárgykereső az item-search.js-ben.
       A verzió rögzítve van, hogy egy új Sveltia-kiadás ne törje el a szerkesztőt.
     -->
     <script src="https://unpkg.com/@sveltia/cms@5.15.1/dist/sveltia-cms.js"></script>
+    <script src="item-search.js"></script>
     <script src="editor-components.js"></script>
   </body>
 </html>

@@ -72,15 +72,20 @@ A tartalommezők (minden gyűjtemény `body` mezője) közös eszköztár-beáll
 - **Formázás:** félkövér, dőlt, áthúzott, inline kód, hivatkozás.
 - **Kiemelt doboz** (saját gomb) – Starlight-aside: `:::tip[Cím] … :::` típusokkal
   (Megjegyzés / Tipp / Figyelem / Veszély) és opcionális címmel.
-- **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`, tárgyhoz
-  `[[targy:<játék-ID>]]`; a meglévő wiki-linkek a szerkesztőben kattintható chipekként
-  jelennek meg.
+- **Tárgy-hivatkozás** (saját gomb) – `[[targy:<játék-ID>|felirat]]` beszúrása kereshető
+  **tárgyválasztóval**: a dialógusban név vagy játék-ID alapján lehet keresni a generált
+  tárgyadatbázisban (ikonnal, névvel, ID-vel), kattintásra bekerül a hivatkozás; a felirat
+  opcionális (üresen a tárgy neve látszik). Szöveg kijelölése után a kijelölt szöveg lesz
+  a felirat. A választó a `public/admin/item-search.js` modult használja.
+- **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`; a meglévő
+  wiki-linkek a szerkesztőben kattintható chipekként jelennek meg.
 - **Táblázat**, **Elválasztó vonal**, **Kép**, **Kódblokk** – a Beszúrás menüből, illetve
   a kép külön gombként.
 
 Az egyéni komponensek a `public/admin/editor-components.js`-ben vannak regisztrálva a
-Sveltia `CMS.registerEditorComponent` API-jával; a mintáik (`pattern`, `toBlock`,
-`toInline`) az oldal saját szintaxisát követik (Starlight-aside, wiki-link).
+Sveltia `CMS.registerEditorComponent` / `CMS.registerFieldType` API-jával; a mintáik
+(`pattern`, `toBlock`, `toInline`) az oldal saját szintaxisát követik (Starlight-aside,
+wiki-link, tárgy-hivatkozás).
 
 > **Dátum mezők:** a Sveltia a dátumokat idézőjel nélkül írja (YAML 1.2), az Astro
 > YAML-parsere viszont `Date` objektummá alakítja őket. A `src/content.config.ts`

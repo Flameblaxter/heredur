@@ -4,8 +4,10 @@
  * A fájlt a public/admin/index.html tölti be a Sveltia CMS után. A komponenseket
  * a public/admin/config.yml `editor_components` listái teszik elérhetővé.
  *
- *  - aside    – Starlight kiemelt doboz: :::tip[Cím] … ::: (blokk, toolbar gomb)
- *  - wikilink – wiki-hivatkozás: [[Cél]], [[Cél#Szakasz|felirat]] (inline)
+ *  - aside     – Starlight kiemelt doboz: :::tip[Cím] … ::: (blokk, toolbar gomb)
+ *  - wikilink  – wiki-hivatkozás: [[Cél]], [[Cél#Szakasz|felirat]] (inline)
+ *  - targylink – tárgy-hivatkozás: [[targy:<játék-ID>|felirat]] (inline, toolbar gomb
+ *                kereshető tárgyválasztóval – a tárgykereső az item-search.js-ben van)
  */
 
 (() => {
@@ -102,7 +104,9 @@
     label: 'Wiki-hivatkozás',
     icon: 'link',
     type: 'inline',
-    pattern: /\[\[(?<cel>[^\]|#]+)(?:#(?<szakasz>[^\]|]+))?(?:\|(?<felirat>[^\]]+))?\]\]/,
+    // A tárgy-hivatkozásokat ([[targy:…]]) külön komponens kezeli (targylink).
+    pattern:
+      /\[\[(?!\s*(?:targy|tárgy)\s*:)(?<cel>[^\]|#]+)(?:#(?<szakasz>[^\]|]+))?(?:\|(?<felirat>[^\]]+))?\]\]/i,
     trigger: '[[',
     toInline: toWikilink,
     toPreview: (data = {}) => {
@@ -115,7 +119,7 @@
     },
     onInsert: async ({ selectedText }) => {
       const raw = window.prompt(
-        'Wiki-hivatkozás célja (pl. Heredúr, Kezdő útmutató#Első lépések, targy:gem_amethyst_a, vagy Cél|felirat):',
+        'Wiki-hivatkozás célja (pl. Heredúr, Kezdő útmutató#Első lépések, vagy Cél|felirat):',
         selectedText || '',
       );
       return parseWikilink(raw);
@@ -126,6 +130,180 @@
         toWikilink(data).slice(2, -2),
       );
       return parseWikilink(raw);
+    },
+  });
+
+  // --- Tárgy-hivatkozás ([[targy:<játék-ID>|felirat]]) -----------------------
+  const itemSearch = window.DsoItemSearch;
+
+  const ItemPickerControl = ({ forID, classNameWrapper, value, onChange }) => {
+    const { useEffect, useMemo, useState } = CMS.React;
+    const [index, setIndex] = useState(null);
+    const [query, setQuery] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+      let cancelled = false;
+      if (!itemSearch) {
+        setError('A tárgykereső modul (item-search.js) nem töltődött be.');
+        setLoading(false);
+        return () => {};
+      }
+      setLoading(true);
+      itemSearch
+        .load(new URL('../data/targyadatbazis/', window.location.href).href)
+        .then((loaded) => {
+          if (cancelled) return;
+          setIndex(loaded);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setError(`A tárgyak betöltése nem sikerült: ${err.message}`);
+          setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, []);
+
+    const selected = index && value ? index.byId.get(String(value).toLowerCase()) : null;
+    const results = useMemo(
+      () => (index && query.trim().length >= 2 ? itemSearch.search(index, query, 30) : []),
+      [index, query],
+    );
+
+    const pick = (item) => {
+      onChange(item.id);
+      setQuery('');
+    };
+
+    return html`
+      <div class="dso-itempicker">
+        ${selected
+          ? html`
+              <div class="dso-itempicker__selected">
+                ${selected.icon
+                  ? html`<img
+                      class="dso-itempicker__icon"
+                      src=${itemSearch.iconUrl(selected.icon)}
+                      alt=""
+                      width="24"
+                      height="24"
+                    />`
+                  : null}
+                <span class="dso-itempicker__name">${selected.name}</span>
+                <code class="dso-itempicker__id">${selected.id}</code>
+                <button type="button" class="dso-itempicker__clear" onClick=${() => onChange('')}>
+                  Törlés
+                </button>
+              </div>
+            `
+          : null}
+        <input
+          id=${forID}
+          class=${`${classNameWrapper ?? ''} dso-itempicker__input`}
+          type="search"
+          placeholder="Tárgy keresése név vagy játék-ID alapján…"
+          value=${query}
+          onChange=${(event) => setQuery(event.target.value)}
+          onKeyDown=${(event) => {
+            if (event.key === 'Enter' && results.length > 0) {
+              event.preventDefault();
+              pick(results[0]);
+            }
+          }}
+          autocomplete="off"
+          spellcheck="false"
+        />
+        ${loading ? html`<p class="dso-itempicker__hint">Tárgyak betöltése…</p>` : null}
+        ${error ? html`<p class="dso-itempicker__hint dso-itempicker__hint--error">${error}</p>` : null}
+        ${!loading && !error && index && query.trim().length < 2
+          ? html`<p class="dso-itempicker__hint">
+              Írj be legalább 2 karaktert a kereséshez (pl. ametiszt, pajzs, gem_amethyst_a).
+            </p>`
+          : null}
+        ${results.length > 0
+          ? html`
+              <ul class="dso-itempicker__results">
+                ${results.map(
+                  (item) => html`
+                    <li key=${item.id}>
+                      <button
+                        type="button"
+                        class="dso-itempicker__result"
+                        onClick=${() => pick(item)}
+                      >
+                        ${item.icon
+                          ? html`<img
+                              class="dso-itempicker__icon"
+                              src=${itemSearch.iconUrl(item.icon)}
+                              alt=""
+                              width="24"
+                              height="24"
+                              loading="lazy"
+                            />`
+                          : null}
+                        <span class="dso-itempicker__name">${item.name}</span>
+                        <code class="dso-itempicker__id">${item.id}</code>
+                      </button>
+                    </li>
+                  `,
+                )}
+              </ul>
+            `
+          : null}
+        ${!loading && index && query.trim().length >= 2 && results.length === 0
+          ? html`<p class="dso-itempicker__hint">Nincs találat.</p>`
+          : null}
+      </div>
+    `;
+  };
+
+  CMS.registerFieldType('targyvalaszto', ItemPickerControl);
+
+  const toTargylink = ({ cel = '', felirat = '' } = {}) => {
+    const id = String(cel).trim();
+    const label = String(felirat).trim();
+    return `[[targy:${id}${label ? `|${label}` : ''}]]`;
+  };
+
+  CMS.registerEditorComponent({
+    id: 'targylink',
+    label: 'Tárgy-hivatkozás',
+    icon: 'diamond',
+    trigger: 'button',
+    mode: 'dialog',
+    summary: '{{cel}}',
+    fields: [
+      { name: 'cel', label: 'Tárgy', widget: 'targyvalaszto' },
+      {
+        name: 'felirat',
+        label: 'Felirat (opcionális – üresen a tárgy neve látszik)',
+        widget: 'string',
+        required: false,
+      },
+    ],
+    // Egysoros minta -> inline komponens; a játék-ID és az opcionális felirat is elhagyható
+    pattern: /\[\[\s*(?:targy|tárgy)\s*:\s*([^\]|#\n]+?)\s*(?:\|([^\]\n]+?))?\s*\]\]/i,
+    fromBlock: (match) => ({
+      cel: (match[1] || '').trim(),
+      felirat: (match[2] || '').trim(),
+    }),
+    toBlock: toTargylink,
+    toPreview: (data = {}) => {
+      const span = document.createElement('span');
+      span.className = 'dso-cms-wikilink';
+      span.textContent = String(data.felirat || data.cel || '').trim() || '[[targy:…]]';
+      span.title = toTargylink(data);
+      return span;
+    },
+    onInsert: ({ selectedText } = {}) => {
+      const label = String(selectedText ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return label ? { felirat: label } : {};
     },
   });
 })();
