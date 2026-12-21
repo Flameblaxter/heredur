@@ -1,0 +1,20 @@
+---
+/**
+ * A Starlight LinkCard burkolója: a gyökér-relatív href-eket ellátja a site `base` előtagjával,
+ * így az MDX-ben használt kártyák projekt-oldalnál (`/heredur/`) is jó helyre mutatnak.
+ */
+import { LinkCard as StarlightLinkCard } from '@astrojs/starlight/components';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { href, ...rest } = Astro.props;
+// Az MDX-ben a remark plugin már ellátta a href-et a base előtaggal, ezért csak
+// akkor tesszük be, ha még hiányzik (idempotens).
+const needsBase =
+  typeof href === 'string' &&
+  href.startsWith('/') &&
+  !href.startsWith('//') &&
+  !href.startsWith(`${base}/`);
+const resolvedHref = needsBase ? base + href : href;
+---
+
+<StarlightLinkCard {...rest} href={resolvedHref} />

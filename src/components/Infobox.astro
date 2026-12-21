@@ -1,0 +1,43 @@
+---
+/**
+ * Wiki-szócikk adatdoboz (jobb oldali infobox), a játék UI-jának színeivel.
+ * Használat MDX-ben:
+ *   import Infobox from '../../components/Infobox.astro';
+ *   <Infobox title="Héredur" image="/media/dso-dragon.webp" rows={[{ label: 'Típus', value: 'Sárkány' }]} />
+ */
+interface Row {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  title: string;
+  image?: string;
+  imageAlt?: string;
+  rows?: Row[];
+}
+
+const { title, image, imageAlt = '', rows = [] } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const imgSrc =
+  image && image.startsWith('/') && !image.startsWith('//') ? base + image : image;
+---
+
+<aside class="dso-infobox">
+  <div class="dso-infobox__title">{title}</div>
+  {imgSrc && <img class="dso-infobox__image" src={imgSrc} alt={imageAlt} loading="lazy" />}
+  {
+    rows.length > 0 && (
+      <table>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th>{row.label}</th>
+              <td>{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</aside>

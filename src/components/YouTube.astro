@@ -1,0 +1,41 @@
+---
+/**
+ * YouTube videó beágyazása (adatvédelem-barát, youtube-nocookie domainnel).
+ * Használat MDX-ben:
+ *   import YouTube from '../../components/YouTube.astro';
+ *   <YouTube id="VIDEO_ID" title="Videó címe" />
+ */
+interface Props {
+  id: string;
+  title?: string;
+}
+
+const { id, title = 'YouTube videó' } = Astro.props;
+---
+
+<div class="dso-video">
+  <iframe
+    src={`https://www.youtube-nocookie.com/embed/${id}`}
+    title={title}
+    loading="lazy"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen
+  ></iframe>
+</div>
+
+<style>
+  .dso-video {
+    margin: 1.5rem 0;
+    border: 1px solid var(--dso-border, #5f4727);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .dso-video iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+</style>

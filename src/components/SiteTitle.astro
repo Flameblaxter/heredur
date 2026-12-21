@@ -1,0 +1,41 @@
+---
+/**
+ * A fejléc címe + sárkány-logó (felülírja a Starlight SiteTitle komponensét).
+ * A logó a kliens textúráiból készült (public/media/dso-dragon.webp).
+ */
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title sl-flex dso-site-title">
+  <img
+    class="dso-site-title__logo"
+    src={`${base}/media/dso-dragon.webp`}
+    alt=""
+    width="36"
+    height="36"
+    aria-hidden="true"
+  />
+  <span class="dso-site-title__text" translate="no">{siteTitle}</span>
+</a>
+
+<style>
+  @layer starlight.core {
+    .dso-site-title {
+      gap: 0.6rem;
+    }
+    .dso-site-title__logo {
+      height: 2.1rem;
+      width: auto;
+      filter: drop-shadow(0 0 6px rgba(255, 138, 42, 0.45));
+    }
+    .dso-site-title__text {
+      font-family: var(--dso-font-display);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dso-gold);
+      text-shadow: 0 1px 0 #000;
+    }
+  }
+</style>

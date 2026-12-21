@@ -1,0 +1,78 @@
+---
+/**
+ * Kezdőlap hero: a Starlight Hero komponensét egy DSO-hangulatú, festett háttér elé teszi.
+ * A háttérkép a kliens textúráiból készült (public/media/dso-hero.webp).
+ */
+import Default from '@astrojs/starlight/components/Hero.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// A hero gombjainak (`actions[].link`) útvonalát is ellátjuk a base előtaggal,
+// így a frontmatterben elég a base nélküli `/wiki/...` alak.
+const hero = Astro.locals.starlightRoute.entry.data.hero;
+if (hero?.actions) {
+  hero.actions = hero.actions.map((action) => {
+    const link = action.link;
+    const needsBase = link.startsWith('/') && !link.startsWith('//') && !link.startsWith(base + '/');
+    return needsBase ? { ...action, link: base + link } : action;
+  });
+}
+---
+
+<div class="dso-hero" style={`--dso-hero-image: url('${base}/media/dso-hero.webp')`}>
+  <div class="dso-hero__bg" aria-hidden="true"></div>
+  <Default><slot /></Default>
+</div>
+
+<style>
+  .dso-hero {
+    position: relative;
+    isolation: isolate;
+    margin-top: -1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--dso-border, #5f4727);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: #0d0905;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.8),
+      0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+  .dso-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--dso-hero-image);
+    background-size: cover;
+    background-position: center 35%;
+    opacity: 0.42;
+    filter: saturate(1.05);
+  }
+  /* Sötét fátyol, hogy a szöveg olvasható maradjon, alul a DSO-s barna árnyalatba olvadva. */
+  .dso-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(120% 90% at 50% 100%, rgba(18, 14, 9, 0.95) 0%, rgba(18, 14, 9, 0.25) 65%),
+      linear-gradient(180deg, rgba(13, 9, 5, 0.85) 0%, rgba(13, 9, 5, 0.35) 40%, rgba(18, 14, 9, 0.96) 100%);
+  }
+  .dso-hero :global(.hero) {
+    padding-block: clamp(2rem, calc(1rem + 8vmin), 6rem);
+  }
+  .dso-hero :global(h1) {
+    font-family: var(--dso-font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: linear-gradient(180deg, #fff3c4 0%, var(--dso-gold, #ecd673) 45%, var(--dso-ember, #e4640e) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: var(--dso-gold, #ecd673);
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.75));
+  }
+  .dso-hero :global(.tagline) {
+    color: var(--dso-text, #f0e4c8);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+</style>

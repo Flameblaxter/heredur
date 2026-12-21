@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Sveltia CMS beállítások a Héredur oldalhoz.
+# A szerkesztő a https://<felhasznalo>.github.io/<repo>/admin/ címen érhető el.
+# A `repo` és a `site_url` értékét a saját GitHub-fiókodra kell állítani!
+
+backend:
+  name: github
+  repo: OWNER/heredur # TODO: GitHub felhasználónév/repo (pl. flame/heredur)
+  branch: main
+
+site_url: https://OWNER.github.io/heredur # TODO: a publikált oldal címe
+
+# A starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő útvonal,
+# a public_folder pedig a Markdownban megjelenő útvonal.
+media_folder: /public/media
+public_folder: /media
+
+collections:
+  - name: wiki
+    label: Wiki szócikkek
+    label_singular: Wiki szócikk
+    folder: /src/content/docs/wiki
+    extension: mdx
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: aliasok, label: Alternatív címek (wiki-linkhez), widget: list, required: false }
+      - name: tipus
+        label: Típus
+        widget: select
+        required: false
+        default: wiki
+        options: [wiki, utmutato, targy, kuldetes, szorny, terkep, npc, hir, gyik]
+      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - name: allapot
+        label: Állapot
+        widget: select
+        options: [kesz, vazlat]
+        default: kesz
+      - { name: body, label: Tartalom, widget: richtext }
+
+  - name: utmutatok
+    label: Útmutatók
+    label_singular: Útmutató
+    folder: /src/content/docs/utmutatok
+    extension: md
+    create: true
+    fields:
+      - { name: title, label: Cím, widget: string }
+      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: aliasok, label: Alternatív címek (wiki-linkhez), widget: list, required: false }
+      - name: tipus
+        label: Típus
+        widget: select
+        required: false
+        default: utmutato
+        options: [utmutato, wiki, gyik]
+      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - name: allapot
+        label: Állapot
+        widget: select
+        options: [kesz, vazlat]
+        default: kesz
+      - { name: body, label: Tartalom, widget: markdown }
+
+  - name: targyak
+    label: Tárgyak
+    label_singular: Tárgy
+    folder: /src/content/docs/targyak
+    extension: mdx
+    create: true
+    fields:
+      - { name: title, label: Név, widget: string }
+      - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+      - { name: cimkek, label: Címkék, widget: list, required: false }
+      - { name: aliasok, label: Alternatív nevek (wiki-linkhez), widget: list, required: false }
+      - { name: jatekId, label: Játék-ID, widget: string, required: false }
+      - { name: ikon, label: Ikon útvonala (pl. /media/...), widget: string, required: false }
+      - name: nehezseg
+        label: Ritkaság
+        widget: select
+        required: false
+        options: [common, uncommon, magic, rare, epic, unique]
+      - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+      - name: allapot
+        label: Állapot
+        widget: select
+        options: [kesz, vazlat]
+        default: kesz
+      - { name: body, label: Tartalom, widget: richtext }
+
+  - name: oldalak
+    label: Statikus oldalak
+    files:
+      - name: gyik
+        label: GYIK
+        file: /src/content/docs/gyik.md
+        fields:
+          - { name: title, label: Cím, widget: string }
+          - { name: description, label: Kivonat (keresőhöz, megosztáshoz), widget: text, required: false }
+          - { name: cimkek, label: Címkék, widget: list, required: false }
+          - { name: frissitve, label: Frissítve (ÉÉÉÉ-HH-NN), widget: string, required: false }
+          - { name: body, label: Tartalom, widget: markdown }

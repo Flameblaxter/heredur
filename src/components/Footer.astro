@@ -1,0 +1,45 @@
+---
+/**
+ * Lábléc: a Starlight alap-lábléc + a jogi nyilatkozat a legalján.
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default><slot /></Default>
+
+<div class="dso-disclaimer">
+  <p>
+    <strong>Jogi nyilatkozat.</strong> A Drakensang Online, valamint a játékhoz kapcsolódó nevek,
+    képek és egyéb tartalmak minden joga a <strong>Bigpoint GmbH</strong>-ot (és jogutódait) illeti.
+    Ez az oldal <em>nem hivatalos, rajongói oldal</em>: a magyar közösségért készült, a játék
+    iránti tiszteletből, a jogtulajdonossal semmilyen kapcsolatban nem áll, és nem képvisel
+    hivatalos minőséget. Az útmutatók és leírások a szerkesztők saját munkái; a játékból
+    származó képek és ikonok rajongói felhasználás céljából, a jogtulajdonos tiszteletben
+    tartásával jelennek meg. Ha a jogtulajdonos kéri, a tartalmat haladéktalanul módosítjuk
+    vagy eltávolítjuk.
+  </p>
+</div>
+
+<style>
+  .dso-disclaimer {
+    margin-top: 2.5rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--dso-border-soft, #3d2b16);
+    border-top: 2px solid var(--dso-border, #5f4727);
+    border-radius: 0.25rem;
+    background: linear-gradient(180deg, rgba(33, 26, 16, 0.85), rgba(18, 14, 9, 0.85));
+    color: var(--dso-text-dim, #c9b48c);
+    font-size: var(--sl-text-xs, 0.8125rem);
+    line-height: 1.65;
+    text-align: center;
+  }
+  .dso-disclaimer strong {
+    color: var(--dso-gold, #ecd673);
+    font-weight: 600;
+  }
+  .dso-disclaimer p {
+    margin: 0;
+    max-width: 75ch;
+    margin-inline: auto;
+  }
+</style>

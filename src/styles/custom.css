@@ -1,0 +1,369 @@
+/*
+ * Héredur – Drakensang Online hangulatú téma a Starlight fölé.
+ *
+ * A színek a játék kliensének UI-textúráiból lettek mintázva
+ * (D:\heredur\.client-cache → gamemenu, background_leaderboardlist, tooltip_frame,
+ *  dso_logo_01, bottombar_slot_round_rarity_*), lásd tools/build_site_media.py.
+ *
+ *   sötét barna alap:  #120e09 / #1c160e / #211a10   (panel, háttér)
+ *   bronz / arany:     #3d2b16 / #5f4727 / #a7834d / #ecd673
+ *   tűz (logó):        #931802 / #e4640e / #fef302
+ */
+
+:root,
+:root[data-theme='light'] {
+  /* DSO paletta */
+  --dso-bg: #120e09;
+  --dso-bg-nav: #17110a;
+  --dso-bg-sidebar: #1a140c;
+  --dso-panel: #211a10;
+  --dso-panel-2: #2a2114;
+  --dso-border: #5f4727;
+  --dso-border-soft: #3d2b16;
+  --dso-gold: #ecd673;
+  --dso-gold-soft: #d8b95b;
+  --dso-bronze: #a7834d;
+  --dso-ember: #e4640e;
+  --dso-fire: #ff8a2a;
+  --dso-crimson: #931802;
+  --dso-text: #f0e4c8;
+  --dso-text-dim: #c9b48c;
+
+  /* Ritkasági színek a játékból (bottombar_slot_round_rarity_*) */
+  --dso-common: #d3d2cb;
+  --dso-uncommon: #c3cd96;
+  --dso-magic: #658fd1;
+  --dso-rare: #d13d6a;
+  --dso-epic: #df902f;
+  --dso-unique: #dfbb33;
+
+  /* Betűk */
+  --dso-font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', Georgia, serif;
+
+  /* Starlight változók átkötése (a világos témát is a DSO palettán tartjuk) */
+  --sl-color-white: #f6eeda;
+  --sl-color-gray-1: #eadfc4;
+  --sl-color-gray-2: #d6c5a2;
+  --sl-color-gray-3: #b39b72;
+  --sl-color-gray-4: #8a7452;
+  --sl-color-gray-5: #4b3c24;
+  --sl-color-gray-6: #2a2114;
+  --sl-color-black: #120e09;
+
+  --sl-color-accent-low: #3d2b16;
+  --sl-color-accent: #c79a3e;
+  --sl-color-accent-high: #ecd673;
+
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: #1a140c;
+
+  --sl-color-bg: var(--dso-bg);
+  --sl-color-bg-nav: var(--dso-bg-nav);
+  --sl-color-bg-sidebar: var(--dso-bg-sidebar);
+  --sl-color-bg-inline-code: var(--dso-panel-2);
+  --sl-color-bg-accent: var(--sl-color-accent-high);
+
+  --sl-color-hairline-light: #4b3c24;
+  --sl-color-hairline: #2a2114;
+  --sl-color-hairline-shade: #0b0805;
+
+  --sl-color-backdrop-overlay: hsla(30, 45%, 6%, 0.72);
+
+  /* Enyhe meleg árnyalás a Starlight szürkéin */
+  color-scheme: dark;
+}
+
+/* Alap hangulat: sötét, enyhén papír-szemcsés háttér */
+body {
+  background-color: var(--dso-bg);
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, rgba(236, 214, 115, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(228, 100, 14, 0.05), transparent 55%);
+  background-attachment: fixed;
+}
+
+/* Címsorok: fantasy-szerű talpas betű, arany szín */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top,
+.site-title {
+  font-family: var(--dso-font-display);
+  letter-spacing: 0.01em;
+}
+.sl-markdown-content :is(h2, h3) {
+  color: var(--dso-gold);
+}
+.sl-markdown-content h2 {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--dso-border-soft);
+}
+
+/* Oldalsáv: bronz határvonal, arany aktív elem */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--dso-border-soft);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  color: var(--dso-bg);
+  background-color: var(--dso-gold);
+  border-radius: 0.2rem;
+}
+
+/* Fejléc */
+header.header {
+  border-bottom: 1px solid var(--dso-border);
+  background-image: linear-gradient(180deg, #1b140b 0%, var(--dso-bg-nav) 100%);
+  box-shadow: 0 1px 0 rgba(236, 214, 115, 0.08);
+}
+
+/* Linkek */
+.sl-markdown-content a:not(.dso-wikilink) {
+  color: var(--dso-gold-soft);
+  text-decoration-color: rgba(216, 185, 91, 0.45);
+  text-underline-offset: 0.18em;
+}
+.sl-markdown-content a:not(.dso-wikilink):hover {
+  color: var(--dso-fire);
+  text-decoration-color: var(--dso-fire);
+}
+
+/* Wiki-hivatkozások */
+.dso-wikilink {
+  color: var(--dso-gold);
+  text-decoration: underline dotted rgba(236, 214, 115, 0.6);
+  text-underline-offset: 0.18em;
+}
+.dso-wikilink:hover {
+  color: var(--dso-fire);
+  text-decoration-color: var(--dso-fire);
+}
+.dso-wikilink--missing {
+  color: #e08a8a;
+  text-decoration: underline dashed rgba(224, 138, 138, 0.7);
+  cursor: help;
+}
+
+/* Kártyák (CardGrid / LinkCard): bronz keret, sötét panel */
+.card {
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background:
+    linear-gradient(180deg, rgba(42, 33, 20, 0.95) 0%, rgba(26, 20, 12, 0.95) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.card .title {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+}
+.card:hover {
+  border-color: var(--dso-bronze);
+}
+
+/* LinkCard (a kezdőlap kártyái): ugyanaz a bronz keret és sötét panel */
+.sl-link-card {
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.95) 0%, rgba(26, 20, 12, 0.95) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.sl-link-card .title {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  letter-spacing: 0.02em;
+}
+.sl-link-card .description {
+  color: var(--dso-text-dim);
+}
+.sl-link-card .icon {
+  color: var(--dso-bronze);
+}
+.sl-link-card:hover {
+  border-color: var(--dso-bronze);
+  background: linear-gradient(180deg, rgba(56, 43, 24, 0.98) 0%, rgba(30, 23, 13, 0.98) 100%);
+}
+.sl-link-card:hover .title,
+.sl-link-card:hover .icon {
+  color: var(--dso-fire);
+}
+
+/* Gombok: arany/borostyán, a játék UI-jának hangulatában */
+.sl-link-button.primary {
+  background: linear-gradient(180deg, #f0d77a 0%, #d3ae52 55%, #a7834d 100%);
+  border: 1px solid #6d5227;
+  color: #211508;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 200, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.sl-link-button.primary:hover {
+  background: linear-gradient(180deg, #ffe89a 0%, #e0bc60 55%, #b38f54 100%);
+  color: #1a1006;
+}
+.sl-link-button.secondary {
+  border: 1px solid var(--dso-border);
+  background: rgba(33, 26, 16, 0.85);
+  color: var(--dso-gold);
+}
+.sl-link-button.secondary:hover {
+  border-color: var(--dso-bronze);
+  color: var(--dso-fire);
+}
+
+/* Oldalsáv-csoportok címei aranyban */
+.sidebar-content details > summary span,
+.sidebar-content > ul > li > details > summary .group-label span,
+.sidebar-content .large {
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  letter-spacing: 0.03em;
+}
+
+/* Asides (:::tip, :::note) a DSO panel színeivel */
+.starlight-aside {
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 4px solid var(--dso-gold-soft);
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.9), rgba(26, 20, 12, 0.9));
+  color: var(--dso-text);
+}
+.starlight-aside--tip {
+  border-inline-start-color: var(--dso-uncommon);
+}
+.starlight-aside--caution {
+  border-inline-start-color: var(--dso-epic);
+}
+.starlight-aside--danger {
+  border-inline-start-color: var(--dso-rare);
+}
+
+/* Táblázatok: kő-panel, arany fejléc */
+.sl-markdown-content table {
+  border: 1px solid var(--dso-border);
+  background: rgba(33, 26, 16, 0.6);
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content th {
+  background: linear-gradient(180deg, #3d2b16 0%, #2a1f10 100%);
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  letter-spacing: 0.02em;
+}
+.sl-markdown-content td,
+.sl-markdown-content th {
+  border-color: var(--dso-border-soft);
+}
+
+/* Kód-blokkok és inline kód */
+.sl-markdown-content code:not(pre code) {
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+}
+
+/* Keresőmező */
+site-search button[data-open-modal] {
+  border-color: var(--dso-border);
+  color: var(--dso-text-dim);
+}
+site-search button[data-open-modal]:hover {
+  border-color: var(--dso-bronze);
+  color: var(--dso-gold);
+}
+
+/* Ritkaság-jelvények (a játék színeivel) */
+.dso-rarity {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.45);
+}
+.dso-rarity--common { color: var(--dso-common); }
+.dso-rarity--uncommon { color: var(--dso-uncommon); }
+.dso-rarity--magic { color: var(--dso-magic); }
+.dso-rarity--rare { color: var(--dso-rare); }
+.dso-rarity--epic { color: var(--dso-epic); }
+.dso-rarity--unique { color: var(--dso-unique); }
+
+/* Infobox (jobb oldali, újságszerű adatdoboz a szócikkekhez) */
+.dso-infobox {
+  float: right;
+  width: min(100%, 17rem);
+  margin: 0 0 1rem 1.25rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background:
+    linear-gradient(180deg, rgba(42, 33, 20, 0.95), rgba(26, 20, 12, 0.95));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  font-size: var(--sl-text-sm);
+  overflow: hidden;
+}
+.dso-infobox__title {
+  padding: 0.45rem 0.7rem;
+  background: linear-gradient(180deg, #3d2b16 0%, #2a1f10 100%);
+  border-bottom: 1px solid var(--dso-border);
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.dso-infobox__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: radial-gradient(circle at 50% 40%, #2a2114 0%, #120e09 75%);
+}
+.dso-infobox table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.dso-infobox th,
+.dso-infobox td {
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--dso-border-soft);
+  background: transparent;
+  font-size: var(--sl-text-xs);
+  vertical-align: top;
+}
+.dso-infobox th {
+  width: 42%;
+  color: var(--dso-text-dim);
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: left;
+}
+.dso-infobox td {
+  color: var(--dso-text);
+}
+.dso-infobox tr:last-child th,
+.dso-infobox tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 40rem) {
+  .dso-infobox {
+    float: none;
+    width: 100%;
+    margin: 1rem 0;
+  }
+}
+
+/* Lábléc (a Footer.astro override-ja mellett) */
+footer .meta {
+  color: var(--dso-text-dim);
+}

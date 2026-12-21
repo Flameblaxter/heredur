@@ -1,0 +1,61 @@
+---
+title: Héredur – a magyar Drakensang Online wiki
+description: Wiki, útmutatók és adatbázis a Drakensang Online magyar közösségének. Nem hivatalos rajongói oldal.
+template: splash
+hero:
+  tagline: Wiki, útmutatók és adatbázis a Drakensang Online magyar közösségének – sárkánybőrbe kötve.
+  actions:
+    - text: Wiki böngészése
+      link: /wiki/heredur/
+      icon: open-book
+      variant: primary
+    - text: Kezdő útmutató
+      link: /utmutatok/kezdo-utmutato/
+      icon: rocket
+      variant: secondary
+---
+
+import { CardGrid } from '@astrojs/starlight/components';
+import LinkCard from '../../components/LinkCard.astro';
+
+## Üdv a Héreduron!
+
+Ez a honlap a **Drakensang Online** magyar közösségének készül: szócikkek, útmutatók és
+adatbázis egy helyen – az eredeti játék aranybarna, sötét hangulatában. A szócikkekben a
+`[[Héredur]]` vagy a `[[Sárkányőr pajzs]]` formájú hivatkozások automatikusan linkké válnak,
+így a wiki-anyag könnyen átjárható.
+
+<CardGrid>
+  <LinkCard
+    title="Héredur"
+    href="/wiki/heredur/"
+    description="A sárkány, akiről az oldal a nevét kapta – minta wiki-szócikk adatdobozzal és hivatkozásokkal."
+  />
+  <LinkCard
+    title="Kezdő útmutató"
+    href="/utmutatok/kezdo-utmutato/"
+    description="Első lépések, karakterválasztás és a legfontosabb tennivalók új játékosoknak."
+  />
+  <LinkCard
+    title="Sárkányőr pajzs"
+    href="/targyak/sarkanyor-pajzs/"
+    description="Minta tárgyoldal a játék ritkasági színeivel és adatdobozzal."
+  />
+  <LinkCard
+    title="GYIK"
+    href="/gyik/"
+    description="Gyakori kérdések a Drakensang Online-ról és erről az oldalról."
+  />
+</CardGrid>
+
+## Mi ez az oldal?
+
+- **Nem hivatalos rajongói oldal** – a magyar közösségért készül, a jogtulajdonos és a játék
+  iránti tiszteletből.
+- **Közösségi tudásbázis** – szócikkek, útmutatók, tárgy- és küldetésleírások.
+- **Könnyen szerkeszthető** – a tartalom a `/admin` alatt, böngészőből, vizuálisan szerkeszthető.
+
+:::note
+Ez az oldal még csak az **első minta**: a szerkezet, a hangulat és a szerkesztési folyamat
+bemutatására készült. A részletes tartalom és az adatbázis fokozatosan kerül be.
+:::
