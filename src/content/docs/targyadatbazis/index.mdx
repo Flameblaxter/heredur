@@ -1,10 +1,22 @@
 ---
 title: Tárgyadatbázis
-description: Tárgyak, felszerelések, ritkaságok és statok a Drakensang Online-ban.
+description: Tárgyak, felszerelések, drágakövek, ritkaságok és szintek a Drakensang Online-ban – a játék klienséből kinyert adatokból.
 ---
 
 import CollectionList from '../../../components/CollectionList.astro';
+import ItemDatabase from '../../../components/ItemDatabase.astro';
 
-A játék tárgyai ritkasággal, statokkal és beszerzési hellyel – böngészhető adatbázis.
+A **Tárgyadatbázis** a játék klienséből kinyert adatokból épül: felszerelések, drágakövek
+és ékkövek, használati tárgyak, kedvencek és hátasok, kozmetikai tárgyak, anyagok,
+küldetéstárgyak és egyebek egy helyen. Ahol a kliensben van magyar szöveg, ott a magyar név
+(és leírás) jelenik meg; ahol nincs, ott az angol marad – ezt a listában `EN` jelölés mutatja.
+
+<ItemDatabase />
+
+## Kézzel szerkesztett tárgyszócikkek
+
+Az adatbázis mellett a gyűjteményben kézzel írt tárgyszócikkek is helyet kapnak
+(egyelőre minta):
 
 <CollectionList folder="targyadatbazis" />
+

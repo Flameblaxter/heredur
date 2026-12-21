@@ -66,7 +66,9 @@ export const collections = {
         /** true = az adat-pipeline generálta, kézzel nem szerkesztendő */
         generated: z.boolean().default(false),
         /** Tárgyak ritkasága (a játék színeivel) */
-        nehezseg: z.enum(['common', 'uncommon', 'magic', 'rare', 'epic', 'unique']).optional(),
+        nehezseg: z
+          .enum(['common', 'uncommon', 'magic', 'rare', 'epic', 'unique', 'set', 'mythic'])
+          .optional(),
       }),
     }),
   }),

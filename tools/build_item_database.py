@@ -1,0 +1,537 @@
+#!/usr/bin/env python3
+"""Tárgyadatbázis építése a kliensből kinyert adatokból.
+
+Bemenet (az ``extract_client_data.py`` kimenete a .client-cache mappában):
+    export_win32/data/tables/db/item*.ert     – tárgy-táblák (Nebula XML táblák)
+    export_win32/data/tables/db/itemset.ert   – tárgyszettek
+    export_win32/language/hu/db.*.xml         – magyar szövegek
+    export_win32/language/en/db.*.xml         – angol szövegek
+
+Kimenet (a weboldal statikus adatfájljai):
+    public/data/targyadatbazis/index.json     – metaadatok (csoportok, ritkaságok, szettek)
+    public/data/targyadatbazis/<csoport>.json – az adott csoport tárgyai
+
+Nyelvi szabály: minden szövegnél (név, leírás) a magyar fordítás az elsődleges,
+ha nincs magyar, az angol szöveg marad; ha egyik sincs, a tábla saját NAME mezője
+(ha az emberi olvasásra alkalmas), különben a tárgy kimarad.
+
+Használat:
+    python tools/extract_client_data.py
+    python tools/build_item_database.py
+"""
+
+from __future__ import annotations
+
+import collections
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE = os.path.join(ROOT, ".client-cache", "export_win32")
+TABLES_DIR = os.path.join(CACHE, "data", "tables", "db")
+LANG_DIR = os.path.join(CACHE, "language")
+OUT_DIR = os.path.join(ROOT, "public", "data", "targyadatbazis")
+
+# --- Csoportok (a böngészőben megjelenő fő kategóriák, sorrendben) ------------------
+
+GROUPS = [
+    ("felszereles", "Felszerelés"),
+    ("gem", "Drágakövek és ékkövek"),
+    ("hasznalati", "Használati tárgyak"),
+    ("kedvenc", "Kedvencek és hátasok"),
+    ("kozmetika", "Kozmetika és kinézet"),
+    ("anyag", "Anyagok, receptek és pénznemek"),
+    ("kuldetes", "Küldetéstárgyak"),
+    ("egyeb", "Egyéb tárgyak"),
+]
+
+# A kliens ITCA (ItemCategory) értéke -> csoport.
+ITCA_GROUP = {
+    # Felszerelés
+    "Armor": "felszereles",
+    "Weapon": "felszereles",
+    "SmallWeapon": "felszereles",
+    "Shield": "felszereles",
+    "OffenseShield": "felszereles",
+    "Jewelry": "felszereles",
+    "WeaponModifier": "felszereles",
+    "OffenseBackitem": "felszereles",
+    "DefenseBackitem": "felszereles",
+    "MercenaryJewelry": "felszereles",
+    "MercenaryArmor": "felszereles",
+    "MercenaryDefenseBackitem": "felszereles",
+    "Emblem": "felszereles",
+    "Orb": "felszereles",
+    "Book": "felszereles",
+    "Absorber": "felszereles",
+    "Wrench": "felszereles",
+    "OffenseQuiver": "felszereles",
+    "DefenseQuiver": "felszereles",
+    "AncientTrinket": "felszereles",
+    "RuneTrinket": "felszereles",
+    "JewelTrinket": "felszereles",
+    "Ammunition": "felszereles",
+    # Drágakövek és ékkövek
+    "EquipmentGem": "gem",
+    "EquipmentJewel": "gem",
+    "EquipmentRune": "gem",
+    "EquipmentAncient": "gem",
+    "SkillGem": "gem",
+    # Használati tárgyak
+    "Consumable": "hasznalati",
+    "InstantConsumable": "hasznalati",
+    "RecipeConsumable": "hasznalati",
+    "OpenQuest": "hasznalati",
+    "PortableSalvageKit": "hasznalati",
+    "RespawnItem": "hasznalati",
+    "ResurrectionItem": "hasznalati",
+    "Growth": "hasznalati",
+    "WishingWell": "hasznalati",
+    "LevelToken": "hasznalati",
+    "AddWantedTimes": "hasznalati",
+    "AddWantedVIPTime": "hasznalati",
+    "SeasonPassExp": "hasznalati",
+    "EffectItem": "hasznalati",
+    # Kedvencek és hátasok
+    "Pet": "kedvenc",
+    "Mount": "kedvenc",
+    "Mercenary": "kedvenc",
+    # Kozmetika és kinézet
+    "Switchable": "kozmetika",
+    "SkinConsumable": "kozmetika",
+    "ColorizeItem": "kozmetika",
+    "Wings": "kozmetika",
+    "Emote": "kozmetika",
+    # Anyagok, receptek és pénznemek
+    "IngredientItem": "anyag",
+    "TrashLoot": "anyag",
+    "UpgradeItem": "anyag",
+    "Key": "anyag",
+    "RecipeItem": "anyag",
+    "TravelItem": "anyag",
+    "TravelMapItem": "anyag",
+    "Currency": "anyag",
+    "ItemCurrency": "anyag",
+    "NoAutoUseCurrency": "anyag",
+    "LootGenItem": "anyag",
+    "LootGenItemAutoIdent": "anyag",
+    # Küldetéstárgyak
+    "QuestItem": "kuldetes",
+    "TipsItem": "kuldetes",
+    # Egyéb
+    "BankExtension": "egyeb",
+    "InventoryExtension": "egyeb",
+    "QuickbarExtension": "egyeb",
+    "CharacterSlotExtension": "egyeb",
+    "PaymentItem": "egyeb",
+    "ConsumablePaymentItem": "egyeb",
+    "LotteryTicket": "egyeb",
+    "Selective": "egyeb",
+    "Flag": "egyeb",
+    "UnlockClass": "egyeb",
+}
+
+# A feldolgozott tárgy-táblák (a sorrend csak a hibakeresést segíti).
+TABLES = [
+    "item_equip_unique",
+    "item_equip_basic",
+    "item_equip_base",
+    "item_ammunition",
+    "item_gem",
+    "item_buff",
+    "item",
+    "item_instantconsumable",
+    "item_costume",
+    "item_color",
+    "item_mount",
+    "item_pet",
+    "item_ingredient",
+    "item_recipe",
+    "item_key",
+    "item_currency",
+    "item_travelitem",
+    "item_lootgenitem",
+    "item_quest",
+    "item_event",
+    "item_equipmenteffect",
+]
+
+# A táblákhoz tartozó tartalék csoport, ha az ITCA nem szerepel a fenti térképben.
+TABLE_GROUP = {
+    "item_equip_unique": "felszereles",
+    "item_equip_basic": "felszereles",
+    "item_equip_base": "felszereles",
+    "item_ammunition": "felszereles",
+    "item_gem": "gem",
+    "item_buff": "hasznalati",
+    "item": "hasznalati",
+    "item_instantconsumable": "kozmetika",
+    "item_costume": "kozmetika",
+    "item_color": "kozmetika",
+    "item_mount": "kedvenc",
+    "item_pet": "kedvenc",
+    "item_ingredient": "anyag",
+    "item_recipe": "anyag",
+    "item_key": "anyag",
+    "item_currency": "anyag",
+    "item_travelitem": "anyag",
+    "item_lootgenitem": "anyag",
+    "item_quest": "kuldetes",
+    "item_event": "egyeb",
+    "item_equipmenteffect": "egyeb",
+}
+
+# A kliens ITCA értékeihez tartozó magyar feliratok.
+ITCA_LABELS = {
+    "Armor": "Páncél",
+    "Weapon": "Fegyver",
+    "SmallWeapon": "Kis fegyver",
+    "Shield": "Pajzs",
+    "OffenseShield": "Támadó pajzs",
+    "Jewelry": "Ékszer",
+    "WeaponModifier": "Fegyver-kiegészítő",
+    "OffenseBackitem": "Támadó hátitárgy",
+    "DefenseBackitem": "Védő hátitárgy",
+    "MercenaryJewelry": "Zsoldos-ékszer",
+    "MercenaryArmor": "Zsoldos-páncél",
+    "MercenaryDefenseBackitem": "Zsoldos hátitárgy",
+    "Emblem": "Jelvény",
+    "Orb": "Varázsgömb",
+    "Book": "Könyv",
+    "Absorber": "Elnyelő",
+    "Wrench": "Csavarkulcs",
+    "OffenseQuiver": "Támadó tegez",
+    "DefenseQuiver": "Védő tegez",
+    "AncientTrinket": "Ősi trinket",
+    "RuneTrinket": "Rúna-trinket",
+    "JewelTrinket": "Ékkő-trinket",
+    "Ammunition": "Lőszer",
+    "EquipmentGem": "Drágakő",
+    "EquipmentJewel": "Ékkő",
+    "EquipmentRune": "Rúna",
+    "EquipmentAncient": "Ősi kő",
+    "SkillGem": "Képesség-drágakő",
+    "Consumable": "Használati tárgy",
+    "InstantConsumable": "Azonnali tárgy",
+    "RecipeConsumable": "Recept (használati)",
+    "OpenQuest": "Kincsestérkép",
+    "PortableSalvageKit": "Olvasztókészlet",
+    "RespawnItem": "Lélektalizmán",
+    "ResurrectionItem": "Feltámasztó tárgy",
+    "Growth": "Növekedési tárgy",
+    "WishingWell": "Kívánságkút-tárgy",
+    "LevelToken": "Szintlépési tárgy",
+    "AddWantedTimes": "Körözött-nyom",
+    "AddWantedVIPTime": "Körözött-prémium",
+    "SeasonPassExp": "Szezonbérlet-tapasztalat",
+    "EffectItem": "Hatás-tárgy",
+    "Pet": "Kedvenc",
+    "Mount": "Hátas",
+    "Mercenary": "Zsoldos",
+    "Switchable": "Kosztüm",
+    "SkinConsumable": "Kinézet-tárgy",
+    "ColorizeItem": "Színező",
+    "Wings": "Szárny",
+    "Emote": "Emóció",
+    "IngredientItem": "Alapanyag",
+    "TrashLoot": "Zsákmány",
+    "UpgradeItem": "Fejlesztőtárgy",
+    "Key": "Kulcs",
+    "RecipeItem": "Recept",
+    "TravelItem": "Utazási tárgy",
+    "TravelMapItem": "Térkép",
+    "Currency": "Pénznem",
+    "ItemCurrency": "Pénznem",
+    "NoAutoUseCurrency": "Pénznem (kézi használat)",
+    "LootGenItem": "Zsákmánycsomag",
+    "LootGenItemAutoIdent": "Zsákmánycsomag (automatikus)",
+    "QuestItem": "Küldetéstárgy",
+    "TipsItem": "Küldetéslevél",
+    "BankExtension": "Trezorbővítés",
+    "InventoryExtension": "Eszköztárbővítés",
+    "QuickbarExtension": "Gyorssáv-bővítés",
+    "CharacterSlotExtension": "Karakterhely-bővítés",
+    "PaymentItem": "Prémium tárgy",
+    "ConsumablePaymentItem": "Prémium használati tárgy",
+    "LotteryTicket": "Lottószelvény",
+    "Selective": "Választható csomag",
+    "Flag": "Zászló",
+    "UnlockClass": "Kasztfeloldó",
+}
+
+# A kliens SLTP (felszerelési hely) értékeihez tartozó magyar feliratok.
+SLOT_LABELS = {
+    "HelmetSlot": "Sisak",
+    "ShoulderSlot": "Vállpáncél",
+    "TorsoSlot": "Mellkas",
+    "GlovesSlot": "Kesztyű",
+    "BootsSlot": "Csizma",
+    "BeltSlot": "Öv",
+    "CloakSlot": "Köpeny",
+    "AmuletSlot": "Nyaklánc",
+    "RingSlot": "Gyűrű",
+    "WeaponModSlot": "Fegyver-kiegészítő",
+    "LeftHandSlot": "Bal kéz",
+    "RightHandSlot": "Jobb kéz",
+    "RightHandSlot,LeftHandSlot": "Egy- vagy kétkezes",
+    "AmmoSlot": "Lőszerhely",
+    "EmblemSlot": "Jelvényhely",
+    "AncientTrinketSlot": "Ősi trinket",
+    "RuneTrinketSlot": "Rúna-trinket",
+    "JewelTrinketSlot": "Ékkő-trinket",
+    "MercenaryAmuletSlot": "Zsoldos nyaklánc",
+    "MercenaryBeltSlot": "Zsoldos öv",
+    "MercenaryCloakSlot": "Zsoldos köpeny",
+    "MercenaryRingSlot": "Zsoldos gyűrű",
+    "MercenaryWeaponModSlot": "Zsoldos fegyver-kiegészítő",
+    "MercenaryHelmetSlot": "Zsoldos sisak",
+    "ConsumableSlot": "Használati hely",
+}
+
+# A kliens DERA (DesignedRarity) értékei -> kulcs és magyar felirat.
+RARITIES = [
+    ("common", "Közönséges"),
+    ("uncommon", "Nem gyakori"),
+    ("magic", "Mágikus"),
+    ("rare", "Ritka"),
+    ("epic", "Epikus"),
+    ("unique", "Egyedi"),
+    ("set", "Szett"),
+    ("mythic", "Mitikus"),
+]
+RARITY_LABELS = dict(RARITIES)
+
+IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
+# Fejlesztői/QA helyőrző nevek (pl. „Dummy Quest Item", „DO NOT OFFER") kiszűrése.
+PLACEHOLDER_RE = re.compile(
+    r"(DO NOT (OFFER|LOCALIZE)|ONLY FOR TESTING|\bDummy\b|\bTBD\b|^qa\b)", re.IGNORECASE
+)
+
+
+def clean_text(value: str | None) -> str:
+    """Kliens-szöveg tisztítása: üres, „Localize:..." és „# ..." helyőrzők eldobása."""
+    text = (value or "").strip()
+    if not text or text.startswith("Localize:") or text.startswith("#"):
+        return ""
+    return text
+
+
+def load_language(lang: str) -> dict[str, str]:
+    """Egy nyelv összes db.*.xml szövege: {kulcs: szöveg}."""
+    strings: dict[str, str] = {}
+    for path in sorted(glob.glob(os.path.join(LANG_DIR, lang, "db.*.xml"))):
+        root = ET.parse(path).getroot()
+        for category in root:
+            for item in category.findall("item"):
+                key = item.get("name")
+                text = clean_text(item.text)
+                if key and text:
+                    strings.setdefault(key, text)
+    return strings
+
+
+def parse_table(name: str) -> list[dict[str, str]]:
+    """Egy .ert tábla sorai: [{oszlopkód: érték}, ...]."""
+    path = os.path.join(TABLES_DIR, f"{name}.ert")
+    if not os.path.exists(path):
+        raise SystemExit(f"hiányzó tábla: {path} (futtasd az extract_client_data.py-t)")
+    root = ET.parse(path).getroot()
+    return [
+        {cell.get("focc", ""): (cell.text or "").strip() for cell in row.findall("Cell")}
+        for row in root.findall("Row")
+    ]
+
+
+def lookup_title(iden: str, loit: str, strings: dict[str, str]) -> str:
+    """A tárgy nevének kulcsa: LoIT, majd az IDEN-ből képzett változatok."""
+    candidates = []
+    if loit:
+        candidates.append(loit)
+    candidates += [
+        f"{iden}Title",
+        f"{iden}_title",
+        f"{iden}_Title",
+        f"{iden}Name",
+        f"{iden}_name",
+    ]
+    for key in candidates:
+        text = strings.get(key)
+        if text:
+            return text
+    return ""
+
+
+def resolve_name(iden: str, loit: str, name_col: str, hu: dict[str, str], en: dict[str, str]):
+    """A megjelenő név feloldása: magyar -> angol -> a tábla NAME mezője."""
+    name_hu = lookup_title(iden, loit, hu)
+    name_en = lookup_title(iden, loit, en)
+    if name_hu:
+        return name_hu, name_en, "hu"
+    if name_en:
+        return name_en, "", "en"
+    fallback = clean_text(name_col)
+    if (
+        fallback
+        and fallback.upper() != "DEBUG"
+        and not fallback.startswith("#")
+        and not IDENTIFIER_RE.fullmatch(fallback)
+    ):
+        return fallback, "", "en"
+    return "", "", ""
+
+
+def normalize_text(text: str) -> str:
+    """A kliens szövegekben gyakori ``\\n`` escape-ek valódi sortörésre cserélése."""
+    return text.replace("\\n", "\n").strip()
+
+
+def build_sets(hu: dict[str, str], en: dict[str, str]):
+    """Tárgyszettek: {setId: {"name": ..., "members": [...]}} és tag -> setId térkép."""
+    sets: dict[str, dict] = {}
+    member_of: dict[str, str] = {}
+    for row in parse_table("itemset"):
+        set_id = row.get("IDEN", "")
+        members = [m.strip() for m in row.get("STPA", "").split(";") if m.strip()]
+        if not set_id or not members:
+            continue
+        name = clean_text(hu.get(f"{set_id}Title")) or clean_text(en.get(f"{set_id}Title"))
+        if not name:
+            continue
+        sets[set_id] = {"name": name, "members": members}
+        for member in members:
+            member_of.setdefault(member, set_id)
+    return sets, member_of
+
+
+def build() -> int:
+    hu = load_language("hu")
+    en = load_language("en")
+    sets, member_of = build_sets(hu, en)
+
+    items_by_group: dict[str, list[dict]] = {key: [] for key, _label in GROUPS}
+    seen_ids: set[str] = set()
+    stats = collections.Counter()
+    unknown_itca: collections.Counter = collections.Counter()
+    used_types: set[str] = set()
+    used_slots: set[str] = set()
+    used_rarities: set[str] = set()
+
+    for table in TABLES:
+        for row in parse_table(table):
+            iden = row.get("IDEN", "")
+            if not iden or iden in seen_ids:
+                continue
+            stats["rows"] += 1
+
+            name, name_en, name_lang = resolve_name(iden, row.get("LoIT", ""), row.get("NAME", ""), hu, en)
+            if not name or PLACEHOLDER_RE.search(name):
+                stats["skipped_no_name"] += 1
+                continue
+
+            itca = row.get("ITCA", "")
+            group = ITCA_GROUP.get(itca) or TABLE_GROUP.get(table, "egyeb")
+            if itca and itca not in ITCA_GROUP:
+                unknown_itca[itca] += 1
+
+            rarity_raw = row.get("DERA", "").lower()
+            rarity = rarity_raw if rarity_raw in RARITY_LABELS else "common"
+
+            slot = row.get("SLTP", "")
+            try:
+                lvl_min = int(float(row.get("MIDL", "") or 0))
+            except ValueError:
+                lvl_min = 0
+            try:
+                lvl_max = int(float(row.get("MADL", "") or 0))
+            except ValueError:
+                lvl_max = 0
+
+            desc = ""
+            desc_hu = clean_text(hu.get(row.get("LoID", "")))
+            desc_en = clean_text(en.get(row.get("LoID", "")))
+            if desc_hu:
+                desc = normalize_text(desc_hu)
+                stats["desc_hu"] += 1
+            elif desc_en:
+                desc = normalize_text(desc_en)
+                stats["desc_en"] += 1
+
+            record: dict = {
+                "id": iden,
+                "name": name,
+                "nameLang": name_lang,
+                "type": itca,
+                "rarity": rarity,
+                "lvl": [lvl_min, lvl_max],
+            }
+            if name_en and name_en != name:
+                record["nameEn"] = name_en
+            if slot:
+                record["slot"] = slot
+                used_slots.add(slot)
+            set_id = member_of.get(iden)
+            if set_id:
+                record["set"] = set_id
+            if desc:
+                record["desc"] = desc
+            icon = row.get("ICON", "")
+            if icon:
+                record["icon"] = icon
+
+            seen_ids.add(iden)
+            items_by_group[group].append(record)
+            used_types.add(itca)
+            used_rarities.add(rarity)
+            stats[f"lang_{name_lang}"] += 1
+            stats["kept"] += 1
+
+    for group_items in items_by_group.values():
+        group_items.sort(key=lambda item: (item["name"].lower(), item["id"]))
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    groups_meta = []
+    for key, label in GROUPS:
+        records = items_by_group[key]
+        groups_meta.append({"id": key, "name": label, "count": len(records)})
+        with open(os.path.join(OUT_DIR, f"{key}.json"), "w", encoding="utf-8") as fh:
+            json.dump(records, fh, ensure_ascii=False, separators=(",", ":"))
+
+    index = {
+        "generated": dt.date.today().isoformat(),
+        "source": "Drakensang Online kliens – export_win32/data/tables/db és export_win32/language/{hu,en}",
+        "total": sum(len(v) for v in items_by_group.values()),
+        "groups": groups_meta,
+        "rarities": [{"id": key, "name": label} for key, label in RARITIES if key in used_rarities],
+        "types": {code: ITCA_LABELS.get(code, code) for code in sorted(used_types) if code},
+        "slots": {code: SLOT_LABELS.get(code, code) for code in sorted(used_slots)},
+        "sets": {
+            set_id: {"name": data["name"], "members": data["members"]}
+            for set_id, data in sorted(sets.items())
+        },
+    }
+    with open(os.path.join(OUT_DIR, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
+
+    print(f"tárgyak: {index['total']} (nyers sorok: {stats['rows']})")
+    for key, label in GROUPS:
+        print(f"  {label}: {len(items_by_group[key])}")
+    print(
+        f"nevek: magyar {stats['lang_hu']}, angol {stats['lang_en']}; "
+        f"leírás: magyar {stats['desc_hu']}, angol {stats['desc_en']}; "
+        f"kihagyva (nincs olvasható név): {stats['skipped_no_name']}"
+    )
+    print(f"szettek: {len(sets)}")
+    if unknown_itca:
+        print("ismeretlen ITCA (tartalék csoportba került):", dict(unknown_itca))
+    print(f"kimenet: {OUT_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(build())
+

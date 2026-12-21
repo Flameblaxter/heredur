@@ -57,7 +57,9 @@ export default defineConfig({
             link.startsWith('/') && !link.startsWith('//') && !link.startsWith(`${BASE}/`),
         }),
       ],
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' }],
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/Flameblaxter/heredur' },
+      ],
       sidebar: [
         {
           label: 'Hírek',

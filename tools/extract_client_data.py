@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""A tárgyadatbázishoz szükséges adattáblák és nyelvi fájlok kinyerése a kliensből.
+
+Forrás: a kliens mappa (alapértelmezés: a felhasználó Temp\\DSOClient mappája),
+ugyanaz a bundle-formátum, mint az ``extract_client_assets.py``-nál. A kliens
+mappában több generáció is lehet ugyanabból a bundle-ből, ezért fájlnév szerint
+mindig a legfrissebb (legkésőbbi módosítású) bundle-ből nyerünk.
+
+Kinyert fájlok (a .client-cache mappába, a kliens szerinti útvonallal):
+    export_win32/data/tables/db/item*.ert      – tárgy-táblák
+    export_win32/data/tables/db/itemset.ert    – tárgyszettek
+    export_win32/language/{hu,en}/db.*.xml     – magyar és angol szövegek
+
+Használat:
+    python tools/extract_client_data.py
+    python tools/extract_client_data.py --lang hu en --source "%LOCALAPPDATA%\\Temp\\DSOClient"
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import glob
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extract_client_assets import DEFAULT_SOURCE, iter_bundle_blocks, iter_bundle_names  # noqa: E402
+
+# A tárgyadatbázishoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
+DEFAULT_PATTERNS = [
+    r"^export_win32/data/tables/db/item[^/]*\.(ert|xml)$",
+    r"^export_win32/language/(hu|en)/db\.[^/]*\.xml$",
+]
+
+
+def newest_bundles(source: str, patterns: list[re.Pattern[str]]) -> dict[str, str]:
+    """Minden minta-illeszkedő fájlhoz a legfrissebb bundle útvonala: {fájlnév: bundle}."""
+    wanted: dict[str, tuple[str, float]] = {}
+    for path in sorted(glob.glob(os.path.join(source, "bundles_*.nb.*"))):
+        mtime = os.stat(path).st_mtime
+        for name in iter_bundle_names(path):
+            if any(p.search(name) for p in patterns):
+                prev = wanted.get(name)
+                if prev is None or mtime > prev[1]:
+                    wanted[name] = (path, mtime)
+    return {name: path for name, (path, _mtime) in wanted.items()}
+
+
+def extract(source: str, out_dir: str, patterns: list[str]) -> list[str]:
+    regexes = [re.compile(p) for p in patterns]
+    wanted = newest_bundles(source, regexes)
+
+    by_bundle: dict[str, set[str]] = collections.defaultdict(set)
+    for name, path in wanted.items():
+        by_bundle[path].add(name)
+
+    written: list[str] = []
+    for path in sorted(by_bundle):
+        names = set(by_bundle[path])
+        for name, (_raw_size, data) in zip(iter_bundle_names(path), iter_bundle_blocks(path)):
+            if name not in names:
+                continue
+            target = os.path.join(out_dir, name.replace("/", os.sep))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as fh:
+                fh.write(data)
+            written.append(name)
+    return written
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
+    parser.add_argument("--out", default=".client-cache", help="kimeneti mappa")
+    parser.add_argument(
+        "--lang",
+        nargs="+",
+        default=["hu", "en"],
+        help="nyelvi fájlok nyelvei (alapértelmezés: hu en)",
+    )
+    args = parser.parse_args()
+
+    source = os.path.abspath(args.source)
+    if not os.path.isdir(source):
+        print(f"forrás mappa nem található: {source}", file=sys.stderr)
+        return 1
+
+    patterns = list(DEFAULT_PATTERNS)
+    # A nyelvi mintát a megadott nyelvekre szűkítjük (a táblák mintája marad).
+    langs = "|".join(re.escape(lang) for lang in args.lang)
+    patterns[1] = rf"^export_win32/language/({langs})/db\.[^/]*\.xml$"
+
+    written = extract(source, os.path.abspath(args.out), patterns)
+    for name in sorted(written):
+        print(f"kinyerve: {name}")
+    print(f"{len(written)} fájl -> {os.path.abspath(args.out)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

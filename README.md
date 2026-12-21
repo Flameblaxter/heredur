@@ -121,6 +121,28 @@ import YouTube from '../../components/YouTube.astro';
 <YouTube id="VIDEO_ID" title="Videó címe" />
 ```
 
+## Tárgyadatbázis (kliensből generált adatok)
+
+A **Tárgyadatbázis** adatai a játék klienséből generálódnak (nem kézzel szerkesztett MDX):
+
+```powershell
+python tools/extract_client_data.py    # item*.ert táblák + hu/en db.*.xml szövegek
+python tools/build_item_database.py    # -> public/data/targyadatbazis/*.json
+```
+
+- `public/data/targyadatbazis/index.json` – csoportok, ritkaságok, típusok, felszerelési
+  helyek és tárgyszettek (metaadatok).
+- `public/data/targyadatbazis/<csoport>.json` – az adott csoport tárgyai (név, angol név,
+  típus, ritkaság, szinttartomány, szett, leírás, kliens ikon-útvonal).
+- A böngésző (`src/components/ItemDatabase.astro`) ezeket tölti be és kliens oldalon
+  keres, szűr (csoport, típus, ritkaság, hely, szint), rendez és lapoz; a kiválasztott
+  tárgy részletei az oldalsó panelen jelennek meg (`#item=<IDEN>` horgonnyal linkelhető).
+- Névfeloldás: magyar fordítás (`language/hu`), ha nincs, angol (`language/en`), ha az
+  sincs, a tábla `NAME` mezője (ha olvasható). A magyar nélküli tételek a listában `EN`
+  jelölést kapnak; a leírásoknál ugyanez a sorrend.
+- A feldolgozás kihagyja a belső/elavult táblákat (`itemlegacy*`, `item_unused`,
+  `item_debug`, `item_templates`, `item_event_old`, `qa_items`).
+
 ## Licenc
 
 - Kód: MIT (`LICENSE`)

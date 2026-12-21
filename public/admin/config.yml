@@ -195,7 +195,7 @@ collections:
         label: Ritkaság
         widget: select
         required: false
-        options: [common, uncommon, magic, rare, epic, unique]
+        options: [common, uncommon, magic, rare, epic, unique, set, mythic]
       - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: tipus, label: Típus, widget: hidden, default: targy }

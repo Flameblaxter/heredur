@@ -1,0 +1,552 @@
+---
+/**
+ * Tárgyadatbázis-böngésző a kliensből generált adatokból.
+ *
+ * Az adatok a `tools/build_item_database.py` kimenetei a `public/data/targyadatbazis/`
+ * mappában (`index.json` + csoportonkénti JSON-ok). A komponens ezeket tölti be,
+ * majd kliens oldalon szűr, keres, rendez és lapoz – így a 13 000+ tárgy nem
+ * generál külön oldalt. A megjelenés a DSO-téma változóit használja (custom.css).
+ */
+interface Props {
+  /** Egy oldalon megjelenő tárgyak száma */
+  pageSize?: number;
+}
+
+const { pageSize = 50 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataBase = `${base}/data/targyadatbazis`;
+---
+
+<div class="dso-itemdb" data-dso-itemdb data-data-base={dataBase} data-page-size={pageSize}>
+  <div class="dso-itemdb__toolbar">
+    <div class="dso-itemdb__field dso-itemdb__field--search">
+      <label for="dso-itemdb-search">Keresés</label>
+      <input
+        id="dso-itemdb-search"
+        type="search"
+        placeholder="Név vagy azonosító – pl. ametiszt, pajzs, dwarf…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <div class="dso-itemdb__field">
+      <label for="dso-itemdb-group">Csoport</label>
+      <select id="dso-itemdb-group" disabled>
+        <option value="">Minden csoport</option>
+      </select>
+    </div>
+    <div class="dso-itemdb__field">
+      <label for="dso-itemdb-type">Típus</label>
+      <select id="dso-itemdb-type" disabled>
+        <option value="">Minden típus</option>
+      </select>
+    </div>
+    <div class="dso-itemdb__field">
+      <label for="dso-itemdb-rarity">Ritkaság</label>
+      <select id="dso-itemdb-rarity" disabled>
+        <option value="">Minden ritkaság</option>
+      </select>
+    </div>
+    <div class="dso-itemdb__field">
+      <label for="dso-itemdb-slot">Hely</label>
+      <select id="dso-itemdb-slot" disabled>
+        <option value="">Minden hely</option>
+      </select>
+    </div>
+    <div class="dso-itemdb__field dso-itemdb__field--level">
+      <label for="dso-itemdb-lvlmin">Szint</label>
+      <div class="dso-itemdb__range">
+        <input id="dso-itemdb-lvlmin" type="number" min="0" max="200" step="1" placeholder="0" aria-label="Legkisebb szint" />
+        <span aria-hidden="true">–</span>
+        <input id="dso-itemdb-lvlmax" type="number" min="0" max="200" step="1" placeholder="200" aria-label="Legnagyobb szint" />
+      </div>
+    </div>
+    <div class="dso-itemdb__field">
+      <label for="dso-itemdb-sort">Rendezés</label>
+      <select id="dso-itemdb-sort">
+        <option value="name">Név (A–Z)</option>
+        <option value="level-asc">Szint (növekvő)</option>
+        <option value="level-desc">Szint (csökkenő)</option>
+        <option value="rarity">Ritkaság</option>
+      </select>
+    </div>
+  </div>
+
+  <p class="dso-itemdb__status" aria-live="polite" data-dso-itemdb-status>Adatok betöltése…</p>
+
+  <div class="dso-itemdb__layout">
+    <div class="dso-itemdb__results">
+      <ul class="dso-itemdb__list" data-dso-itemdb-list aria-label="Tárgyak"></ul>
+      <nav class="dso-itemdb__pager" aria-label="Lapozás">
+        <button type="button" data-dso-page="prev" disabled>Előző</button>
+        <span data-dso-itemdb-page>1 / 1</span>
+        <button type="button" data-dso-page="next" disabled>Következő</button>
+      </nav>
+    </div>
+
+    <aside class="dso-itemdb__detail" data-dso-itemdb-detail aria-live="polite">
+      <p class="dso-itemdb__hint">Válassz egy tárgyat a listából a részletekhez.</p>
+    </aside>
+  </div>
+
+  <noscript>
+    <p class="dso-itemdb__hint">A tárgyadatbázis böngészéséhez engedélyezd a JavaScriptet.</p>
+  </noscript>
+</div>
+
+<script>
+  /**
+   * Tárgyadatbázis kliens oldali logikája (függőségek nélkül).
+   * Az adatfájlok: <dataBase>/index.json és <dataBase>/<csoport>.json
+   */
+
+  const escapeHtml = (value) =>
+    String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+  /** A kliens szövegformázása: <cRRGGBB[AA]>…</> színek és \n sortörések. */
+  function renderGameText(raw) {
+    let html = escapeHtml(raw);
+    html = html.replace(/&lt;c([0-9a-fA-F]{6,8})&gt;/g, (_m, hex) => `<span style="color:#${hex.slice(0, 6)}">`);
+    html = html.replace(/&lt;\/&gt;/g, '</span>');
+    html = html.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+    // Egyéb (pl. névvel zárt) játék-színkódok levágása, a szöveg marad.
+    html = html.replace(/&lt;\/?[A-Za-z][A-Za-z0-9 _-]*&gt;/g, '');
+    return html.replace(/\n/g, '<br>');
+  }
+
+  const normalize = (value) =>
+    String(value)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  function initItemDatabase(root) {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const dataBase = root.dataset.dataBase;
+    const pageSize = Number(root.dataset.pageSize) || 50;
+    const $ = (selector) => root.querySelector(selector);
+    const els = {
+      search: $('#dso-itemdb-search'),
+      group: $('#dso-itemdb-group'),
+      type: $('#dso-itemdb-type'),
+      rarity: $('#dso-itemdb-rarity'),
+      slot: $('#dso-itemdb-slot'),
+      lvlMin: $('#dso-itemdb-lvlmin'),
+      lvlMax: $('#dso-itemdb-lvlmax'),
+      sort: $('#dso-itemdb-sort'),
+      status: $('[data-dso-itemdb-status]'),
+      list: $('[data-dso-itemdb-list]'),
+      page: $('[data-dso-itemdb-page]'),
+      prev: $('[data-dso-page="prev"]'),
+      next: $('[data-dso-page="next"]'),
+      detail: $('[data-dso-itemdb-detail]'),
+    };
+
+    const state = {
+      meta: null,
+      items: [],
+      byId: new Map(),
+      filtered: [],
+      page: 1,
+      selectedId: '',
+      autoSwitched: false,
+    };
+    const groupPromises = new Map();
+    const groupLists = new Map();
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${response.status} – ${url}`);
+      return response.json();
+    }
+
+    function loadGroup(id) {
+      if (!groupPromises.has(id)) {
+        groupPromises.set(
+          id,
+          fetchJson(`${dataBase}/${id}.json`).then((records) => {
+            for (const record of records) {
+              record._g = id;
+              record._h = normalize(`${record.name} ${record.nameEn || ''} ${record.id}`);
+              state.byId.set(record.id, record);
+            }
+            groupLists.set(id, records);
+            return records;
+          }),
+        );
+      }
+      return groupPromises.get(id);
+    }
+
+    async function ensureAllGroups() {
+      await Promise.all(state.meta.groups.map((group) => loadGroup(group.id)));
+    }
+
+    function fillSelect(select, entries, keepValue = '') {
+      select.innerHTML = '';
+      for (const [value, label] of entries) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        select.append(option);
+      }
+      select.disabled = entries.length <= 1;
+      select.value = entries.some(([value]) => value === keepValue) ? keepValue : '';
+    }
+
+
+    function rebuildFacets() {
+      const types = new Map();
+      const slots = new Map();
+      for (const item of state.items) {
+        if (item.type) types.set(item.type, (types.get(item.type) || 0) + 1);
+        if (item.slot) slots.set(item.slot, (slots.get(item.slot) || 0) + 1);
+      }
+      const typeEntries = [...types.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([code, count]) => [code, `${state.meta.types[code] || code} (${count})`]);
+      fillSelect(els.type, [['', 'Minden típus'], ...typeEntries], els.type.value);
+
+      const slotLabel = (code) => state.meta.slots[code] || code;
+      const slotEntries = [...slots.entries()]
+        .sort((a, b) => slotLabel(a[0]).localeCompare(slotLabel(b[0]), 'hu'))
+        .map(([code, count]) => [code, `${slotLabel(code)} (${count})`]);
+      fillSelect(els.slot, [['', 'Minden hely'], ...slotEntries], els.slot.value);
+    }
+
+    function applyFilters() {
+      const term = normalize(els.search.value.trim());
+      const type = els.type.value;
+      const rarity = els.rarity.value;
+      const slot = els.slot.value;
+      const lvlMin = els.lvlMin.value === '' ? 0 : Number(els.lvlMin.value);
+      const lvlMax = els.lvlMax.value === '' ? 0 : Number(els.lvlMax.value);
+      const sortKey = els.sort.value;
+
+      const filtered = state.items.filter((item) => {
+        if (type && item.type !== type) return false;
+        if (rarity && item.rarity !== rarity) return false;
+        if (slot && (item.slot || '') !== slot) return false;
+        if (lvlMin && item.lvl[1] < lvlMin) return false;
+        if (lvlMax && item.lvl[0] > lvlMax) return false;
+        if (term && !item._h.includes(term)) return false;
+        return true;
+      });
+
+      const rarityOrder = new Map(state.meta.rarities.map((entry, index) => [entry.id, index]));
+      if (sortKey === 'level-asc') {
+        filtered.sort((a, b) => a.lvl[0] - b.lvl[0] || a.name.localeCompare(b.name, 'hu'));
+      } else if (sortKey === 'level-desc') {
+        filtered.sort((a, b) => b.lvl[0] - a.lvl[0] || a.name.localeCompare(b.name, 'hu'));
+      } else if (sortKey === 'rarity') {
+        filtered.sort(
+          (a, b) =>
+            (rarityOrder.get(a.rarity) ?? 99) - (rarityOrder.get(b.rarity) ?? 99) ||
+            a.name.localeCompare(b.name, 'hu'),
+        );
+      }
+
+      state.filtered = filtered;
+      state.page = 1;
+      renderPage();
+    }
+
+    function renderPage() {
+      const total = state.filtered.length;
+      const pages = Math.max(1, Math.ceil(total / pageSize));
+      state.page = Math.min(Math.max(1, state.page), pages);
+      const start = (state.page - 1) * pageSize;
+      const slice = state.filtered.slice(start, start + pageSize);
+
+      const fragment = document.createDocumentFragment();
+      for (const item of slice) {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dso-itemdb__row';
+        button.dataset.itemId = item.id;
+        if (item.id === state.selectedId) button.classList.add('is-selected');
+
+        const name = document.createElement('span');
+        name.className = `dso-itemdb__name dso-rarity-text--${item.rarity}`;
+        name.textContent = item.name;
+        if (item.nameLang === 'en') {
+          const tag = document.createElement('span');
+          tag.className = 'dso-itemdb__lang';
+          tag.textContent = 'EN';
+          tag.title = 'Nincs magyar fordítás – az angol név látható';
+          name.append(' ', tag);
+        }
+
+        const type = document.createElement('span');
+        type.className = 'dso-itemdb__type';
+        type.textContent = state.meta.types[item.type] || item.type || '';
+
+        const rarityLabel = rarityName(item.rarity);
+        const badge = document.createElement('span');
+        badge.className = `dso-rarity dso-rarity--${item.rarity}`;
+        badge.textContent = rarityLabel;
+
+        const level = document.createElement('span');
+        level.className = 'dso-itemdb__level';
+        level.textContent = `${item.lvl[0]}–${item.lvl[1]}`;
+        level.title = 'Szinttartomány';
+
+        button.append(name, type, badge, level);
+        li.append(button);
+        fragment.append(li);
+      }
+      els.list.replaceChildren(fragment);
+
+      els.page.textContent = `${state.page} / ${pages}`;
+      els.prev.disabled = state.page <= 1;
+      els.next.disabled = state.page >= pages;
+
+      const shown = total === state.meta.total ? `${total} tárgy` : `${total} találat / ${state.meta.total} tárgy`;
+      els.status.textContent = `${shown} • ${state.page}. oldal`;
+    }
+
+    function rarityName(key) {
+      const entry = state.meta.rarities.find((rarity) => rarity.id === key);
+      return entry ? entry.name : key;
+    }
+
+    function groupName(id) {
+      const entry = state.meta.groups.find((group) => group.id === id);
+      return entry ? entry.name : id;
+    }
+
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderDetail(item) {
+      if (!item) {
+        els.detail.replaceChildren(el('p', 'dso-itemdb__hint', 'Válassz egy tárgyat a listából a részletekhez.'));
+        return;
+      }
+
+      const nodes = [];
+      const head = el('div', 'dso-itemdb__detail-head');
+      head.append(
+        el('h3', `dso-itemdb__detail-name dso-rarity-text--${item.rarity}`, item.name),
+        el('span', `dso-rarity dso-rarity--${item.rarity}`, rarityName(item.rarity)),
+      );
+      nodes.push(head);
+
+      if (item.nameEn) {
+        const en = el('p', 'dso-itemdb__detail-en');
+        en.append(el('span', 'dso-itemdb__detail-label', 'Angol név: '), document.createTextNode(item.nameEn));
+        nodes.push(en);
+      } else if (item.nameLang === 'en') {
+        nodes.push(el('p', 'dso-itemdb__detail-en', 'Nincs magyar fordítás – az angol név látható.'));
+      }
+
+      if (item.set && state.meta.sets[item.set]) {
+        const set = state.meta.sets[item.set];
+        const box = el('div', 'dso-itemdb__set');
+        box.append(el('div', 'dso-itemdb__set-title', `Szett: ${set.name}`));
+        const members = el('ul', 'dso-itemdb__set-members');
+        for (const memberId of set.members) {
+          const member = state.byId.get(memberId);
+          const item2 = el('li');
+          const button = el('button', 'dso-itemdb__member', member ? member.name : memberId);
+          button.type = 'button';
+          button.dataset.memberId = memberId;
+          if (member) button.classList.add(`dso-rarity-text--${member.rarity}`);
+          if (memberId === item.id) button.classList.add('is-current');
+          item2.append(button);
+          members.append(item2);
+        }
+        box.append(members);
+        nodes.push(box);
+      }
+
+      const table = el('table', 'dso-itemdb__detail-table');
+      const tbody = document.createElement('tbody');
+      const addRow = (label, value) => {
+        if (!value) return;
+        const row = document.createElement('tr');
+        row.append(el('th', '', label), el('td', '', value));
+        tbody.append(row);
+      };
+      addRow('Típus', state.meta.types[item.type] || item.type);
+      addRow('Hely', item.slot ? state.meta.slots[item.slot] || item.slot : '');
+      addRow('Ritkaság', rarityName(item.rarity));
+      addRow('Szint', `${item.lvl[0]}–${item.lvl[1]}`);
+      addRow('Csoport', item._g ? groupName(item._g) : '');
+      if (tbody.childElementCount) {
+        table.append(tbody);
+        nodes.push(table);
+      }
+
+      if (item.desc) {
+        const desc = el('div', 'dso-itemdb__desc');
+        desc.innerHTML = renderGameText(item.desc);
+        nodes.push(desc);
+      }
+
+      const idLine = el('p', 'dso-itemdb__id');
+      idLine.append(el('span', 'dso-itemdb__detail-label', 'Játék-ID: '), el('code', '', item.id));
+      nodes.push(idLine);
+
+      nodes.push(
+        el(
+          'p',
+          'dso-itemdb__source',
+          item.nameLang === 'hu'
+            ? 'Az adat a játék klienséből származik (magyar szöveg).'
+            : 'Az adat a játék klienséből származik (angol szöveg, nincs magyar fordítás).',
+        ),
+      );
+
+      els.detail.replaceChildren(...nodes);
+    }
+
+    async function selectItem(id) {
+      let item = state.byId.get(id);
+      if (!item) {
+        await ensureAllGroups();
+        item = state.byId.get(id);
+      }
+      if (!item) return;
+
+      state.selectedId = id;
+      renderDetail(item);
+      for (const row of els.list.querySelectorAll('.dso-itemdb__row')) {
+        row.classList.toggle('is-selected', row.dataset.itemId === id);
+      }
+      const hash = `#item=${encodeURIComponent(id)}`;
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+      if (window.matchMedia('(max-width: 56rem)').matches) {
+        els.detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    async function setGroup(groupId) {
+      els.status.textContent = 'Adatok betöltése…';
+      if (groupId) {
+        state.items = await loadGroup(groupId);
+      } else {
+        await ensureAllGroups();
+        state.items = [...groupLists.values()].flat();
+      }
+      rebuildFacets();
+      applyFilters();
+    }
+
+
+    let searchTimer = 0;
+    els.search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(async () => {
+        const term = els.search.value.trim();
+        // Keresésnél automatikusan minden csoportra váltunk, hogy ne maradjon ki találat.
+        if (term && !state.autoSwitched && els.group.value) {
+          state.autoSwitched = true;
+          els.group.value = '';
+          await setGroup('');
+          return;
+        }
+        if (!term) state.autoSwitched = false;
+        applyFilters();
+      }, 140);
+    });
+
+    els.group.addEventListener('change', () => {
+      state.autoSwitched = false;
+      setGroup(els.group.value);
+    });
+
+    for (const select of [els.type, els.rarity, els.slot, els.sort]) {
+      select.addEventListener('change', () => {
+        state.page = 1;
+        applyFilters();
+      });
+    }
+
+    let levelTimer = 0;
+    const onLevelInput = () => {
+      clearTimeout(levelTimer);
+      levelTimer = setTimeout(() => {
+        state.page = 1;
+        applyFilters();
+      }, 160);
+    };
+    els.lvlMin.addEventListener('input', onLevelInput);
+    els.lvlMax.addEventListener('input', onLevelInput);
+
+    els.prev.addEventListener('click', () => {
+      state.page -= 1;
+      renderPage();
+    });
+    els.next.addEventListener('click', () => {
+      state.page += 1;
+      renderPage();
+    });
+
+    els.list.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-item-id]');
+      if (row) selectItem(row.dataset.itemId);
+    });
+
+    els.detail.addEventListener('click', (event) => {
+      const member = event.target.closest('[data-member-id]');
+      if (member) selectItem(member.dataset.memberId);
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#item=')) {
+        selectItem(decodeURIComponent(location.hash.slice(6)));
+      }
+    });
+
+    async function start() {
+      try {
+        state.meta = await fetchJson(`${dataBase}/index.json`);
+      } catch (error) {
+        console.error(error);
+        els.status.textContent = 'Az adatok betöltése nem sikerült.';
+        return;
+      }
+
+      fillSelect(els.group, [
+        ['', 'Minden csoport'],
+        ...state.meta.groups.map((group) => [group.id, `${group.name} (${group.count})`]),
+      ]);
+      fillSelect(els.rarity, [
+        ['', 'Minden ritkaság'],
+        ...state.meta.rarities.map((rarity) => [rarity.id, rarity.name]),
+      ]);
+
+      const initialGroup = state.meta.groups.some((group) => group.id === 'felszereles') ? 'felszereles' : '';
+      els.group.value = initialGroup;
+      els.group.disabled = false;
+      await setGroup(initialGroup);
+
+      if (location.hash.startsWith('#item=')) {
+        selectItem(decodeURIComponent(location.hash.slice(6)));
+      }
+    }
+
+    start();
+  }
+
+  function setupItemDatabases() {
+    for (const root of document.querySelectorAll('[data-dso-itemdb]')) initItemDatabase(root);
+  }
+
+  setupItemDatabases();
+  document.addEventListener('astro:page-load', setupItemDatabases);
+</script>
+
