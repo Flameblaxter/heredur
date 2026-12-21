@@ -29,7 +29,7 @@ a [[Tűzvölgy]].
 ## Hol találom a kezdő tippeket?
 
 - [[Kezdő útmutató]] – első lépések
-- [[Sárkányőr pajzs]] – minta tárgyoldal
+- [[Tárgyadatbázis]] – tárgyak kereshető adatbázisa
 - [[Heredúr]] – minta wiki-szócikk
 
 ## Észrevételed van?

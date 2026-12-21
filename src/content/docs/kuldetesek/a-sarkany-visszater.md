@@ -23,7 +23,7 @@ adatai a játék adataiból és a szerkesztők munkájából kerülnek ide.
 ## Jutalom
 
 - Tapasztalatpont
-- Minta felszerelés (lásd: [[Sárkányőr pajzs]])
+- Minta felszerelés (lásd: [[Tárgyadatbázis]])
 
 ## Kapcsolódó
 

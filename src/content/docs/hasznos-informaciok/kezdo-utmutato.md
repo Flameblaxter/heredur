@@ -27,7 +27,7 @@ nagyobb kihívásokra.
 ## Hasznos hivatkozások
 
 - [[Heredúr]] – a sárkány szócikke (minta)
-- [[Sárkányőr pajzs]] – minta tárgyoldal
+- [[Tárgyadatbázis]] – a játék tárgyai kereshető adatbázisban
 - [[GYIK]] – gyakori kérdések
 
 ## Ajánlott felszerelés
@@ -38,5 +38,5 @@ nagyobb kihívásokra.
 | 11–25 | ritka (kék) | ritka (kék) | csapatban könnyebb |
 | 26–40 | epikus (narancs) | epikus (narancs) | mintaadat |
 
-➜ Ha elakadsz, nézd meg a [tárgyakat](/targyadatbazis/sarkanyor-pajzs/), vagy kérdezz a
+➜ Ha elakadsz, nézd meg a [tárgyadatbázist](/targyadatbazis/), vagy kérdezz a
 [[GYIK]] oldalon.

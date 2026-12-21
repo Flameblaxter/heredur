@@ -16,5 +16,5 @@ Az oldal gyűjteményei fokozatosan telnek meg tartalommal:
 - **Küldetések**, **Térképek és Kazamaták**, **Tárgyadatbázis** – a játék adatai,
 - **Kasztok**, **Hasznos információk**, **Wiki** – útmutatók és háttéranyagok.
 
-Ha most ismerkedsz a játékkal, kezdd a [[Kezdő útmutató]]val, vagy nézd meg a
-[[Sárkányőr pajzs]] mintáját a [[Tárgyadatbázis]]ban.
+Ha most ismerkedsz a játékkal, kezdd a [[Kezdő útmutató]]val, vagy böngéssz a
+[[Tárgyadatbázis]]ban.
