@@ -15,8 +15,12 @@ dolgozunk, ugyanúgy, mint az ``extract_client_data.py``-nál.
 
 Használat:
     python tools/build_item_database.py
-    python tools/build_item_icons.py
-    python tools/build_item_icons.py --limit 5      # próba néhány ikonnal
+    python tools/build_item_icons.py              # csak az új/változott ikonok
+    python tools/build_item_icons.py --force      # minden ikon újraépítése
+    python tools/build_item_icons.py --limit 5    # próba néhány ikonnal
+
+A ``tools/item_icons_manifest.json`` tartja nyilván, melyik kliens-bundle-ből készült
+az adott ikon, így játékfrissítés után csak a változott/új ikonok konvertálódnak.
 """
 
 from __future__ import annotations
@@ -109,39 +113,97 @@ def save_placeholder(icon: str, size: int) -> int:
     image.save(target, "WEBP", quality=50, method=6)
     return os.path.getsize(target)
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
-    parser.add_argument("--size", type=int, default=ICON_SIZE, help="kimeneti ikonméret képpontban")
-    parser.add_argument("--quality", type=int, default=ICON_QUALITY, help="WebP minőség")
-    parser.add_argument("--limit", type=int, default=0, help="csak az első N ikon (próbához)")
-    args = parser.parse_args()
 
-    source = os.path.abspath(args.source)
-    if not os.path.isdir(source):
-        print(f"forrás mappa nem található: {source}", file=sys.stderr)
-        return 1
+MANIFEST_PATH = os.path.join(ROOT, "tools", "item_icons_manifest.json")
 
+
+def load_manifest() -> dict:
+    if not os.path.exists(MANIFEST_PATH):
+        return {}
+    try:
+        with open(MANIFEST_PATH, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_manifest(manifest: dict) -> None:
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write("\n")
+
+
+def manifest_icon_map(manifest: dict, size: int, quality: int) -> tuple[dict[str, str], set[str]]:
+    """A manifest alapján: ikon -> bundle fájlnév, illetve helyőrző ikonok halmaza."""
+    if manifest.get("size") != size or manifest.get("quality") != quality:
+        return {}, set()
+    icon_bundle: dict[str, str] = {}
+    for bundle_name, icons in (manifest.get("bundles") or {}).items():
+        for icon in icons:
+            icon_bundle[icon] = bundle_name
+    return icon_bundle, set(manifest.get("placeholders") or [])
+
+
+def cleanup_stale(expected: set[str]) -> int:
+    """A már nem használt ikon-WebP-k törlése (törölt tárgyak/ikonok) és üres mappáké."""
+    removed = 0
+    if not os.path.isdir(OUT_DIR):
+        return 0
+    for root, _dirs, files in os.walk(OUT_DIR, topdown=False):
+        for name in files:
+            if not name.lower().endswith(".webp"):
+                continue
+            path = os.path.join(root, name)
+            if path not in expected:
+                os.remove(path)
+                removed += 1
+        try:
+            if not os.listdir(root) and os.path.abspath(root) != os.path.abspath(OUT_DIR):
+                os.rmdir(root)
+        except OSError:
+            pass
+    return removed
+
+
+def build_icons(
+    source: str,
+    size: int = ICON_SIZE,
+    quality: int = ICON_QUALITY,
+    force: bool = False,
+    limit: int = 0,
+) -> dict:
+    """Ikonok építése; inkrementálisan, a manifest alapján (force=True: mindent újra)."""
     icons = collect_icons()
-    if args.limit:
-        icons = icons[: args.limit]
+    if limit:
+        icons = icons[:limit]
     if not icons:
-        print("nincs ikon a tárgyadatokban (futtasd a build_item_database.py-t)", file=sys.stderr)
-        return 1
+        raise SystemExit("nincs ikon a tárgyadatokban (futtasd a build_item_database.py-t)")
 
     best, by_basename = scan_textures(source)
+    prev_icon_bundle, prev_placeholders = (
+        ({}, set()) if force else manifest_icon_map(load_manifest(), size, quality)
+    )
 
     wanted: dict[str, dict[str, list[str]]] = collections.defaultdict(
         lambda: collections.defaultdict(list)
     )
+    resolved_bundle: dict[str, str] = {}
     missing: list[str] = []
+    skipped = 0
+
     for icon in icons:
         name = resolve_icon(icon, best, by_basename)
         if name is None:
             missing.append(icon)
-        else:
-            # Egy kliens-DDS-hez több ikonút is tartozhat (pl. eltérő előtaggal).
-            wanted[best[name][0]][name].append(icon)
+            continue
+        bundle_path = best[name][0]
+        bundle_name = os.path.basename(bundle_path)
+        resolved_bundle[icon] = bundle_name
+        if prev_icon_bundle.get(icon) == bundle_name and os.path.exists(icon_target(icon)):
+            skipped += 1
+            continue
+        # Egy kliens-DDS-hez több ikonút is tartozhat (pl. eltérő előtaggal).
+        wanted[bundle_path][name].append(icon)
 
     os.makedirs(OUT_DIR, exist_ok=True)
     converted = 0
@@ -157,20 +219,76 @@ def main() -> int:
                     image = Image.open(io.BytesIO(data)).convert("RGBA")
                 except Exception as exc:  # noqa: BLE001
                     print(f"hibás DDS: {name} ({exc}) – helyőrző kerül a helyére", file=sys.stderr)
-                    missing.extend(name_map[name])
+                    for icon in name_map[name]:
+                        resolved_bundle.pop(icon, None)
+                        missing.append(icon)
                 else:
                     for icon in name_map[name]:
-                        total_bytes += save_webp(image, icon, args.size, args.quality)
+                        total_bytes += save_webp(image, icon, size, quality)
                         converted += 1
                         count += 1
             if index >= last_index:
                 break
         print(f"kész: {os.path.basename(bundle)} ({count} ikon)", flush=True)
 
+    placeholders = 0
     for icon in missing:
-        total_bytes += save_placeholder(icon, args.size)
+        if icon in prev_placeholders and os.path.exists(icon_target(icon)):
+            skipped += 1
+            continue
+        total_bytes += save_placeholder(icon, size)
+        placeholders += 1
 
-    print(f"ikonok: {converted} kinyerve, {len(missing)} helyőrző, összesen {total_bytes / 1e6:.1f} MB")
+    removed = 0
+    if not limit:
+        expected = {icon_target(icon) for icon in icons}
+        removed = cleanup_stale(expected)
+        bundles_manifest: dict[str, list[str]] = collections.defaultdict(list)
+        for icon, bundle_name in resolved_bundle.items():
+            bundles_manifest[bundle_name].append(icon)
+        save_manifest(
+            {
+                "size": size,
+                "quality": quality,
+                "bundles": {k: sorted(v) for k, v in sorted(bundles_manifest.items())},
+                "placeholders": sorted(missing),
+            }
+        )
+
+    return {
+        "icons": len(icons),
+        "converted": converted,
+        "skipped": skipped,
+        "placeholders": placeholders,
+        "removed": removed,
+        "bytes": total_bytes,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
+    parser.add_argument("--size", type=int, default=ICON_SIZE, help="kimeneti ikonméret képpontban")
+    parser.add_argument("--quality", type=int, default=ICON_QUALITY, help="WebP minőség")
+    parser.add_argument("--limit", type=int, default=0, help="csak az első N ikon (próbához)")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="minden ikon újraépítése (a manifest figyelmen kívül hagyása)",
+    )
+    args = parser.parse_args()
+
+    source = os.path.abspath(args.source)
+    if not os.path.isdir(source):
+        print(f"forrás mappa nem található: {source}", file=sys.stderr)
+        return 1
+
+    stats = build_icons(source, size=args.size, quality=args.quality, force=args.force, limit=args.limit)
+    print(
+        f"ikonok: {stats['icons']} összesen, {stats['converted']} kinyerve, "
+        f"{stats['skipped']} kihagyva, {stats['placeholders']} helyőrző, "
+        f"{stats['removed']} törölt, {stats['bytes'] / 1e6:.1f} MB"
+    )
     print(f"kimenet: {OUT_DIR}")
     return 0
 

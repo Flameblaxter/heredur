@@ -138,10 +138,28 @@ python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory
 - `public/media/icons/<ikon-út>.webp` – a tárgyak inventory ikonjai 64×64-es WebP-ben, a
   kliens 128×128-as DDS textúráiból (`export_win32/textures/<ICON>.dds`); a kliensben nem
   létező ikonokhoz átlátszó helyőrző kerül, hogy ne legyen 404.
+- `tools/item_icons_manifest.json` – nyilvántartja, melyik kliens-bundle-ből készült az
+  adott ikon (az inkrementális ikonfrissítéshez).
 - A böngésző (`src/components/ItemDatabase.astro`) ezeket tölti be és kliens oldalon
   keres, szűr (csoport, típus, ritkaság, hely, szint), rendez és lapoz; a kiválasztott
   tárgy részletei az oldalsó panelen jelennek meg (`#item=<IDEN>` horgonnyal linkelhető).
   Az ikonok a listában, a részletpanelben és a szett tagjainál is látszanak.
+
+### Frissítés játékfrissítés után
+
+Ha a játék kliens frissül (új vagy módosított bundle-ök a `%LOCALAPPDATA%\Temp\DSOClient`
+mappában), egy paranccsal újraépíthető az egész adatbázis:
+
+```powershell
+python tools/update_item_database.py            # adatok + ikonok frissítése
+python tools/update_item_database.py --build    # + az oldal buildjének ellenőrzése
+```
+
+A script végigfuttatja a fenti pipeline-t, és kiírja, mi változott az előző adatbázishoz
+képest (új/törölt/átnevezett tárgyak, szettek, ikonok). Az ikonok **inkrementálisan**
+frissülnek: csak az új vagy változott ikonok konvertálódnak újra, a már nem használtak
+törlődnek. További opciók: `--skip-icons` (csak adatok), `--force-icons` (minden ikon
+újraépítése), `--source <mappa>` (másik kliens mappa).
 - Névfeloldás: magyar fordítás (`language/hu`), ha nincs, angol (`language/en`), ha az
   sincs, a tábla `NAME` mezője (ha olvasható). A magyar nélküli tételek a listában `EN`
   jelölést kapnak; a leírásoknál ugyanez a sorrend.
