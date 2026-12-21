@@ -22,9 +22,20 @@ jutalom), a részletek a közösségi szerkesztés során kerülnek bele.
 - Gyűjthető tárgyak és kozmetikai jutalmak.
 - Kapcsolódó bónuszkódok: [[Bónuszkódok]].
 
+## Fenyőfa - Mézeskalácsember készítés
+
+Az esemény során lehetőség van [[targy:event_chr_craftingcake_gingerbreadman]] készítésére amelyben rengeteg hasznos tárgyat nyithatsz ki. Az elkészítéséhez szükséged lesz a következő tárgyakra.
+
+- 10 x [[targy:event_chr_craftingcake_honeymilk]] (Fenyőfa mellett lévő ládából nyitható - 1 amfórakulcsért)
+- 10 x [[targy:event_chr_craftingcake_gingerpowder]] (Fenyőfa mellett lévő ládából nyitható - 1 amfórakulcsért)
+- 10 x [[targy:event_chr_craftingcake_granulatedsugar]] (Fenyőfa mellett lévő ládából nyitható - 1 amfórakulcsért)
+- 2 x [[targy:event_chr_craftingcake_sweetcream]] (Fenyőfából tudod vásárolni 200 [[targy:money_rc]]-ért)
+
+Amennyiben megvannak az összetevők, a fenyőfában lévő munkapadon tudod összeállítani.
+
 ## 2026 - Új ékkő: Tél ünnepe ékkő
 
-Az event során megszerezhető az új  [[targy:jewel_chillingly_cold_2026]]. 
+Az esemény során megszerezhető az új  [[targy:jewel_chillingly_cold_2026]]. 
 
 Ehhez Kranparusztól kell beszerezni a következő összetevőket:
 
@@ -33,10 +44,12 @@ Ehhez Kranparusztól kell beszerezni a következő összetevőket:
 - 3\. Kranparusz rémségei (3/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_03]]
 - 4\. Tél ünnepe - Fagyott mező mini eventből: 100 x [[targy:item_ingredient_midwinter_ice_soul]]
 
+Az összetevők megszerzése után a munkapadon lehet összerakni az új ékkővet!
+
 ## Tippek
 
-:::tip[Téli szilánkok]
-A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szükséged, elengendő a bosst megölni és új kört futni.
+:::caution[Téli szilánkok]
+A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szükséged, elengendő a bosst megölni és új kört futni. Az ékkő kizárólag a teljes Téli felszereléssel működik!
 :::
 
 Lásd még: [[Frissítések]], [[Térképek és Kazamaták]].
