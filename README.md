@@ -57,6 +57,29 @@ előtaggal látja el őket. Saját domain később: `public/CNAME` + `BASE = '/'
   `auth_methods: [oauth, token]` sort.
 - A mentés egyenesen a `main` ágra commitol, a GitHub Actions 1–2 perc alatt újrapublikálja
   az oldalt.
+- A szerkesztő megjelenése a DSO színeit követi (`app_title`, `logo`, `theme` a
+  `config.yml`-ben); a Sveltia CMS verziója a `public/admin/index.html`-ben rögzítve van
+  (`@sveltia/cms@5.15.1`), így egy új kiadás nem töri el a szerkesztőt.
+
+### Gyorsgombok a szerkesztőben
+
+A tartalommezők (minden gyűjtemény `body` mezője) közös eszköztár-beállítást kapnak
+(`buttons` / `editor_components` a `config.yml`-ben, YAML-anchorral átvéve):
+
+- **Bekezdés, címsorok, listák, idézet, kódblokk** – a szerkesztő *blokk-típus*
+  választójában (Bekezdés / Címsor 2–4 / Felsorolás / Számozott lista / Feladatlista /
+  Idézet / Kódblokk). Az `H1` szándékosan nincs engedélyezve, mert az oldalcím a Starlightban.
+- **Formázás:** félkövér, dőlt, áthúzott, inline kód, hivatkozás.
+- **Kiemelt doboz** (saját gomb) – Starlight-aside: `:::tip[Cím] … :::` típusokkal
+  (Megjegyzés / Tipp / Figyelem / Veszély) és opcionális címmel.
+- **Wiki-hivatkozás** (Beszúrás menü) – `[[Cél]]`, `[[Cél#Szakasz|felirat]]`; a meglévő
+  wiki-linkek a szerkesztőben kattintható chipekként jelennek meg.
+- **Táblázat**, **Elválasztó vonal**, **Kép**, **Kódblokk** – a Beszúrás menüből, illetve
+  a kép külön gombként.
+
+Az egyéni komponensek a `public/admin/editor-components.js`-ben vannak regisztrálva a
+Sveltia `CMS.registerEditorComponent` API-jával; a mintáik (`pattern`, `toBlock`,
+`toInline`) az oldal saját szintaxisát követik (Starlight-aside, wiki-link).
 
 ## Oldalszerkezet és gyűjtemények
 

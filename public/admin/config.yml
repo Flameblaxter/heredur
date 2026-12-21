@@ -22,6 +22,24 @@ backend:
 
 site_url: https://flameblaxter.github.io/heredur
 
+# A szerkesztő felülete a DSO színeivel (a weboldal palettája: src/styles/custom.css).
+app_title: Heredúr – tartalomszerkesztő
+logo:
+  src: https://flameblaxter.github.io/heredur/media/dso-dragon.webp
+  show_in_header: true
+theme:
+  colors:
+    accent:
+      light: '#8a6a2f'
+      dark: '#ecd673'
+    neutral:
+      light: '#8a7452'
+      dark: '#a7834d'
+    background:
+      light: '#f3ead6'
+      dark: '#17110a'
+  border_radius: 2
+
 # A Starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő
 # útvonal, a public_folder pedig a Markdownban megjelenő útvonal.
 media_folder: /public/media
@@ -42,7 +60,31 @@ collections:
       - { name: szerzo, label: Szerző, widget: string, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: hir }
-      - { name: body, label: Tartalom, widget: markdown }
+      # Gyorsgombok: bekezdés/címsorok/listák/idézet a blokk-típus választóban,
+      # kiemelt doboz és wiki-hivatkozás külön gombként (lásd editor-components.js).
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: &editor_buttons
+          - bold
+          - italic
+          - strikethrough
+          - code
+          - link
+          - heading-two
+          - heading-three
+          - heading-four
+          - bulleted-list
+          - numbered-list
+          - task-list
+          - quote
+        editor_components: &editor_components
+          - code-block
+          - image
+          - table
+          - hr
+          - aside
+          - wikilink
 
   # --- Frissítések ---------------------------------------------------------
   - name: frissitesek
@@ -58,7 +100,11 @@ collections:
       - { name: verzio, label: Verzió, widget: string, required: false }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: frissites }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Bónuszkódok ---------------------------------------------------------
   - name: bonuszkodok
@@ -76,7 +122,11 @@ collections:
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: bonuszkod }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Eventek -------------------------------------------------------------
   - name: eventek
@@ -95,7 +145,11 @@ collections:
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: event }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Küldetések ----------------------------------------------------------
   - name: kuldetesek
@@ -115,7 +169,11 @@ collections:
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: kuldetes }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Hasznos információk --------------------------------------------------
   - name: hasznos-informaciok
@@ -132,7 +190,11 @@ collections:
       - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: tipus, label: Típus, widget: hidden, default: hasznos-info }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Kasztok -------------------------------------------------------------
   - name: kasztok
@@ -153,7 +215,11 @@ collections:
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
       - { name: tipus, label: Típus, widget: hidden, default: kaszt }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Térképek és Kazamaták ------------------------------------------------
   - name: terkep-kazamata
@@ -175,7 +241,11 @@ collections:
       - { name: helyszin, label: Helyszín, widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: cimkek, label: Címkék, widget: list, required: false }
-      - { name: body, label: Tartalom, widget: markdown }
+      - name: body
+        label: Tartalom
+        widget: markdown
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Tárgyadatbázis ------------------------------------------------------
   - name: targyadatbazis
@@ -199,7 +269,11 @@ collections:
       - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: tipus, label: Típus, widget: hidden, default: targy }
-      - { name: body, label: Tartalom, widget: richtext }
+      - name: body
+        label: Tartalom
+        widget: richtext
+        buttons: *editor_buttons
+        editor_components: *editor_components
 
   # --- Wiki ----------------------------------------------------------------
   - name: wiki
@@ -216,4 +290,8 @@ collections:
       - { name: frissitve, label: Frissítve – ÉÉÉÉ-HH-NN, widget: string, required: false }
       - { name: allapot, label: Állapot, widget: select, options: [kesz, vazlat], default: kesz }
       - { name: tipus, label: Típus, widget: hidden, default: wiki }
-      - { name: body, label: Tartalom, widget: richtext }
+      - name: body
+        label: Tartalom
+        widget: richtext
+        buttons: *editor_buttons
+        editor_components: *editor_components

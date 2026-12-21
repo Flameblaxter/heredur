@@ -5,9 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Heredúr – tartalomszerkesztő</title>
+    <style>
+      /* Wiki-hivatkozás chip a szerkesztőben (editor-components.js) */
+      .dso-cms-wikilink {
+        color: #c79a3e;
+        text-decoration: underline dotted;
+        text-underline-offset: 0.15em;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
-    <!-- Sveltia CMS: a beállítások a mellette lévő config.yml-ben vannak. -->
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <!--
+      Sveltia CMS: a beállítások a mellette lévő config.yml-ben vannak,
+      az egyéni gyorsgombok (kiemelt doboz, wiki-hivatkozás) az editor-components.js-ben.
+      A verzió rögzítve van, hogy egy új Sveltia-kiadás ne törje el a szerkesztőt.
+    -->
+    <script src="https://unpkg.com/@sveltia/cms@5.15.1/dist/sveltia-cms.js"></script>
+    <script src="editor-components.js"></script>
   </body>
 </html>
