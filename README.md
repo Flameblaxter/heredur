@@ -327,6 +327,10 @@ tábláiból, valamint a `db.event.xml` szövegeiből a `tools/build_event_data.
 - Az esemény oldal (`src/content/docs/eventek/<slug>.md`) frontmatterében az `eventId`
   mező adja meg, melyik kliens-adatot jelenítse meg a sablon (pl.
   `src/content/docs/eventek/esszencia-sivatag.md` → `eventId: desert_of_essences_02`).
+- A sablon a játékbeli eseményablak mintájára jeleníti meg a **haladási sávot**
+  (függőleges sín, váltakozva jobbra-balra lévő jutalom-buborékok a mennyiséggel, alattuk
+  a küszöb, a sáv alján a gyűjthető tárgy és a `0 / max` pontállás), a **lehetséges
+  jutalmakat** pedig ikonos csempékként.
 - A sablon minden hivatkozást a meglévő adatbázisokba tesz: tárgyak →
   `/targyadatbazis/#item=<ID>`, küldetések → `/kuldetesek/#<ID>`, teljesítmények →
   `/teljesitmenyek/#<ID>`, szörnyek → `/szornyek/#<ID>`, helyszín →

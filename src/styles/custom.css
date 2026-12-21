@@ -1433,45 +1433,120 @@ footer .meta {
 }
 
 
-/* Haladási sáv: küszöbök és jutalmak */
-.dso-event__progress {
-  margin-top: 0.6rem;
+/* Haladási sáv a játékbeli eseményablak mintájára: függőleges sáv, a jutalmak
+   váltakozva jobbra-balra, alul a gyűjthető tárgy és a pontállás (0 / max) */
+.dso-event__bar {
+  max-width: 26rem;
+  margin: 0.75rem auto 0;
 }
-.dso-event__steps {
+.dso-event__track-wrap {
+  position: relative;
+  padding: 0.35rem 0;
+}
+.dso-event__bar-title {
+  margin: 0 0 0.25rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+.dso-event__rail {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 50%;
+  width: 0.6rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2a2114 0%, #120e09 45%, #241b10 100%);
+  box-shadow:
+    inset 0 0 6px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+.dso-event__track {
+  position: relative;
+  z-index: 1;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.45rem;
 }
-.dso-event__step {
+.dso-event__node {
+  display: flex;
+  width: 100%;
+}
+.dso-event__node--left {
+  justify-content: flex-end;
+  padding-right: calc(50% + 0.85rem);
+}
+.dso-event__node--right {
+  justify-content: flex-start;
+  padding-left: calc(50% + 0.85rem);
+}
+.dso-event__node-inner {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--dso-border-soft);
-  border-inline-start: 3px solid var(--dso-gold-soft);
-  border-radius: 0.2rem;
-  background: linear-gradient(180deg, rgba(42, 33, 20, 0.75), rgba(26, 20, 12, 0.75));
-}
-.dso-event__threshold {
-  color: var(--dso-gold);
-  font-family: var(--dso-font-display);
-  font-size: var(--sl-text-lg);
-  line-height: 1.1;
-}
-.dso-event a.dso-event__step-reward {
-  display: flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--dso-text);
+  gap: 0.1rem;
+}
+.dso-event a.dso-event__bubble {
+  position: relative;
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: radial-gradient(circle at 50% 38%, #2a2114 0%, #120e09 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.5);
   text-decoration: none;
 }
-.dso-event a.dso-event__step-reward:hover {
-  color: var(--dso-gold);
+.dso-event a.dso-event__bubble:hover {
+  border-color: var(--dso-gold-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.2),
+    0 0 8px rgba(236, 214, 115, 0.35);
 }
-.dso-event__step-icon {
+.dso-event__bubble-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.15rem;
+}
+.dso-event__bubble-amount {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.05rem;
+  color: #fff;
+  font-size: var(--sl-text-xs);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+  pointer-events: none;
+}
+.dso-event__node-threshold {
+  color: var(--dso-text-dim);
+  font-size: 0.68rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dso-event__bar-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.35rem 0 0;
+}
+.dso-event__bar-collectible {
   flex: none;
   width: 2rem;
   height: 2rem;
@@ -1480,63 +1555,78 @@ footer .meta {
   border-radius: 0.2rem;
   background: radial-gradient(circle at 50% 40%, rgba(42, 33, 20, 0.9) 0%, rgba(18, 14, 9, 0.95) 75%);
 }
-.dso-event__step-name {
-  font-size: var(--sl-text-sm);
-}
-.dso-event__amount {
-  margin-inline-start: auto;
-  color: var(--dso-text-dim);
-  font-size: var(--sl-text-xs);
+.dso-event__bar-count {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-base);
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
+.dso-event .dso-event__bar-collectible-name {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  text-decoration: none;
+}
+.dso-event .dso-event__bar-collectible-name:hover {
+  color: var(--dso-gold);
+}
 
-/* Jutalom-tárgyak rács */
+/* Lehetséges jutalmak: ikonos csempék (a játékbeli rács mintájára) */
 .dso-event__items {
   list-style: none;
   margin: 0.6rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
   gap: 0.5rem;
 }
 .dso-event a.dso-event__item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.25rem;
   height: 100%;
-  padding: 0.45rem 0.55rem;
+  padding: 0.45rem 0.35rem 0.5rem;
   border: 1px solid var(--dso-border-soft);
   border-radius: 0.2rem;
   background: rgba(26, 20, 12, 0.75);
   color: var(--dso-text);
+  text-align: center;
   text-decoration: none;
 }
 .dso-event a.dso-event__item:hover {
   border-color: var(--dso-bronze);
   background: rgba(42, 33, 20, 0.9);
 }
-.dso-event__item-icon {
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  object-fit: contain;
-  border: 1px solid var(--dso-border-soft);
-  border-radius: 0.2rem;
-  background: radial-gradient(circle at 50% 40%, rgba(42, 33, 20, 0.9) 0%, rgba(18, 14, 9, 0.95) 75%);
-}
-.dso-event__item-text {
+.dso-event__tile {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: radial-gradient(circle at 50% 38%, #2a2114 0%, #120e09 78%);
+  box-shadow: inset 0 1px 0 rgba(236, 214, 115, 0.12);
 }
-.dso-event__item-name {
+.dso-event a.dso-event__item:hover .dso-event__tile {
+  border-color: var(--dso-gold-soft);
+}
+.dso-event__tile-icon {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+.dso-event__tile-name {
   font-family: var(--dso-font-display);
-  font-size: var(--sl-text-sm);
+  font-size: var(--sl-text-xs);
   line-height: 1.25;
 }
-.dso-event__item-meta {
+.dso-event__tile-meta {
   color: var(--dso-text-dim);
-  font-size: var(--sl-text-xs);
+  font-size: 0.68rem;
+  line-height: 1.2;
 }
 
 

@@ -48,6 +48,34 @@ const levelLabel =
       : `${levels[0] || levels[1]}. szint`
     : '';
 const collectibles: any[] = data?.progress?.[0]?.collectibles ?? [];
+
+/**
+ * A haladási sáv(ok) oldalakra (page) bontva, küszöb szerint növekvő sorrendben –
+ * a játékban a sáv alulról felfelé halad, a jutalmak váltakozva jobbra-balra.
+ */
+const progressBars: any[] = (data?.progress ?? []).map((bar: any) => {
+  const byPage = new Map<number, any[]>();
+  for (const step of bar.steps ?? []) {
+    const page = Number(step.page ?? 0);
+    if (!byPage.has(page)) byPage.set(page, []);
+    byPage.get(page)!.push(step);
+  }
+  const pages = [...byPage.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([page, steps]) => {
+      const sorted = [...steps].sort((a, b) => Number(a.threshold) - Number(b.threshold));
+      return {
+        page,
+        steps: sorted,
+        max: sorted.reduce((max, step) => Math.max(max, Number(step.threshold) || 0), 0),
+      };
+    });
+  return {
+    ...bar,
+    pages,
+    collectible: (bar.collectibles ?? [])[0] ?? null,
+  };
+});
 ---
 
 {
@@ -134,36 +162,76 @@ const collectibles: any[] = data?.progress?.[0]?.collectibles ?? [];
         </tbody>
       </table>
 
-      {data.progress?.length > 0 && (
+      {progressBars.length > 0 && (
         <section class="dso-event__section">
           <h2 id="haladasi-sav">Haladási sáv</h2>
-          {data.progress.map((bar: any) => (
-            <div class="dso-event__progress">
-              <ol class="dso-event__steps">
-                {bar.steps.map((step: any) => (
-                  <li class="dso-event__step">
-                    <span class="dso-event__threshold">{formatNumber(step.threshold)}</span>
-                    <a class="dso-event__step-reward" href={itemUrl(step.reward.id)}>
-                      {step.reward.icon && (
-                        <img
-                          class="dso-event__step-icon"
-                          src={iconUrl(step.reward.icon)}
-                          alt=""
-                          width="32"
-                          height="32"
-                          loading="lazy"
-                        />
-                      )}
-                      <span
-                        class={`dso-event__step-name dso-rarity-text--${step.reward.rarity || 'common'}`}
+          <p class="dso-event__note">
+            A játékhoz hasonlóan a sáv alulról felfelé halad: a buborékokon a jutalom mennyisége, a
+            kis számok a hozzá tartozó küszöbök. A sáv alján a gyűjthető tárgy és a haladási pont
+            állása látszik (aktuális / maximum).
+          </p>
+          {progressBars.map((bar: any) => (
+            <div class="dso-event__bar">
+              {bar.pages.map((page: any, pageIndex: number) => (
+                <div class="dso-event__track-wrap">
+                  {bar.pages.length > 1 && (
+                    <p class="dso-event__bar-title">{pageIndex + 1}. sáv</p>
+                  )}
+                  <span class="dso-event__rail" aria-hidden="true" />
+                  <ol class="dso-event__track" aria-label="A haladási sáv küszöbei és jutalmai">
+                    {page.steps.map((step: any, index: number) => (
+                      <li
+                        class={`dso-event__node dso-event__node--${index % 2 === 0 ? 'left' : 'right'}`}
                       >
-                        {step.reward.name}
-                      </span>
-                      <span class="dso-event__amount">×{formatNumber(step.amount)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
+                        <span class="dso-event__node-inner">
+                          <a
+                            class="dso-event__bubble"
+                            href={itemUrl(step.reward.id)}
+                            title={`${formatNumber(step.threshold)} ${bar.collectible?.name ?? 'pont'} → ${formatNumber(step.amount)} ${step.reward.name}`}
+                          >
+                            {step.reward.icon && (
+                              <img
+                                class="dso-event__bubble-icon"
+                                src={iconUrl(step.reward.icon)}
+                                alt=""
+                                width="48"
+                                height="48"
+                                loading="lazy"
+                              />
+                            )}
+                            <span class="dso-event__bubble-amount">
+                              {formatNumber(step.amount)}
+                            </span>
+                          </a>
+                          <span class="dso-event__node-threshold">
+                            {formatNumber(step.threshold)}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+              <p class="dso-event__bar-foot">
+                {bar.collectible?.icon && (
+                  <img
+                    class="dso-event__bar-collectible"
+                    src={iconUrl(bar.collectible.icon)}
+                    alt=""
+                    width="32"
+                    height="32"
+                    loading="lazy"
+                  />
+                )}
+                <span class="dso-event__bar-count">
+                  0 / {formatNumber(bar.pages[bar.pages.length - 1]?.max ?? 0)}
+                </span>
+                {bar.collectible && (
+                  <a class="dso-event__bar-collectible-name" href={itemUrl(bar.collectible.id)}>
+                    {bar.collectible.name}
+                  </a>
+                )}
+              </p>
             </div>
           ))}
         </section>
@@ -171,31 +239,35 @@ const collectibles: any[] = data?.progress?.[0]?.collectibles ?? [];
 
       {data.rewards?.length > 0 && (
         <section class="dso-event__section">
-          <h2 id="jutalmak">Jutalmak és tárgyak</h2>
+          <h2 id="jutalmak">Lehetséges jutalmak</h2>
           <p class="dso-event__note">
             Az eseményhez a kliensben kapcsolt tárgyak – kattints a tárgyadatbázisban a részletekért.
           </p>
           <ul class="dso-event__items">
             {data.rewards.map((item: any) => (
               <li>
-                <a class="dso-event__item" href={itemUrl(item.id)}>
-                  {item.icon && (
-                    <img
-                      class="dso-event__item-icon"
-                      src={iconUrl(item.icon)}
-                      alt=""
-                      width="40"
-                      height="40"
-                      loading="lazy"
-                    />
-                  )}
-                  <span class="dso-event__item-text">
-                    <span class={`dso-event__item-name dso-rarity-text--${item.rarity || 'common'}`}>
-                      {item.name}
-                    </span>
-                    <span class="dso-event__item-meta">
-                      {[item.classLabel, item.typeLabel, item.slotLabel].filter(Boolean).join(' · ')}
-                    </span>
+                <a
+                  class="dso-event__item"
+                  href={itemUrl(item.id)}
+                  title={`${item.name}${item.typeLabel ? ` – ${item.typeLabel}` : ''}`}
+                >
+                  <span class="dso-event__tile">
+                    {item.icon && (
+                      <img
+                        class="dso-event__tile-icon"
+                        src={iconUrl(item.icon)}
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                      />
+                    )}
+                  </span>
+                  <span class={`dso-event__tile-name dso-rarity-text--${item.rarity || 'common'}`}>
+                    {item.name}
+                  </span>
+                  <span class="dso-event__tile-meta">
+                    {[item.classLabel, item.typeLabel, item.slotLabel].filter(Boolean).join(' · ')}
                   </span>
                 </a>
               </li>
