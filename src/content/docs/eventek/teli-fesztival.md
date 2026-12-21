@@ -54,7 +54,7 @@ Az ékkövek elkészítéséhez az alábbi összetevőkre lesz szükséged.
 
 Az esemény során megszerezhető az új  [[targy:jewel_chillingly_cold_2026]]. 
 
-Ehhez Kranparusztól kell beszerezni a következő összetevőket:
+Ehhez [[szorny:e_chr_2015_boss_krampus_challenge_01|Kranparusz]]tól kell beszerezni a következő összetevőket:
 
 - 1\. Kranparusz rémségei (1/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_01]]
 - 2\. Kranparusz rémségei (2/3) mini eventből: 1000 x [[targy:item_ingredient_midwinter_shard_02]]
