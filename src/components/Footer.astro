@@ -3,6 +3,8 @@
  * Lábléc: a Starlight alap-lábléc + a jogi nyilatkozat a legalján.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Default><slot /></Default>
@@ -17,6 +19,9 @@ import Default from '@astrojs/starlight/components/Footer.astro';
     származó képek és ikonok rajongói felhasználás céljából, a jogtulajdonos tiszteletben
     tartásával jelennek meg. Ha a jogtulajdonos kéri, a tartalmat haladéktalanul módosítjuk
     vagy eltávolítjuk.
+  </p>
+  <p class="dso-disclaimer__admin">
+    <a href={`${base}/admin/`}>Szerkesztői felület (Sveltia CMS)</a>
   </p>
 </div>
 
@@ -41,5 +46,17 @@ import Default from '@astrojs/starlight/components/Footer.astro';
     margin: 0;
     max-width: 75ch;
     margin-inline: auto;
+  }
+  .dso-disclaimer__admin {
+    margin-top: 0.65rem;
+    font-size: var(--sl-text-2xs, 0.75rem);
+  }
+  .dso-disclaimer a {
+    color: var(--dso-gold-soft, #d8b95b);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.18em;
+  }
+  .dso-disclaimer a:hover {
+    color: var(--dso-fire, #ff8a2a);
   }
 </style>
