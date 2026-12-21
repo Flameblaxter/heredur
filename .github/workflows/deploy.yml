@@ -23,6 +23,10 @@ jobs:
 
       - name: Build with Astro (Starlight + Pagefind)
         uses: withastro/action@v3
+        with:
+          # Az Astro 7-hez legalább Node 22 kell; a 24-es LTS a legbiztonságosabb választás.
+          node-version: 24
+          package-manager: npm
 
   deploy:
     needs: build
