@@ -9,6 +9,18 @@ backend:
   repo: Flameblaxter/heredur
   branch: main
 
+# Bejelentkezési módok.
+# A Sveltia alapértelmezett OAuth-ja a Netlify-t használja (api.netlify.com),
+# ami GitHub Pages-en 404-et ad, ezért OAuth kliens nélkül csak a tokenes belépést
+# engedjük. A "Sign In with Token" gomb a megfelelő jogosultságú token-oldalt ajánlja fel
+# (fine-grained token: Contents = Read and write; Pull requests = Read and write).
+#
+# Ha később GitHub-os "Sign In with GitHub" gombot is szeretnél, telepíts egy OAuth klienst
+# (pl. Sveltia CMS Authenticator Cloudflare Workerre), és itt add meg a címét:
+#   base_url: https://<sajat-authenticator>.workers.dev
+# majd tedd vissza: auth_methods: [oauth, token]
+auth_methods: [token]
+
 site_url: https://flameblaxter.github.io/heredur
 
 # A starlight a public/ mappát szolgálja ki a site gyökerében, a media_folder a repóban lévő útvonal,

@@ -45,8 +45,16 @@ előtaggal látja el őket. Saját domain később: `public/CNAME` + `BASE = '/'
 - Az admin felület: `https://flameblaxter.github.io/heredur/admin/`
 - A beállítások: `public/admin/config.yml` – a `repo:` és a `site_url:` már a repóra van
   állítva; más fiókra másolásnál ezeket kell átírni.
-- Bejelentkezés: GitHub fiókkal (a repóba írási joggal rendelkező felhasználók). A Sveltia
-  támogatja az access tokenes gyors belépést és a PKCE/OAuth folyamatot is.
+- **Bejelentkezés GitHub Pages-en: „Sign In with Token” gombbal.** A Sveltia alapértelmezett
+  „Sign In with GitHub” OAuth-ja a Netlify szolgáltatását használná (`api.netlify.com`), ami
+  GitHub Pages-en 404-et ad, ezért a `config.yml`-ben `auth_methods: [token]` szerepel.
+  A token-oldalt a felugró ablak linkje nyitja meg, a szükséges jogosultságokkal előre
+  bejelölve (fine-grained token: **Contents: Read and write**, illetve ha később Editorial
+  workflow kell: **Pull requests: Read and write**). A tokent a böngésző tárolja (localStorage).
+- Ha később mégis a GitHub-os „Sign In with GitHub” gomb kell: telepíts egy OAuth klienst
+  (pl. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) Cloudflare
+  Workerre), írd be a `backend.base_url`-t, és állítsd vissza az
+  `auth_methods: [oauth, token]` sort.
 - A mentés egyenesen a `main` ágra commitol, a GitHub Actions 1–2 perc alatt újrapublikálja
   az oldalt.
 
