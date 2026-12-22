@@ -40,6 +40,7 @@ from build_class_data import (  # noqa: E402
     load_language,
     normalize_game_text,
     parse_table,
+    stable_generated,
     to_float,
     to_int,
 )
@@ -235,7 +236,9 @@ def write_dataset(
             for r in sorted(records, key=lambda r: (r["name"].lower(), r["id"]))
         ],
     }
-    with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as fh:
+    index_path = os.path.join(out_dir, "index.json")
+    index = stable_generated(index, index_path)
+    with open(index_path, "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
     return len(records)
 

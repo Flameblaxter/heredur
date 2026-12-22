@@ -246,6 +246,9 @@ python tools/update_item_database.py            # adatok + ikonok frissítése
 python tools/update_item_database.py --build    # + az oldal buildjének ellenőrzése
 ```
 
+(A fórum-naptárral együtt, jelentéssel és opcionális commit/push-sal: lásd lentebb a
+[Frissítés (fórum vagy játék)](#frissítés-fórum-vagy-játék) szakaszt – `tools/refresh_site.py`.)
+
 A script végigfuttatja a fenti pipeline-t, és kiírja, mi változott az előző adatbázishoz
 képest (új/törölt/átnevezett tárgyak, szettek, ikonok). Az ikonok **inkrementálisan**
 frissülnek: csak az új vagy változott ikonok konvertálódnak újra, a már nem használtak
@@ -452,6 +455,38 @@ python tools/fetch_event_calendar.py --from 2024-01
   `calendar.json` + `pages.json` alapján, build időben állítja össze).
 - A `tools/update_item_database.py` a frissítéskor a naptárt is letölti
   (`--skip-calendar` kihagyja; hálózati hiba esetén a korábbi `calendar.json` marad).
+
+## Frissítés (fórum vagy játék)
+
+Ha új havi bejelentés jelenik meg a fórumon, vagy frissül a játék kliens, az oldal
+adatbázisai és eseményoldalai egy lépésben frissíthetők:
+
+```powershell
+python tools/refresh_site.py                  # fórum + játék (ha van kliens) + jelentés
+python tools/refresh_site.py --forum          # csak a fórum-naptár (gyors, kliens nélkül is)
+python tools/refresh_site.py --game           # csak a játék kliens adatai
+python tools/refresh_site.py --build          # + npm run build ellenőrzés
+python tools/refresh_site.py --commit --push  # + git commit és push (a publikáláshoz)
+python tools/refresh_site.py --source "C:\Users\...\Temp\DSOClient"
+```
+
+- **Fórum:** letölti a havi „Events coming in …” bejelentéseket, frissíti a
+  `calendar.json`-t, és jelenti az új/eltűnt eseményeket, valamint az új/törölt
+  időpontokat. Ha nem változott semmi, a fájl érintetlen marad (a `generated` időpont
+  megőrzésével), így nem keletkezik felesleges commit.
+- **Játék:** a `tools/update_item_database.py`-t futtatja (kinyerés, adatbázisok,
+  eseményoldalak, ikonok, `kliens.json`), a saját változásjelentésével (új/törölt/átnevezett
+  tárgyak, szettek, ikonok).
+- **Jelentés:** a végén csoportosítva kiírja, mely fájlok változtak (`public/data/…`,
+  `public/media/icons`, `src/content/docs/…`), és felsorolja az új/törölt eseményoldalakat.
+- **Automatikus fórum-frissítés:** a `.github/workflows/deploy.yml` naponta (05:17 UTC)
+  lefut, a build előtt letölti a fórum-naptárt; ha a `calendar.json` változott,
+  visszacommitolja (`github-actions[bot]`, `contents: write`), majd újraépíti és publikálja
+  az oldalt. Ha a fórum elérhetetlen, a build a korábbi naptárral fut tovább
+  (`continue-on-error`). A játék kliens csak helyben érhető el, ezért a kliens-adatok
+  frissítése helyi futtatást igényel (`refresh_site.py`), utána a push indítja a deployt.
+- A játék kliens verziója (`release261.240`, build, architektúra, adat-azonosító) a
+  frissítéskor a `public/data/kliens.json`-ba kerül, és a lábléc jogi részében jelenik meg.
 
 ## Licenc
 

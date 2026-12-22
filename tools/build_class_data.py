@@ -178,6 +178,28 @@ def to_float(value: str, default: float = 0.0) -> float:
         return default
 
 
+def stable_generated(payload: dict, path: str) -> dict:
+    """A payload „generated” dátumának megőrzése, ha a többi tartalom nem változott.
+
+    Így a változatlan kliens melletti újraépítés nem módosítja a fájlt, és nem
+    keletkezik felesleges commit (a `refresh_site.py` csak valódi változásra commitol).
+    """
+    if not payload.get("generated") or not os.path.exists(path):
+        return payload
+    try:
+        with open(path, encoding="utf-8") as fh:
+            previous = json.load(fh)
+    except (OSError, ValueError):
+        return payload
+    if not isinstance(previous, dict):
+        return payload
+    old_body = {key: value for key, value in previous.items() if key != "generated"}
+    new_body = {key: value for key, value in payload.items() if key != "generated"}
+    if old_body == new_body and previous.get("generated"):
+        payload["generated"] = previous["generated"]
+    return payload
+
+
 def load_item_names() -> dict[str, str]:
     """Tárgy-ID -> megjelenő név a generált tárgyadatbázisból (kezdő felszereléshez)."""
     names: dict[str, str] = {}
@@ -400,7 +422,9 @@ def build() -> int:
         "source": "Drakensang Online kliens – export_win32/data/tables/db és language/{hu,en}",
         "classes": classes_meta,
     }
-    with open(os.path.join(OUT_DIR, "index.json"), "w", encoding="utf-8") as fh:
+    index_path = os.path.join(OUT_DIR, "index.json")
+    index = stable_generated(index, index_path)
+    with open(index_path, "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"kimenet: {OUT_DIR}")
     return 0

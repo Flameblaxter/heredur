@@ -36,6 +36,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_world_data import OUT_ROOT, slugify  # noqa: E402
+from build_class_data import stable_generated  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVENT_DATA_DIR = os.path.join(OUT_ROOT, "esemenyek")
@@ -305,6 +306,7 @@ def main() -> int:
         "generated": dt.date.today().isoformat(),
         "pages": pages,
     }
+    pages_payload = stable_generated(pages_payload, pages_path)
     with open(pages_path, "w", encoding="utf-8") as fh:
         json.dump(pages_payload, fh, ensure_ascii=False, separators=(",", ":"))
 

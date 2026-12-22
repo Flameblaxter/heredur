@@ -39,6 +39,7 @@ from build_class_data import (  # noqa: E402
     load_language,
     normalize_game_text,
     parse_table,
+    stable_generated,
     to_int,
 )
 from build_extra_data import item_index, item_meta  # noqa: E402
@@ -828,7 +829,9 @@ def main() -> int:
         "total": len(index_entries),
         "events": index_entries,
     }
-    with open(os.path.join(EVENT_DIR, "index.json"), "w", encoding="utf-8") as fh:
+    index_path = os.path.join(EVENT_DIR, "index.json")
+    payload = stable_generated(payload, index_path)
+    with open(index_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
 
     families_payload = {
@@ -837,7 +840,9 @@ def main() -> int:
         "total": len(families),
         "families": families,
     }
-    with open(os.path.join(EVENT_DIR, "families.json"), "w", encoding="utf-8") as fh:
+    families_path = os.path.join(EVENT_DIR, "families.json")
+    families_payload = stable_generated(families_payload, families_path)
+    with open(families_path, "w", encoding="utf-8") as fh:
         json.dump(families_payload, fh, ensure_ascii=False, separators=(",", ":"))
 
     with_progress = sum(1 for record in records if record["progress"])

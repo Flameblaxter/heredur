@@ -32,6 +32,9 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_class_data import stable_generated  # noqa: E402
+
 CACHE = os.path.join(ROOT, ".client-cache", "export_win32")
 TABLES_DIR = os.path.join(CACHE, "data", "tables", "db")
 LANG_DIR = os.path.join(CACHE, "language")
@@ -559,7 +562,9 @@ def build() -> int:
             for set_id, data in sorted(sets.items())
         },
     }
-    with open(os.path.join(OUT_DIR, "index.json"), "w", encoding="utf-8") as fh:
+    index_path = os.path.join(OUT_DIR, "index.json")
+    index = stable_generated(index, index_path)
+    with open(index_path, "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
 
     print(f"tárgyak: {index['total']} (nyers sorok: {stats['rows']})")

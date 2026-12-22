@@ -401,6 +401,19 @@ def build_calendar(from_month: str = "2023-01", delay: float = 0.3) -> dict:
     }
     os.makedirs(EVENT_DIR, exist_ok=True)
     path = os.path.join(EVENT_DIR, "calendar.json")
+    # Ha a tartalom nem változott, a korábbi `generated` időpont marad – így a fájl
+    # változatlan (a napi automatikus frissítés nem hoz létre felesleges commitot).
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                previous = json.load(handle)
+        except (OSError, ValueError):
+            previous = None
+        if isinstance(previous, dict):
+            old_body = {key: value for key, value in previous.items() if key != "generated"}
+            new_body = {key: value for key, value in payload.items() if key != "generated"}
+            if old_body == new_body and previous.get("generated"):
+                payload["generated"] = previous["generated"]
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
 
