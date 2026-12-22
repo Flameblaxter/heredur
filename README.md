@@ -131,12 +131,22 @@ gyorslinkjei, a kasztok ikonnal/szereppel, a legfrissebb hírek és frissítése
 bónuszkódok, valamint a kezdő lépések. A hero gombjai a Tárgyadatbázisra, az Eventekre és a
 Kezdő útmutatóra mutatnak.
 
-További mappák: `src/components/` (SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard,
+**Tartalomjegyzék („Ezen az oldalon”).** A Starlight a tartalomjegyzéket a Markdown-fejlécek
+alapján építi; a `src/components/Head.astro` override ezt egészíti ki: a lista élén a lap
+**h1**-je (az oldal címe) szerepel, utána a sablonok által renderelt **h2** szakaszok
+(`src/lib/page-toc.mjs`: eseményoldalakon Időpontok, Mini események, Haladási sáv, Lehetséges
+jutalmak, Változatok, Érintett térképek, Kapcsolódó küldetések/teljesítmények/szörnyek;
+kasztoldalakon Főbb tulajdonságok, Képességek, Kaszt-talentek, Hírnév-tulajdonságok, Tudás- és
+csoport-talentek), végül a Markdown-szócikk h2/h3 fejlécei. Minden hivatkozás az adott
+szakasz horgonyára (`#idopontok`, `#kepessegek`, `#_top`…) mutat, és a Starlight saját
+görgetéskövetése működik rajta.
+
+További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
 CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ClassTemplate,
-MarkdownContent), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`), `src/plugins/`
-(`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css` (DSO-téma),
-`public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python scriptek a kliens
-assetjeihez).
+MarkdownContent), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
+`src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css`
+(DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
+scriptek a kliens assetjeihez).
 
 ## Wiki-hivatkozások
 

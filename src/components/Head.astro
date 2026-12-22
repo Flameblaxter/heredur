@@ -1,0 +1,36 @@
+---
+/**
+ * Starlight Head override: a tartalomjegyzék („Ezen az oldalon”) kiegészítése.
+ *
+ * A Starlight a tartalomjegyzéket a Markdown-fejlécek alapján építi, ezért az
+ * `EventTemplate.astro` / `ClassTemplate.astro` által renderelt h2 szakaszok
+ * (Időpontok, Haladási sáv, Képességek…) nem kerülnek bele. Itt fűzzük be őket,
+ * és a h1 (az oldal címe) is a saját feliratával szerepel a lista élén.
+ *
+ * A `starlightRoute.toc` módosítása a Headben történik, mert ez a lap legelsőként
+ * renderelt része – így az oldalsáv és a mobil tartalomjegyzék is a kiegészített
+ * listát kapja.
+ */
+import Default from '@astrojs/starlight/components/Head.astro';
+import { templateTocEntries } from '../lib/page-toc.mjs';
+
+const route = Astro.locals.starlightRoute;
+const toc = route?.toc;
+if (toc && Array.isArray(toc.items)) {
+  const items = toc.items;
+  const title = String(route.entry?.data?.title ?? '').trim();
+  // h1: az oldal címe (a Starlight alapból „Tartalom” felirattal veszi fel)
+  if (title && items[0]?.slug === '_top') items[0].text = title;
+  const extras = templateTocEntries(route.entry?.data ?? {});
+  if (extras.length > 0) {
+    const known = new Set(items.map((item) => item.slug));
+    const fresh = extras
+      .filter((entry) => !known.has(entry.slug))
+      .map((entry) => ({ depth: 2, slug: entry.slug, text: entry.text, children: [] }));
+    const insertAt = items[0]?.slug === '_top' ? 1 : 0;
+    items.splice(insertAt, 0, ...fresh);
+  }
+}
+---
+
+<Default><slot /></Default>
