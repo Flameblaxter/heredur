@@ -4,8 +4,11 @@
 Ez az egylépéses belépési pont, ha frissítés érkezik:
 
   * fórum  – a hivatalos fórum havi esemény-bejelentéseinek letöltése és a
-             `public/data/esemenyek/calendar.json` frissítése. Nem igényel játék
-             klienst, ezért a GitHub Actions naponta automatikusan is futtatja
+             `public/data/esemenyek/calendar.json` frissítése, valamint a
+             „Patch Notes and Maintenance” szekció bejegyzéseinek letöltése,
+             magyar fordítása és oldalainak generálása (`public/data/frissitesek/`,
+             `src/content/docs/frissitesek/`). Nem igényel játék klienst, ezért a
+             GitHub Actions naponta automatikusan is futtatja
              (`.github/workflows/deploy.yml`), és csak változás esetén commitol;
   * játék  – a kliens adatainak teljes újraépítése (`update_item_database.py`:
              kinyerés, adatbázisok, eseményoldalak, ikonok);
@@ -117,6 +120,27 @@ def refresh_forum() -> dict:
     return diff
 
 
+def refresh_patchnotes() -> bool:
+    """A fórum-frissítések (patchnotes, karbantartás) letöltése, fordítása és oldalai."""
+    print("\n== Fórum-frissítések (patchnotes) frissítése")
+    env = dict(os.environ)
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    steps = [
+        ("fetch_patch_notes.py", "letöltés", False),
+        ("translate_patch_notes.py", "magyar fordítás", False),
+        ("build_patch_pages.py", "oldalak generálása", True),
+    ]
+    ok = True
+    for script, label, required in steps:
+        cmd = [sys.executable, os.path.join(ROOT, "tools", script)]
+        if subprocess.run(cmd, cwd=ROOT, env=env).returncode != 0:
+            print(f"  !! {label} ({script}) hibával állt le.")
+            if required:
+                return False
+            ok = False
+    return ok
+
+
 def refresh_game(source: str, skip_calendar: bool = False) -> bool:
     """A játék kliens adatainak teljes újraépítése (update_item_database.py)."""
     print("\n== Játék kliens adatainak frissítése")
@@ -151,6 +175,7 @@ def repo_changes() -> dict:
     groups: dict[str, int] = {}
     added_pages: list[str] = []
     removed_pages: list[str] = []
+    added_news: list[str] = []
     for line in lines:
         status = line[:2]
         path = line[3:].strip().strip('"')
@@ -172,11 +197,15 @@ def repo_changes() -> dict:
                 removed_pages.append(name)
             else:
                 added_pages.append(name)
+        elif path.startswith("src/content/docs/frissitesek/") and path.endswith(".md"):
+            if "D" not in status:
+                added_news.append(os.path.splitext(os.path.basename(path))[0])
     return {
         "total": len(lines),
         "groups": groups,
         "added_pages": sorted(added_pages),
         "removed_pages": sorted(removed_pages),
+        "added_news": sorted(added_news),
     }
 
 
@@ -190,6 +219,7 @@ def print_repo_changes(changes: dict) -> bool:
         print(f"    {group}: {count}")
     print_lines("új eseményoldal", [f"+ {name}" for name in changes["added_pages"]])
     print_lines("törölt eseményoldal", [f"- {name}" for name in changes["removed_pages"]])
+    print_lines("új/ módosult frissítés-oldal", [f"+ {name}" for name in changes["added_news"]])
     return True
 
 
@@ -232,6 +262,8 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--forum", action="store_true", help="csak a fórum-naptár frissítése")
+    parser.add_argument("--patchnotes", action="store_true", help="csak a fórum-frissítések (patchnotes) frissítése")
+    parser.add_argument("--skip-patchnotes", action="store_true", help="a fórum-frissítések (patchnotes) kihagyása")
     parser.add_argument("--game", action="store_true", help="csak a játék kliens adatainak frissítése")
     parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
     parser.add_argument("--build", action="store_true", help="az oldal buildjének ellenőrzése (npm run build)")
@@ -244,21 +276,24 @@ def main() -> int:
     source = os.path.abspath(args.source)
     has_client = os.path.isdir(source)
 
-    explicit = args.forum or args.game
+    explicit = args.forum or args.game or args.patchnotes
     do_forum = args.forum or not explicit
     do_game = args.game or not explicit
+    do_patchnotes = args.patchnotes or (do_forum and not args.skip_patchnotes)
 
     if do_game and not has_client:
         if args.game and not args.forum:
             print(f"kliens mappa nem található: {source}", file=sys.stderr)
             print('Add meg a --source opcióval (pl. --source "%LOCALAPPDATA%\\Temp\\DSOClient").', file=sys.stderr)
             return 1
-        print(f"Játék kliens mappa nem található ({source}) – csak a fórum-naptár frissül.\n")
+        print(f"Játék kliens mappa nem található ({source}) – csak a fórum-adatok frissülnek.\n")
         do_game = False
 
     forum_diff: dict = {"changed": False}
     if do_forum:
         forum_diff = refresh_forum()
+    if do_patchnotes:
+        refresh_patchnotes()
     if do_game:
         if not refresh_game(source, skip_calendar=do_forum):
             print("A kliens adatainak frissítése hibával zárult.", file=sys.stderr)
@@ -287,6 +322,8 @@ def main() -> int:
             if forum_diff["removed_occurrences"]:
                 bits.append(f"-{len(forum_diff['removed_occurrences'])} idopont")
             parts.append("forum-naptar (" + ", ".join(bits) + ")")
+        if do_patchnotes:
+            parts.append("forum-frissitesek")
         if do_game:
             parts.append("kliens adatok")
         message = args.message or ("Oldal frissitese: " + "; ".join(parts or ["adatok"]))

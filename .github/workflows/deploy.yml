@@ -35,23 +35,36 @@ jobs:
           python3 tools/fetch_event_calendar.py
           echo "Fórum-naptár: letöltve." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Naptár változásának commitolása
+      - name: Fórum-frissítések (patchnotes) letöltése
+        continue-on-error: true
+        run: python3 tools/fetch_patch_notes.py
+
+      - name: Fórum-frissítések magyar fordítása
+        # Gép fordítása a játék szókincsével; ha nem elérhető, a korábbi fordítások maradnak.
+        continue-on-error: true
+        run: python3 tools/translate_patch_notes.py
+
+      - name: Frissítés-oldalak generálása
+        continue-on-error: true
+        run: python3 tools/build_patch_pages.py
+
+      - name: Fórum-adatok commitolása
         # A push hibája ne akadályozza a buildet és a publikálást.
         continue-on-error: true
         run: |
-          if ! git diff --quiet -- public/data/esemenyek/calendar.json; then
+          git add public/data/esemenyek/calendar.json public/data/frissitesek src/content/docs/frissitesek
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/esemenyek/calendar.json
-            git commit -m "Esemény-naptár frissítése (fórum, automatikus)"
+            git commit -m "Fórum-adatok frissítése (eseménynaptár, patchnotes) – automatikus"
             git pull --rebase --autostash origin main || true
             if git push; then
-              echo "A fórum-naptár változott – visszacommitolva." >> "$GITHUB_STEP_SUMMARY"
+              echo "A fórum-adatok változtak – visszacommitolva." >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "A naptár commitja elkészült, de a push nem sikerült – a következő futás újrapróbálja." >> "$GITHUB_STEP_SUMMARY"
+              echo "A commit elkészült, de a push nem sikerült – a következő futás újrapróbálja." >> "$GITHUB_STEP_SUMMARY"
             fi
           else
-            echo "A fórum-naptár nem változott." >> "$GITHUB_STEP_SUMMARY"
+            echo "A fórum-adatok nem változtak." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Build with Astro (Starlight + Pagefind)

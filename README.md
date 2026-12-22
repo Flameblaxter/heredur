@@ -462,8 +462,10 @@ Ha új havi bejelentés jelenik meg a fórumon, vagy frissül a játék kliens, 
 adatbázisai és eseményoldalai egy lépésben frissíthetők:
 
 ```powershell
-python tools/refresh_site.py                  # fórum + játék (ha van kliens) + jelentés
-python tools/refresh_site.py --forum          # csak a fórum-naptár (gyors, kliens nélkül is)
+python tools/refresh_site.py                  # fórum (naptár + patchnotes) + játék (ha van kliens) + jelentés
+python tools/refresh_site.py --forum          # csak a fórum-adatok (gyors, kliens nélkül is)
+python tools/refresh_site.py --patchnotes     # csak a fórum-frissítések (patchnotes) frissítése
+python tools/refresh_site.py --skip-patchnotes
 python tools/refresh_site.py --game           # csak a játék kliens adatai
 python tools/refresh_site.py --build          # + npm run build ellenőrzés
 python tools/refresh_site.py --commit --push  # + git commit és push (a publikáláshoz)
@@ -487,6 +489,48 @@ python tools/refresh_site.py --source "C:\Users\...\Temp\DSOClient"
   frissítése helyi futtatást igényel (`refresh_site.py`), utána a push indítja a deployt.
 - A játék kliens verziója (`release261.240`, build, architektúra, adat-azonosító) a
   frissítéskor a `public/data/kliens.json`-ba kerül, és a lábléc jogi részében jelenik meg.
+
+### Fórum-frissítések (Patchnotes és karbantartások)
+
+A hivatalos fórum „Patch Notes and Maintenance” szekciójából
+(<https://board-en.drakensang.com/forums/patchnotes-and-maintenance.119/>) az utolsó
+**3 év** bejegyzései kerülnek a **Frissítések** gyűjteménybe, magyar fordítással.
+
+```powershell
+python tools/fetch_patch_notes.py        # letöltés -> public/data/frissitesek/forum.json
+python tools/translate_patch_notes.py    # fordítás -> public/data/frissitesek/translations.json
+python tools/build_patch_pages.py        # oldalak -> src/content/docs/frissitesek/<slug>.md
+```
+
+- **Letöltés (`fetch_patch_notes.py`):** a szekció összes témájából kiválasztja az utolsó
+  3 év (vagy `--since ÉÉÉÉ-HH-NN`) bejegyzéseit (patchnotes, kiadások, tartalmi frissítések,
+  karbantartások), az első bejegyzést Markdownná alakítja (bekezdések, listák, linkek,
+  képek), és eltárolja a `forum.json`-ba (`slug`, `title`, `date`, `kind`, `version`,
+  `url`, `body`).
+- **Fordítás (`translate_patch_notes.py`):** a szöveget a Google fordító nyilvános (gtx)
+  végpontjával fordítja magyarra, de előtte a játék saját szókincséből származó
+  kifejezéseket **helyőrzőkre** cseréli, majd a fordítás után a **kanonikus magyar**
+  megfelelőket teszi vissza. A szótár forrásai: a tárgyadatbázis és a többi generált
+  adatbázis `nameEn` → `name` párjai (kb. 8 700 név), a kliens nyelvi fájljainak
+  angol–magyar szövegpárjai (több szóból álló kifejezések), valamint egy kézi
+  kiegészítő lista (`EXTRA_TERMS`: pl. *Shadow of the Immortals* → „A halhatatlanok
+  árnyéka”, *Grayshade* → „Szürkeárny”, *Whispering Vale* → „Suttogó-völgy”,
+  *Ashen Plains* → „Hamusíkság”, *Shadow Corruption* → „Árnyrontás”, *Crafting* stb.).
+  A fordítások a `translations.json`-ban tárolódnak, így a következő futás csak az új
+  bejegyzéseket fordítja (`--force` mindet újra, `--only <slug>` egyet).
+- **Oldalak (`build_patch_pages.py`):** bejegyzésenként egy `.md` oldal a
+  `src/content/docs/frissitesek/` mappában (`title`, `description`, `datum`, `verzio`,
+  `cimkek`: frissites + forum + típus, `tipus: frissites`, `forras` = fórum-URL,
+  `generated: true`, `sidebar: hidden: true`), a törzsben a magyar fordítás, a végén a
+  fórum-link. Ha egy bejegyzéshez még nincs fordítás, az angol szöveg jelenik meg
+  figyelmeztetéssel. A kézi oldalakat (pl. `2026-decemberi-frissites.md`) nem érinti.
+- **A Frissítések lista** (`frissitesek/index.mdx`, `CollectionList`) a `datum` szerint
+  csökkenő sorrendben jeleníti meg a bejegyzéseket.
+- **Automatizálás:** a napi deploy workflow a fórum-naptár mellett a patchnotes
+  bejegyzéseket is letölti, lefordítja és legenerálja az oldalakat, majd ha bármi
+  változott (`calendar.json`, `public/data/frissitesek/`, `src/content/docs/frissitesek/`),
+  visszacommitolja és publikálja az oldalt. Az új bejegyzés tehát külön munka nélkül
+  megjelenik (angol szöveggel is, ha a fordítás épp nem elérhető).
 
 ## Licenc
 

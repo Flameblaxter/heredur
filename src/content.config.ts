@@ -85,6 +85,8 @@ export const collections = {
         jatekId: textString,
         /** Ikon útvonala a public mappából, pl. /media/ikonok/... */
         ikon: textString,
+        /** Külső forrás URL (pl. fórum-bejegyzés a Frissítéseknél) */
+        forras: textString,
         /** Alternatív nevek, amikre a [[wikilink]] hivatkozhat */
         aliasok: z.array(z.string()).optional(),
         /** Szerkesztési állapot */
