@@ -192,8 +192,10 @@ def main() -> int:
     written = extract_client_data.extract(source, CACHE_DIR, list(extract_client_data.DEFAULT_PATTERNS))
     print(f"  {len(written)} fájl kinyerve ({time.time() - step:.1f} s)")
     client_info = extract_client_data.write_client_version(source)
-    if client_info["label"]:
-        print(f"  kliens verzió: {client_info['label']} (adat-azonosító: {client_info['root'][:8]}…)")
+    if client_info.get("release") or client_info.get("label"):
+        shown = client_info.get("release") or client_info.get("label")
+        extra = f" ({client_info['arch']} · {client_info['build']})" if client_info.get("build") else ""
+        print(f"  kliens verzió: {shown}{extra} (adat-azonosító: {client_info['root'][:8]}…)")
 
     print("\n[2/3] Tárgyadatbázis, kasztadatok és világ-adatbázisok építése…")
     step = time.time()

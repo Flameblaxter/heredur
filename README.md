@@ -317,11 +317,16 @@ python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json 
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
 ```
 
-A kliens verziója: az `extract_client_data.py` a kliens `dlcache/manifest2.xml` fájljából
-(`version`, pl. `131` → **1.131**) és a `dlcache/__root.txt` adat-azonosítójából kiírja a
-`public/data/kliens.json` fájlt; ezt a lábléc jogi nyilatkozata (`Footer.astro`) jeleníti meg
-(„A játékadatok a Drakensang Online kliens 1.131 verziójából származnak…”). A
-`tools/update_item_database.py` a frissítéskor ezt is újraírja.
+A kliens verziója: az `extract_client_data.py` a kliens futtatható fájljából
+(`dlcache/dro_client64.exe`, ill. `dro_client.exe`) olvassa ki a játékban is látható
+release-verziót (`release261_240` → **release261.240**), a mellette lévő build-dátumot
+(`Dec 16 2026 12:33:49` → **2026-12-16 12:33**) és az architektúrát (`64-bit`); emellett a
+launcher `dlcache/manifest2.xml` build-számát (`131` → 1.131) és a `dlcache/__root.txt`
+adat-azonosítóját. Mindez a `public/data/kliens.json` fájlba kerül, és a lábléc jogi
+nyilatkozata (`Footer.astro`) jeleníti meg:
+„A játékadatok a Drakensang Online kliens **release261.240** verziójából származnak
+(64-bit · 2026-12-16 12:33 · adat-azonosító: 4312d8db).”
+A `tools/update_item_database.py` a frissítéskor ezt is újraírja.
 
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
 - `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).

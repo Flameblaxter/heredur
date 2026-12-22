@@ -92,16 +92,64 @@ def extract(source: str, out_dir: str, patterns: list[str]) -> list[str]:
     return written
 
 
-def client_version(source: str) -> dict:
-    """A kliens verziója és adat-azonosítója a launcher manifestjéből.
+MONTH_ABBR = {
+    "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05", "Jun": "06",
+    "Jul": "07", "Aug": "08", "Sep": "09", "Oct": "10", "Nov": "11", "Dec": "12",
+}
 
-    A `dlcache/manifest2.xml` `version` attribútuma a kliens build-száma
-    (pl. 131 -> 1.131), a `dlcache/__root.txt` pedig a letöltött adatcsomag
-    azonosítója (ugyanez szerepel a `__toc._<hash>` fájl nevében is).
+
+def client_exe_version(source: str) -> dict:
+    """A kliens futtatható fájljából: release-verzió, build-dátum, architektúra.
+
+    A játék a saját verzióját a kliens programba égetett szövegekből állítja össze,
+    pl. „(release261.240 64-bit) 2026-12-16 12:33”: a `release261_240` token és a
+    mellette lévő `__DATE__`/`__TIME__` szöveg („Dec 16 2026 12:33:49”).
+    """
+    dlcache = os.path.join(source, "dlcache")
+    for name, arch in (("dro_client64.exe", "64-bit"), ("dro_client.exe", "32-bit")):
+        path = os.path.join(dlcache, name)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        release = re.search(rb"release\d+[._]\d+", data)
+        if not release:
+            continue
+        label = release.group(0).decode("ascii", "ignore").replace("_", ".")
+        marker = data.find(b"Drakensang Online Client")
+        dates = [
+            (match.start(), match.group(0).decode("ascii", "ignore"))
+            for match in re.finditer(rb"[A-Z][a-z]{2} [ \d]\d \d{4} \d{2}:\d{2}:\d{2}", data)
+        ]
+        build = ""
+        if dates:
+            anchor = marker if marker >= 0 else release.start()
+            _pos, raw = min(dates, key=lambda item: abs(item[0] - anchor))
+            month, day, year, clock = raw.split()
+            build = f"{year}-{MONTH_ABBR.get(month, '01')}-{int(day):02d} {clock[:5]}"
+        return {"release": label, "build": build, "arch": arch}
+    return {}
+
+
+def client_version(source: str) -> dict:
+    """A kliens verziója és adat-azonosítója.
+
+    - `release` / `build` / `arch`: a kliens programba égetett release-verzió
+      (pl. `release261.240`, `2026-12-16 12:33`, `64-bit`) – ez látszik a játékban is;
+    - `version` / `label`: a launcher manifestjének build-száma (`dlcache/manifest2.xml`,
+      pl. 131 -> 1.131);
+    - `root`: a letöltött adatcsomag azonosítója (`dlcache/__root.txt`, ugyanez van a
+      `__toc._<hash>` fájl nevében is).
     """
     info = {
         "version": "",
         "label": "",
+        "release": "",
+        "build": "",
+        "arch": "",
         "root": "",
         "extracted": dt.date.today().isoformat(),
         "source": "Drakensang Online kliens",
@@ -123,6 +171,7 @@ def client_version(source: str) -> dict:
                 info["root"] = fh.read().strip()
         except OSError:
             pass
+    info.update(client_exe_version(source))
     return info
 
 
@@ -165,8 +214,10 @@ def main() -> int:
     print(f"{len(written)} fájl -> {os.path.abspath(args.out)}")
 
     info = write_client_version(source)
-    if info["label"]:
-        print(f"kliens verzió: {info['label']} (adat-azonosító: {info['root'][:8]}…) -> {CLIENT_INFO_PATH}")
+    if info.get("release") or info.get("label"):
+        shown = info.get("release") or info.get("label")
+        extra = f" ({info['arch']} · {info['build']})" if info.get("build") else ""
+        print(f"kliens verzió: {shown}{extra} (adat-azonosító: {info['root'][:8]}…) -> {CLIENT_INFO_PATH}")
     return 0
 
 

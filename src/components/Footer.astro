@@ -9,7 +9,14 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // A kliens verziója, amelyből az adatbázisok készültek (extract_client_data.py írja).
-let client: { version?: string; label?: string; root?: string } = {};
+let client: {
+  version?: string;
+  label?: string;
+  release?: string;
+  build?: string;
+  arch?: string;
+  root?: string;
+} = {};
 try {
   client = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'kliens.json'), 'utf8'),
@@ -33,17 +40,12 @@ try {
     vagy eltávolítjuk.
   </p>
   {
-    client.label && (
+    (client.release || client.label) && (
       <p class="dso-disclaimer__version">
-        A játékadatok a Drakensang Online kliens <strong>{client.label}</strong> verziójából
-        származnak
-        {client.root && (
-          <>
-            {' '}(build {client.version} · adat-azonosító:{' '}
-            <code>{client.root.slice(0, 8)}</code>).
-          </>
-        )}
-        {!client.root && '.'}
+        A játékadatok a Drakensang Online kliens{' '}
+        <strong>{client.release || client.label}</strong> verziójából származnak
+        {client.release && client.build && <> ({client.arch} · {client.build})</>}
+        {client.root && <> · adat-azonosító: <code>{client.root.slice(0, 8)}</code></>}.
       </p>
     )
   }
