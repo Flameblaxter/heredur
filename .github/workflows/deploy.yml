@@ -29,8 +29,6 @@ jobs:
           fetch-depth: 0
 
       - name: Fórum-naptár frissítése
-        # Ha a fórum elérhetetlen vagy változott a szerkezete, a build a korábbi naptárral fut tovább.
-        continue-on-error: true
         run: |
           python3 tools/fetch_event_calendar.py
           echo "Fórum-naptár: letöltve." >> "$GITHUB_STEP_SUMMARY"
