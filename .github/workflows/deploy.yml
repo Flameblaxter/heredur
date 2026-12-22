@@ -24,22 +24,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # A naptár visszacommitolásához (pull --rebase + push) kell a teljes előzmény.
+          fetch-depth: 0
 
       - name: Fórum-naptár frissítése
         # Ha a fórum elérhetetlen vagy változott a szerkezete, a build a korábbi naptárral fut tovább.
         continue-on-error: true
-        run: python3 tools/fetch_event_calendar.py
+        run: |
+          python3 tools/fetch_event_calendar.py
+          echo "Fórum-naptár: letöltve." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Naptár változásának commitolása
+        # A push hibája ne akadályozza a buildet és a publikálást.
+        continue-on-error: true
         run: |
           if ! git diff --quiet -- public/data/esemenyek/calendar.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add public/data/esemenyek/calendar.json
             git commit -m "Esemény-naptár frissítése (fórum, automatikus)"
-            git push
+            git pull --rebase --autostash origin main || true
+            if git push; then
+              echo "A fórum-naptár változott – visszacommitolva." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "A naptár commitja elkészült, de a push nem sikerült – a következő futás újrapróbálja." >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
-            echo "A fórum-naptár nem változott."
+            echo "A fórum-naptár nem változott." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Build with Astro (Starlight + Pagefind)
