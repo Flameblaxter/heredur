@@ -1,0 +1,402 @@
+﻿---
+/**
+ * Kezdőlap: valós adatokból épülő áttekintés.
+ *
+ *  - „Most fut” – a fórum-naptár szerint éppen futó események (bannerrel, időponttal);
+ *  - Adatbázisok – elemek száma és gyors linkek (tárgyak, szörnyek, küldetések…);
+ *  - Kasztok – az öt játszható kaszt ikonnal, szereppel;
+ *  - Friss – legfrissebb hírek és frissítések;
+ *  - Aktív bónuszkódok és kezdő lépések.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
+import { Icon } from '@astrojs/starlight/components';
+import { formatRange, getLiveFamilies, loadPages } from '../lib/event-calendar.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataDir = path.join(process.cwd(), 'public', 'data');
+
+function readJson(relative: string, fallback: any) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dataDir, relative), 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+const numberFormat = new Intl.NumberFormat('hu-HU');
+const formatNumber = (value: number) => numberFormat.format(Number(value) || 0);
+
+// --- Adatbázisok ---------------------------------------------------------
+const DB_CARDS = [
+  {
+    slug: 'targyadatbazis',
+    file: 'targyadatbazis/index.json',
+    title: 'Tárgyadatbázis',
+    icon: 'star',
+    desc: 'Tárgyak ikonnal, ritkasággal és leírással',
+  },
+  {
+    slug: 'szornyek',
+    file: 'szornyek/index.json',
+    title: 'Szörnyek',
+    icon: 'puzzle',
+    desc: 'Rangok, ellenállások és képességek',
+  },
+  {
+    slug: 'kuldetesek',
+    file: 'kuldetesek/index.json',
+    title: 'Küldetések',
+    icon: 'notes',
+    desc: 'Küldetésszövegek és célok',
+  },
+  {
+    slug: 'receptek',
+    file: 'receptek/index.json',
+    title: 'Kézműves receptek',
+    icon: 'setting',
+    desc: 'Összetevők és eredmények',
+  },
+  {
+    slug: 'teljesitmenyek',
+    file: 'teljesitmenyek/index.json',
+    title: 'Teljesítmények',
+    icon: 'approve-check',
+    desc: 'Pontok, célok, jutalom-titulusok',
+  },
+  {
+    slug: 'npck',
+    file: 'npck/index.json',
+    title: 'NPC-k',
+    icon: 'comment',
+    desc: 'Szerep és helyszín szerint',
+  },
+  {
+    slug: 'szettek',
+    file: 'szettek/index.json',
+    title: 'Szettek',
+    icon: 'list-format',
+    desc: 'Darabok és szett-bónuszok',
+  },
+  {
+    slug: 'terkep-kazamata',
+    file: 'teruletek/index.json',
+    title: 'Térképek és kazamaták',
+    icon: 'open-book',
+    desc: 'Térképek, fejezetek, szintek',
+  },
+];
+
+const databases = DB_CARDS.map((card) => ({
+  ...card,
+  total: Number(readJson(card.file, {}).total ?? 0),
+}));
+
+// --- Éppen futó események ------------------------------------------------
+const families: any[] = readJson('esemenyek/families.json', { families: [] }).families ?? [];
+const familyByKey = new Map(families.map((family: any) => [family.key, family]));
+const pages = loadPages();
+const pageByFamily = new Map<string, { slug: string; title: string }>();
+for (const [slug, meta] of Object.entries(pages)) {
+  if (meta?.family) pageByFamily.set(meta.family, { slug, title: meta.title || slug });
+}
+
+const live = getLiveFamilies(new Date())
+  .filter((timing) => pageByFamily.has(timing.key))
+  .sort((a, b) => a.current.start.localeCompare(b.current.start))
+  .map((timing) => {
+    const page = pageByFamily.get(timing.key)!;
+    const family = familyByKey.get(timing.key);
+    return {
+      title: page.title,
+      href: `${base}/eventek/${page.slug}/`,
+      media: (family?.banner || family?.icon || '') as string,
+      range: formatRange(timing.current),
+    };
+  });
+
+// --- Kasztok, hírek, frissítések, bónuszkódok ----------------------------
+const allDocs = await getCollection('docs');
+const byDate = (a: any, b: any) =>
+  String(b.data.datum ?? '').localeCompare(String(a.data.datum ?? '')) ||
+  String(a.data.title).localeCompare(String(b.data.title), 'hu');
+
+const CLASS_ORDER = ['warrior', 'ranger', 'mage', 'dwarf', 'necro'];
+const classes = allDocs
+  .filter((entry) => entry.id.startsWith('kasztok/') && !entry.id.endsWith('/index'))
+  .map((entry) => {
+    const data: any = entry.data;
+    const classId = String(data.kasztId ?? '');
+    const record = readJson(`kasztok/${classId}.json`, {});
+    const icon = record?.skills?.[0]?.icon ?? '';
+    return {
+      href: `${base}/${entry.id}/`,
+      name: data.title as string,
+      role: String(data.szerep ?? ''),
+      icon: icon ? `${base}/media/icons/${icon}.webp` : '',
+      order: CLASS_ORDER.indexOf(classId),
+    };
+  })
+  .sort((a, b) => (a.order < 0 ? 99 : a.order) - (b.order < 0 ? 99 : b.order));
+
+const news = allDocs
+  .filter((entry) => entry.id.startsWith('hirek/') && !entry.id.endsWith('/index'))
+  .sort(byDate)
+  .slice(0, 3);
+
+const updates = allDocs
+  .filter((entry) => entry.id.startsWith('frissitesek/') && !entry.id.endsWith('/index'))
+  .sort(byDate)
+  .slice(0, 3);
+
+const today = new Date().toISOString().slice(0, 10);
+const codes = allDocs
+  .filter((entry) => entry.id.startsWith('bonuszkodok/') && !entry.id.endsWith('/index'))
+  .map((entry) => {
+    const data: any = entry.data;
+    return {
+      href: `${base}/${entry.id}/`,
+      title: data.title as string,
+      code: String(data.kod ?? ''),
+      reward: String(data.jutalom ?? ''),
+      validUntil: String(data.ervenyes ?? ''),
+    };
+  })
+  .filter((item) => item.code && (!item.validUntil || item.validUntil >= today))
+  .slice(0, 3);
+
+const quickLinks = [
+  {
+    href: `${base}/hasznos-informaciok/kezdo-utmutato/`,
+    title: 'Kezdő útmutató',
+    desc: 'Első lépések a játékban',
+    icon: 'rocket',
+  },
+  {
+    href: `${base}/hasznos-informaciok/gyik/`,
+    title: 'Gyakori kérdések',
+    desc: 'Válaszok a leggyakoribb kérdésekre',
+    icon: 'question-circle',
+  },
+  {
+    href: `${base}/wiki/heredur/`,
+    title: 'Heredúr wiki',
+    desc: 'A világ és a történet háttere',
+    icon: 'open-book',
+  },
+];
+---
+
+<div class="dso-home not-content">
+  {
+    live.length > 0 && (
+      <section class="dso-home__section">
+        <div class="dso-home__head">
+          <h2 class="dso-home__title">
+            <span class="dso-event__live-dot" aria-hidden="true" />
+            Most fut
+          </h2>
+          <a class="dso-home__more" href={`${base}/eventek/`}>
+            Összes esemény →
+          </a>
+        </div>
+        <ul class="dso-home__live">
+          {live.map((event) => (
+            <li>
+              <a class="dso-home__live-card" href={event.href}>
+                {event.media ? (
+                  <img
+                    class="dso-home__live-media"
+                    src={`${base}/media/icons/${event.media}.webp`}
+                    alt=""
+                    width="56"
+                    height="56"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="dso-home__live-media dso-home__live-media--fallback" aria-hidden="true">
+                    {event.title.slice(0, 1)}
+                  </span>
+                )}
+                <span class="dso-home__live-body">
+                  <span class="dso-home__live-name">{event.title}</span>
+                  <span class="dso-home__live-when">
+                    {event.range} <span class="dso-home__muted">(CET)</span>
+                  </span>
+                </span>
+                <span class="dso-home__live-badge">most fut</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="dso-home__section">
+    <div class="dso-home__head">
+      <h2 class="dso-home__title">Adatbázisok</h2>
+      <span class="dso-home__hint">a játék klienséből generálva</span>
+    </div>
+    <ul class="dso-home__dbs">
+      {databases.map((db) => (
+        <li>
+          <a class="dso-home__db" href={`${base}/${db.slug}/`}>
+            <span class="dso-home__db-top">
+              <span class="dso-home__db-icon">
+                <Icon name={db.icon as any} />
+              </span>
+              <span class="dso-home__db-count">{formatNumber(db.total)}</span>
+            </span>
+            <span class="dso-home__db-name">{db.title}</span>
+            <span class="dso-home__db-desc">{db.desc}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="dso-home__section">
+    <div class="dso-home__head">
+      <h2 class="dso-home__title">Kasztok</h2>
+      <a class="dso-home__more" href={`${base}/kasztok/`}>
+        Részletek →
+      </a>
+    </div>
+    <ul class="dso-home__classes">
+      {classes.map((item) => (
+        <li>
+          <a class="dso-home__class" href={item.href}>
+            {item.icon && (
+              <img
+                class="dso-home__class-icon"
+                src={item.icon}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+              />
+            )}
+            <span class="dso-home__class-name">{item.name}</span>
+            {item.role && <span class="dso-home__class-role">{item.role}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+
+  <div class="dso-home__columns">
+    <section class="dso-home__section dso-home__panel">
+      <div class="dso-home__head">
+        <h2 class="dso-home__title">Legfrissebb hírek</h2>
+        <a class="dso-home__more" href={`${base}/hirek/`}>
+          Összes →
+        </a>
+      </div>
+      {
+        news.length > 0 ? (
+          <ul class="dso-home__list">
+            {news.map((entry) => (
+              <li>
+                <a class="dso-home__list-link" href={`${base}/${entry.id}/`}>
+                  {entry.data.title}
+                </a>
+                {entry.data.datum && <span class="dso-home__list-date">{entry.data.datum}</span>}
+                {entry.data.description && (
+                  <p class="dso-home__list-desc">{entry.data.description}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="dso-home__empty">Még nincsenek hírek.</p>
+        )
+      }
+    </section>
+
+    <section class="dso-home__section dso-home__panel">
+      <div class="dso-home__head">
+        <h2 class="dso-home__title">Frissítések</h2>
+        <a class="dso-home__more" href={`${base}/frissitesek/`}>
+          Összes →
+        </a>
+      </div>
+      {
+        updates.length > 0 ? (
+          <ul class="dso-home__list">
+            {updates.map((entry) => (
+              <li>
+                <a class="dso-home__list-link" href={`${base}/${entry.id}/`}>
+                  {entry.data.title}
+                </a>
+                {entry.data.datum && <span class="dso-home__list-date">{entry.data.datum}</span>}
+                {entry.data.description && (
+                  <p class="dso-home__list-desc">{entry.data.description}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="dso-home__empty">Még nincsenek frissítések.</p>
+        )
+      }
+    </section>
+  </div>
+
+  {
+    codes.length > 0 && (
+      <section class="dso-home__section">
+        <div class="dso-home__head">
+          <h2 class="dso-home__title">Aktív bónuszkód</h2>
+          <a class="dso-home__more" href={`${base}/bonuszkodok/`}>
+            Összes →
+          </a>
+        </div>
+        <ul class="dso-home__codes">
+          {codes.map((item) => (
+            <li>
+              <a class="dso-home__code" href={item.href}>
+                <span class="dso-home__code-value">{item.code}</span>
+                <span class="dso-home__code-meta">
+                  {item.reward && <span>{item.reward}</span>}
+                  {item.validUntil && (
+                    <span class="dso-home__muted">Érvényes: {item.validUntil}</span>
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="dso-home__section">
+    <div class="dso-home__head">
+      <h2 class="dso-home__title">Kezdő lépések</h2>
+    </div>
+    <ul class="dso-home__quick">
+      {quickLinks.map((link) => (
+        <li>
+          <a class="dso-home__quick-link" href={link.href}>
+            <span class="dso-home__quick-icon">
+              <Icon name={link.icon as any} />
+            </span>
+            <span>
+              <span class="dso-home__quick-title">{link.title}</span>
+              <span class="dso-home__quick-desc">{link.desc}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="dso-home__note">
+    Nem hivatalos rajongói oldal a magyar Drakensang Online közösségnek – az adatbázisok a
+    játék klienséből generálódnak, a leírásokat és az útmutatókat a szerkesztők írják.
+  </p>
+</div>
+

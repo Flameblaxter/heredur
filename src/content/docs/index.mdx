@@ -5,82 +5,21 @@ template: splash
 hero:
   tagline: Wiki, útmutatók és adatbázis a Drakensang Online magyar közösségének – sárkánybőrbe kötve.
   actions:
-    - text: Hírek
-      link: /hirek/
-      icon: open-book
+    - text: Tárgyadatbázis
+      link: /targyadatbazis/
+      icon: database
       variant: primary
+    - text: Eventek
+      link: /eventek/
+      icon: clock
+      variant: secondary
     - text: Kezdő útmutató
       link: /hasznos-informaciok/kezdo-utmutato/
       icon: rocket
       variant: secondary
 ---
 
-import { CardGrid } from '@astrojs/starlight/components';
-import LinkCard from '../../components/LinkCard.astro';
+import HomePage from '../../components/HomePage.astro';
 
-## Üdv a Heredúron!
+<HomePage />
 
-Ez a honlap a **Drakensang Online** magyar közösségének készül: hírek, frissítések,
-bónuszkódok, küldetések és tárgyadatbázis egy helyen – az eredeti játék aranybarna, sötét
-hangulatában. A szócikkekben a `[[Heredúr]]` vagy a `[[Tárgyadatbázis]]` formájú
-hivatkozások automatikusan linkké válnak, így az anyag könnyen átjárható.
-
-<CardGrid>
-  <LinkCard
-    title="Hírek"
-    href="/hirek/"
-    description="Az oldal és a magyar közösség hírei, legfrissebb elöl."
-  />
-  <LinkCard
-    title="Frissítések"
-    href="/frissitesek/"
-    description="A játék frissítései, javításai és változáslistái."
-  />
-  <LinkCard
-    title="Bónuszkódok"
-    href="/bonuszkodok/"
-    description="Aktív és lejárt bónuszkódok, a hozzájuk tartozó jutalmakkal."
-  />
-  <LinkCard
-    title="Eventek"
-    href="/eventek/"
-    description="Események, fesztiválok és időszakos programok."
-  />
-  <LinkCard
-    title="Küldetések"
-    href="/kuldetesek/"
-    description="Küldetések szinttel, helyszínnel és jutalmakkal."
-  />
-  <LinkCard
-    title="Hasznos információk"
-    href="/hasznos-informaciok/"
-    description="Útmutatók, tippek és gyakori kérdések."
-  />
-  <LinkCard
-    title="Kasztok"
-    href="/kasztok/"
-    description="Játszható kasztok: szerep, játékstílus és kezdő tippek."
-  />
-  <LinkCard
-    title="Térképek és Kazamaták"
-    href="/terkep-kazamata/"
-    description="Térképek, kazamaták, szintek és jutalmak."
-  />
-  <LinkCard
-    title="Tárgyadatbázis"
-    href="/targyadatbazis/"
-    description="Tárgyak ritkasággal, statokkal és beszerzési hellyel."
-  />
-</CardGrid>
-
-## Mi ez az oldal?
-
-- **Nem hivatalos rajongói oldal** – a magyar közösségért készül, a jogtulajdonos és a játék
-  iránti tiszteletből.
-- **Közösségi tudásbázis** – szócikkek, útmutatók, tárgy- és küldetésleírások.
-- **Könnyen szerkeszthető** – a tartalom a `/admin` alatt, böngészőből, vizuálisan szerkeszthető.
-
-:::note
-Ez az oldal még csak az **első minta**: a szerkezet, a hangulat és a szerkesztési folyamat
-bemutatására készült. A részletes tartalom és az adatbázis fokozatosan kerül be.
-:::

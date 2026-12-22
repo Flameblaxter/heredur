@@ -58,9 +58,11 @@ if (hero?.actions) {
       linear-gradient(180deg, rgba(13, 9, 5, 0.85) 0%, rgba(13, 9, 5, 0.35) 40%, rgba(18, 14, 9, 0.96) 100%);
   }
   .dso-hero :global(.hero) {
-    padding-block: clamp(2rem, calc(1rem + 8vmin), 6rem);
+    padding-block: clamp(1.5rem, calc(0.75rem + 4.5vmin), 4rem);
   }
   .dso-hero :global(h1) {
+    font-size: clamp(2rem, 1.1rem + 3.4vw, 3.4rem);
+    line-height: 1.08;
     font-family: var(--dso-font-display);
     font-weight: 700;
     letter-spacing: 0.02em;

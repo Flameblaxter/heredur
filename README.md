@@ -118,17 +118,25 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
 | `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők | `.mdx` |
-| `index.mdx` | kezdőlap (hero + 9 gyűjteménykártya) | – |
+| `index.mdx` | kezdőlap (hero + `HomePage.astro`: futó események, adatbázisok, kasztok, hírek) | – |
 
 Az oldalsávon a kliensből generált adatbázisok egyetlen **Adatbázisok** fül alatt,
 közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis,
 Szörnyek, NPC-k, Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták,
 Küldetések.
 
+A **kezdőlap** (`src/components/HomePage.astro`) valós adatokból épül: a fórum-naptár
+szerint éppen futó események (bannerrel, időponttal), az adatbázisok elemszámai és
+gyorslinkjei, a kasztok ikonnal/szereppel, a legfrissebb hírek és frissítések, az aktív
+bónuszkódok, valamint a kezdő lépések. A hero gombjai a Tárgyadatbázisra, az Eventekre és a
+Kezdő útmutatóra mutatnak.
+
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Infobox, YouTube, LinkCard,
-CollectionList), `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`),
-`src/styles/custom.css` (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek),
-`tools/` (Python scriptek a kliens assetjeihez).
+CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ClassTemplate,
+MarkdownContent), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`), `src/plugins/`
+(`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css` (DSO-téma),
+`public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python scriptek a kliens
+assetjeihez).
 
 ## Wiki-hivatkozások
 
