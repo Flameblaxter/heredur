@@ -317,6 +317,12 @@ python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json 
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
 ```
 
+A kliens verziója: az `extract_client_data.py` a kliens `dlcache/manifest2.xml` fájljából
+(`version`, pl. `131` → **1.131**) és a `dlcache/__root.txt` adat-azonosítójából kiírja a
+`public/data/kliens.json` fájlt; ezt a lábléc jogi nyilatkozata (`Footer.astro`) jeleníti meg
+(„A játékadatok a Drakensang Online kliens 1.131 verziójából származnak…”). A
+`tools/update_item_database.py` a frissítéskor ezt is újraírja.
+
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
 - `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).
 - A `tools/update_item_database.py` játékfrissítésnél ezeket is újraépíti.
@@ -347,11 +353,16 @@ azonosító → régi esemény). A visszamenőleges időrendhez az évszám és 
 a szezon (hónap) adja a `sorrend` értéket; a teljesítmény-kategórián (`ACCA`) osztozó
 események átveszik egymás évszámát.
 
-A **Tél ünnepe** (`tel-unnepe`) külön szabály: a karácsonyi események (a fő esemény
-`christmas_2012`, a Kranparusz-kihívások, a téli ajánlat) egy közös családot alkotnak, és a
-régi azonosítójuk ellenére is aktuálisak (minden évben megismétlődnek). A családhoz a kézi
-oldal (`teli-fesztival.md`, `eventId: christmas_2012`) tartozik; a kliens-adatokat és a kézi
-tartalmat ugyanaz az oldal jeleníti meg.
+A **Tél ünnepe** (`tel-unnepe`) külön szabály: a fő esemény (`christmas_2012`, a téli
+ajánlattal és az ajándék-sorokkal) egy család, a **mini eseményei** – a *Kranparusz
+rémségei* 1/3, 2/3, 3/3 (`e_chr_2015_challenge_01…03`) és a *Fagyott mező*
+(`e_chr_2015_challenge_04`) – külön oldalt kapnak, `parent: tel-unnepe` jelöléssel. A régi
+azonosítójuk ellenére is aktuálisak (minden évben megismétlődnek). A fő eseményhez a kézi
+oldal tartozik (`teli-fesztival.md`, `eventId: christmas_2012`); annak „Mini események”
+szakasza a négy rész kártyáját mutatja saját időponttal és állapottal (most fut / következő /
+várható), a mini esemény oldalán pedig a „Része” sor linkel vissza a Tél ünepére. A fórum
+naptárában a részek külön családként szerepelnek (`Kranparus' Terror 1/3` → 1/3 stb.),
+ezért a jelenleg futó rész az oldalsávban és a kezdőlapon is „most fut” kiemelést kap.
 
 **Generált és kézi tartalom ugyanazon az oldalon.** Az eseményoldalak kétfélék:
 

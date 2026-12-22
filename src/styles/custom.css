@@ -2427,3 +2427,57 @@ nav.sidebar a[data-live][aria-current='page'] {
 }
 
 
+
+/* Esemény mini eseményei (pl. a Tél ünnepe részei: Kranparusz rémségei, Fagyott mező) */
+.dso-event__mini {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.5rem;
+}
+.dso-event__mini li {
+  display: flex;
+}
+.dso-event__mini-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 3px solid var(--dso-bronze);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.7);
+  color: var(--dso-text);
+  text-decoration: none;
+}
+.dso-event__mini-link:hover {
+  border-color: var(--dso-bronze);
+  border-inline-start-color: var(--dso-gold);
+  background: rgba(42, 33, 20, 0.9);
+}
+.dso-event__mini li.is-live .dso-event__mini-link {
+  border-color: #4f8f5f;
+  border-inline-start-color: #7bd88f;
+  background: linear-gradient(180deg, rgba(30, 52, 36, 0.85), rgba(20, 30, 20, 0.85));
+}
+.dso-event__mini-name {
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-sm);
+  line-height: 1.3;
+}
+.dso-event__mini-when {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-event__mini-when--live {
+  color: #a9e9b8;
+  font-weight: 600;
+}
+.dso-event__mini-when--upcoming {
+  color: var(--dso-gold-soft);
+}
+

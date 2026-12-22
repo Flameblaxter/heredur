@@ -616,9 +616,13 @@ def build_families(records: list[dict]) -> list[dict]:
         if not record.get("candidate"):
             continue
         if is_christmas_event(record):
-            # A Tél ünnepe minden eseménye (fő esemény, Kranparusz-kihívások, ajándékok)
-            # egy közös családba kerül.
-            grouped.setdefault(CHRISTMAS_FAMILY["key"], []).append(record)
+            # A Tél ünnepe fő eseménye (és a hozzá tartozó ajándékok, ajánlat) egy család;
+            # a mini események (Kranparusz rémségei 1–3/3, Fagyott mező) külön oldalt
+            # kapnak, a fő eseményhez kapcsolva (`parent: tel-unnepe`).
+            if record["id"].startswith("e_chr_2015_challenge"):
+                grouped.setdefault(fold_text(record["name"]), []).append(record)
+            else:
+                grouped.setdefault(CHRISTMAS_FAMILY["key"], []).append(record)
             continue
         grouped.setdefault(fold_text(record["name"]), []).append(record)
 
@@ -626,6 +630,9 @@ def build_families(records: list[dict]) -> list[dict]:
     for group_key, members in grouped.items():
         is_christmas = group_key == CHRISTMAS_FAMILY["key"]
         primary = max(members, key=record_score)
+        if not record_has_content(primary):
+            # Csak technikai sorok (pl. a Tél ünnepe 25 ajándék-pusztítása) – nincs oldal.
+            continue
         ordered = [primary] + sorted(
             (record for record in members if record is not primary),
             key=lambda record: (-record_score(record)[0], record["id"]),
@@ -649,36 +656,39 @@ def build_families(records: list[dict]) -> list[dict]:
                 for bit in (primary.get("categoryLabel", ""), level_label(primary.get("level")))
                 if bit
             )
-        families.append(
-            {
-                "key": key,
-                "name": CHRISTMAS_FAMILY["name"] if is_christmas else primary["name"],
-                "nameEn": (
-                    CHRISTMAS_FAMILY["nameEn"] if is_christmas else primary.get("nameEn", "")
-                ),
-                "primaryId": primary["id"],
-                "ids": [record["id"] for record in ordered],
-                "year": year,
-                "month": month,
-                "sorrend": year * 100 + month if year else month,
-                "category": primary.get("category", ""),
-                "categoryLabel": primary.get("categoryLabel", ""),
-                "level": primary.get("level", [0, 0]),
-                "icon": icon,
-                "banner": banner,
-                "summary": summary,
-                "counts": primary.get("counts", {}),
-                "variants": [
-                    {
-                        "id": record["id"],
-                        "level": record.get("level", [0, 0]),
-                        "year": record.get("year", 0),
-                        "counts": record.get("counts", {}),
-                    }
-                    for record in variant_records
-                ],
-            }
-        )
+        is_mini = is_christmas_event(primary) and not is_christmas
+        family_entry = {
+            "key": key,
+            "name": CHRISTMAS_FAMILY["name"] if is_christmas else primary["name"],
+            "nameEn": (
+                CHRISTMAS_FAMILY["nameEn"] if is_christmas else primary.get("nameEn", "")
+            ),
+            "primaryId": primary["id"],
+            "ids": [record["id"] for record in ordered],
+            "year": year,
+            "month": month,
+            "sorrend": year * 100 + month if year else month,
+            "category": primary.get("category", ""),
+            "categoryLabel": primary.get("categoryLabel", ""),
+            "level": primary.get("level", [0, 0]),
+            "icon": icon,
+            "banner": banner,
+            "summary": summary,
+            "counts": primary.get("counts", {}),
+            "variants": [
+                {
+                    "id": record["id"],
+                    "level": record.get("level", [0, 0]),
+                    "year": record.get("year", 0),
+                    "counts": record.get("counts", {}),
+                }
+                for record in variant_records
+            ],
+        }
+        if is_mini:
+            # A Tél ünnepe mini eseménye (pl. Kranparusz rémségei 1/3) – a fő eseményhez tartozik.
+            family_entry["parent"] = CHRISTMAS_FAMILY["key"]
+        families.append(family_entry)
     families.sort(key=lambda family: (-family["sorrend"], fold_text(family["name"])))
     return families
 

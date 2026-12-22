@@ -78,9 +78,18 @@ MANUAL_ALIASES = {
     "infested sewers of kingshill challenge": "kingshill-ferges-csatornai-merges-gazok",
 }
 
-# A Tél ünnepe (Winter Solstice) családnak nincs generált oldala – a kézi oldalhoz tartozik.
+# A Tél ünnepe (Winter Solstice) fő eseménye a kézi oldalhoz tartozik.
 MANUAL_TARGETS = [
     (r"winter solstice", "tel-unnepe"),
+]
+
+# A Tél ünnepe mini eseményei: a fórum-név -> kliens esemény-azonosító.
+# (A fórum a részeket „Kranparus' Terror 1/3”, „(1)” és „Frozen Field” alakban írja.)
+WINTER_PART_PATTERNS = [
+    (r"frozen\s*field", "e_chr_2015_challenge_04"),
+    (r"kranparus[^0-9]*1(?:\s*/\s*3|\b)", "e_chr_2015_challenge_01"),
+    (r"kranparus[^0-9]*2(?:\s*/\s*3|\b)", "e_chr_2015_challenge_02"),
+    (r"kranparus[^0-9]*3(?:\s*/\s*3|\b)", "e_chr_2015_challenge_03"),
 ]
 
 RANGE_RE = re.compile(
@@ -257,8 +266,33 @@ def load_families() -> list[dict]:
         return json.load(handle).get("families", [])
 
 
+def winter_solstice_part(name: str) -> str | None:
+    """Tél ünnepe név -> a mini esemény kliens-azonosítója (vagy a fő esemény kulcsa).
+
+    None, ha a név nem a Tél ünepéhez tartozik. A „(1)” / „1/3” alakú részeket a
+    nyers (zárójelet is tartalmazó) névből ismeri fel.
+    """
+    low = unicodedata.normalize("NFKD", str(name or ""))
+    low = "".join(char for char in low if not unicodedata.combining(char)).lower()
+    if "winter solstice" not in low:
+        return None
+    for pattern, event_id in WINTER_PART_PATTERNS:
+        if re.search(pattern, low):
+            return event_id
+    return "tel-unnepe"
+
+
 def match_family(name: str, families: list[dict]) -> str | None:
     """Fórum-eseménynév -> család kulcs (vagy None)."""
+    winter = winter_solstice_part(name)
+    if winter == "tel-unnepe":
+        return "tel-unnepe"
+    if winter:
+        for family in families:
+            if winter.lower() in {str(item).lower() for item in family.get("ids", [])}:
+                return family["key"]
+        return "tel-unnepe"
+
     key = normalize(name)
     if not key:
         return None

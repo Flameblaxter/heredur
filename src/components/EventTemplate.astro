@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderGameText } from '../lib/game-text.mjs';
-import { getTiming } from '../lib/event-calendar.mjs';
+import { getTiming, loadPages, timingSummary } from '../lib/event-calendar.mjs';
 import ItemCard from './ItemCard.astro';
 import EventTiming from './EventTiming.astro';
 
@@ -47,6 +47,28 @@ const variants: any[] = family?.variants ?? [];
 /** A fórum-bejelentésekből származó időpontok (calendar.json) az esemény családjához. */
 const timing = family ? getTiming(family.key) : null;
 const isLive = Boolean(timing?.current);
+
+// Oldal (slug) <- család megfeleltetés a belső hivatkozásokhoz (pages.json).
+const pagesMeta = loadPages();
+const pageByFamily = new Map<string, { slug: string; title: string }>();
+for (const [slug, meta] of Object.entries(pagesMeta)) {
+  if (meta?.family) pageByFamily.set(meta.family, { slug, title: meta.title || slug });
+}
+const familyByKey = new Map(allFamilies.map((entry: any) => [entry.key, entry]));
+
+/** A Tél ünnepe mini eseményei (parent: tel-unnepe) – a fő esemény oldalán jelennek meg. */
+const subEvents = family
+  ? allFamilies
+      .filter((entry: any) => entry.parent === family.key)
+      .map((entry: any) => ({
+        key: entry.key,
+        name: entry.name,
+        page: pageByFamily.get(entry.key) ?? null,
+        summary: timingSummary(getTiming(entry.key)),
+      }))
+  : [];
+const parentFamily = family?.parent ? familyByKey.get(family.parent) ?? null : null;
+const parentPage = parentFamily ? pageByFamily.get(parentFamily.key) ?? null : null;
 
 const iconUrl = (icon: string) => `${base}/media/icons/${icon}.webp`;
 const itemUrl = (id: string) => `${base}/targyadatbazis/#item=${encodeURIComponent(id)}`;
@@ -233,10 +255,54 @@ const hasClassVariants = progressBars.some((bar: any) =>
               </td>
             </tr>
           )}
+          {parentFamily && (
+            <tr>
+              <th>Része</th>
+              <td>
+                {parentPage ? (
+                  <a href={`${base}/eventek/${parentPage.slug}/`}>{parentFamily.name}</a>
+                ) : (
+                  parentFamily.name
+                )}
+                <span class="dso-event__muted"> – az ünnep mini eseménye</span>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 
       {family && <EventTiming familyKey={family.key} />}
+
+      {subEvents.length > 0 && (
+        <section class="dso-event__section">
+          <h2 id="mini-esemenyek">
+            Mini események <span class="dso-event__count">({subEvents.length})</span>
+          </h2>
+          <p class="dso-event__note">
+            Az ünnep részei, saját időpontokkal – a részletekért kattints a nevükre.
+          </p>
+          <ul class="dso-event__mini">
+            {subEvents.map((sub: any) => (
+              <li class={sub.summary.state === 'live' ? 'is-live' : ''}>
+                <a
+                  class="dso-event__mini-link"
+                  href={sub.page ? `${base}/eventek/${sub.page.slug}/` : `${base}/eventek/`}
+                >
+                  <span class="dso-event__mini-name">{sub.name}</span>
+                  {sub.summary.label && (
+                    <span class={`dso-event__mini-when dso-event__mini-when--${sub.summary.state}`}>
+                      {sub.summary.state === 'live' && (
+                        <span class="dso-event__live-dot" aria-hidden="true" />
+                      )}
+                      {sub.summary.label}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {progressBars.length > 0 && (
         <section class="dso-event__section">
