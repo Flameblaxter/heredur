@@ -300,13 +300,20 @@ def render_page(data: dict) -> str:
     return "\n".join(lines)
 
 
-def write_if_changed(path: str, text: str, newline: str = "\n") -> bool:
-    """A fájl csak akkor íródik újra, ha a tartalma változott."""
-    content = text.replace("\n", newline)
+def write_if_changed(path: str, text: str, newline: str | None = None) -> bool:
+    """A fájl csak akkor íródik újra, ha a tartalma változott.
+
+    A sorvégét a meglévő fájlhoz igazítja (ha van): így a Windows-os CRLF és a
+    Linux-os (CI) LF munkakönyvtár között nem keletkezik felesleges átírás.
+    """
+    existing = None
     if os.path.exists(path):
         with open(path, encoding="utf-8", newline="") as handle:
-            if handle.read() == content:
-                return False
+            existing = handle.read()
+    style = newline or ("\r\n" if existing and "\r\n" in existing else "\n")
+    content = text.replace("\n", style)
+    if existing == content:
+        return False
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(content)
@@ -364,7 +371,7 @@ def main() -> int:
     json_changed = write_if_changed(
         OUT_FILE, json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
     )
-    page_changed = write_if_changed(PAGE_FILE, render_page(data), newline="\r\n")
+    page_changed = write_if_changed(PAGE_FILE, render_page(data))
     print(
         f"  aktív: {data['counts']['live']}, lejárt: {data['counts']['expired']} – "
         + ("frissítve." if (json_changed or page_changed) else "nincs változás.")
