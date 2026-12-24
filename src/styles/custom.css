@@ -2703,5 +2703,61 @@ nav.sidebar a[data-live][aria-current='page'] {
 #starlight__on-this-page--mobile .toggle .caret {
   margin-inline-start: auto;
 }
+/* Asztali nézet (≥ 72rem): a jobb oldalsáv oszlopa nem foglal helyet – a középső
+   tartalom a teljes szélességben, középre igazítva terül el (mint a tartalomjegyzék
+   nélküli oldalakon). A „Ezen az oldalon” gomb a jobb felső sarokban lebeg, nyitva
+   a panel alatta jelenik meg, a tartalom fölött (nem tolja el azt). */
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: 0;
+    margin-inline-start: 0;
+  }
+  html[data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    /* A felszabadult sávot a tartalom is kihasználja: a szokásos 45rem helyett a
+       rendelkezésre álló szélességig (legfeljebb 56rem) tágul, középre igazítva. */
+    --sl-content-width: clamp(45rem, 100% - 3rem, 56rem);
+    width: 100%;
+  }
+  .right-sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding-top: 0;
+    overflow: visible;
+    border-inline-start: 0;
+  }
+  .right-sidebar-panel {
+    padding: 0;
+  }
+  .right-sidebar-panel .sl-container {
+    width: auto;
+    max-width: none;
+  }
+  .dso-toc {
+    position: fixed;
+    top: calc(var(--sl-nav-height) + 0.85rem);
+    inset-inline-end: 0.85rem;
+    z-index: calc(var(--sl-z-index-toc) + 1);
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 2rem));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  }
+  .dso-toc[open] {
+    width: min(24rem, calc(100vw - 2rem));
+  }
+  .dso-toc__panel {
+    max-height: calc(100vh - var(--sl-nav-height) - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Keskenyebb asztali nézetben (ahol a tartalom széle a gomb alá érhet) a
+     csukott gomb csak a könyv ikont és a nyilat mutatja. */
+  @media (max-width: 92rem) {
+    .dso-toc:not([open]) .dso-toc__label {
+      display: none;
+    }
+  }
+}
 
 

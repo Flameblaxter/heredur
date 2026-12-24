@@ -144,10 +144,18 @@ görgetéskövetése működik rajta.
 A jobb oldalsávban a tartalomjegyzék **becsukható, alapértelmezetten csukott**
 (`src/components/TableOfContents.astro`, Starlight `TableOfContents` override): egy
 `<details>` nyitó gombja a könyv ikonos, feltűnő „Ezen az oldalon” `<summary>` (nyíl
-forgatással jelzi az állapotot), alatta a Starlight saját listája jelenik meg. A kinyitott
+forgatással jelzi az állapotát), alatta a Starlight saját listája jelenik meg. A kinyitott
 állapot nem tárolódik (minden oldalon/lapon újra csukott). Mobilon a Starlight lenyíló
 tartalomjegyzék-sávja szintén csukott, és ugyanezt a könyv ikont kapja (CSS-maszk,
 `--dso-book-icon` a `custom.css`-ben).
+
+Asztali nézetben (≥ 72rem) a jobb oldalsáv **nem foglal helyet** (`custom.css`): a középső
+tartalom középre igazítva a teljes szélességet használhatja, és a szokásos 45rem helyett a
+rendelkezésre álló szélességig (legfeljebb 56rem) tágul (`--sl-content-width:
+clamp(45rem, 100% - 3rem, 56rem)`), a „Ezen az oldalon” gomb pedig a jobb felső sarokban
+lebeg – nyitva a panel alatta, a tartalom fölött jelenik meg (nem tolja el). Keskenyebb
+asztali nézetben (≤ 92rem) a csukott gomb csak a könyv ikont és a nyilat mutatja, hogy ne
+takarja a tartalmat.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
 CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ClassTemplate,
