@@ -655,8 +655,9 @@ python tools/build_bonus_codes.py      # letöltés -> public/data/bonuszkodok/i
   feloldást.
 - **Oldal:** `## Aktív kódok (N)` és `## Lejárt kódok (N)` táblázat (`Kód | Jutalom | Kiadva |
   Érvényes`), a jutalmak `[[targy:ID]]` hivatkozásként (hover-kártyával a Tárgyadatbázisból),
-  alul a „Kézi bejegyzések” (`CollectionList`) és a **Forrás** megjelölése. A fájl
-  frontmattere `generated: true` – kézzel ne szerkeszd, futtasd a buildert.
+  alul a **Forrás** megjelölése; ha van kézi bejegyzés a gyűjteményben (a `index.mdx`-en
+  kívül más `.md`/`.mdx`), akkor a „Kézi bejegyzések” szakasz (`CollectionList`) is
+  bekerül. A fájl frontmattere `generated: true` – kézzel ne szerkeszd, futtasd a buildert.
 - **Adat:** `public/data/bonuszkodok/index.json` (`generated`, `source`, `counts`,
   `codes[]`: `code`, `published`, `valid`, `state` = `live`/`expired`, `rewards[]`:
   `name` (magyar), `en`, `qty`, `id`).

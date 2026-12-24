@@ -253,6 +253,19 @@ def table(codes: list[dict]) -> list[str]:
     return lines
 
 
+def has_manual_entries() -> bool:
+    """Vannak-e kézzel szerkesztett bejegyzések a Bónuszkódok gyűjteményben (az index-en kívül)."""
+    folder = os.path.dirname(PAGE_FILE)
+    if not os.path.isdir(folder):
+        return False
+    for name in os.listdir(folder):
+        if name in ("index.mdx", "index.md"):
+            continue
+        if name.endswith((".md", ".mdx")):
+            return True
+    return False
+
+
 def render_page(data: dict) -> str:
     """Az áttekintő oldal (MDX) tartalma."""
     live = [entry for entry in data["codes"] if entry["state"] == "live"]
@@ -267,8 +280,10 @@ def render_page(data: dict) -> str:
         "generated: true",
         "---",
         "",
-        "import CollectionList from '../../../components/CollectionList.astro';",
-        "",
+    ]
+    if has_manual_entries():
+        lines += ["import CollectionList from '../../../components/CollectionList.astro';", ""]
+    lines += [
         "A játékhoz kiadott bónuszkódok gyűjteménye: a kód, a hozzá tartozó jutalom és az",
         "érvényesség. A jutalmak magyar nevét a Tárgyadatbázis adja – a névre mutatva előjön",
         "a tárgy kártyája, kattintva a részletek. A lista a",
@@ -285,11 +300,9 @@ def render_page(data: dict) -> str:
     lines += table(live)
     lines += ["", f"## Lejárt kódok ({len(expired)})", ""]
     lines += table(expired)
+    if has_manual_entries():
+        lines += ["", "## Kézi bejegyzések", "", '<CollectionList folder="bonuszkodok" />']
     lines += [
-        "",
-        "## Kézi bejegyzések",
-        "",
-        '<CollectionList folder="bonuszkodok" />',
         "",
         "---",
         "",
