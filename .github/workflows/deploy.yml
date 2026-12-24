@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Naponta frissíti a fórum-naptárt (események időpontjai) és újrapublikálja az oldalt.
+    # Naponta frissíti a fórum-naptárt, a patchnotes-t és a bónuszkódokat, majd
+    # újrapublikálja az oldalt.
     - cron: '17 5 * * *'
   workflow_dispatch:
 
@@ -48,15 +49,21 @@ jobs:
         continue-on-error: true
         run: python3 tools/build_patch_pages.py
 
+      - name: Bónuszkódok frissítése (dsofun.com)
+        # A teljes kódlista letöltése és az Áttekintés oldal újragenerálása.
+        continue-on-error: true
+        run: python3 tools/build_bonus_codes.py
+
       - name: Fórum-adatok commitolása
         # A push hibája ne akadályozza a buildet és a publikálást.
         continue-on-error: true
         run: |
           git add public/data/esemenyek/calendar.json public/data/frissitesek src/content/docs/frissitesek
+          git add public/data/bonuszkodok src/content/docs/bonuszkodok/index.mdx
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Fórum-adatok frissítése (eseménynaptár, patchnotes) – automatikus"
+            git commit -m "Fórum-adatok és bónuszkódok frissítése – automatikus"
             git pull --rebase --autostash origin main || true
             if git push; then
               echo "A fórum-adatok változtak – visszacommitolva." >> "$GITHUB_STEP_SUMMARY"

@@ -105,7 +105,7 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | --- | --- | --- |
 | `hirek/` | **Hírek** – az oldal és a közösség hírei (dátum, szerző) | `.md` |
 | `frissitesek/` | **Frissítések** – változáslisták (dátum, verzió) | `.md` |
-| `bonuszkodok/` | **Bónuszkódok** – kód, jutalom, érvényesség | `.md` |
+| `bonuszkodok/` | **Bónuszkódok** – kód, jutalom, érvényesség; a nyitólap („Áttekintés”) a dsofun.com listájából generált (aktív/lejárt táblázat), mellette kézi bejegyzések | `.md` |
 | `eventek/` | **Eventek** – események (kezdet, vége, helyszín, jutalom) | `.md` |
 | `hasznos-informaciok/` | **Hasznos információk** – útmutatók, tippek, GYIK | `.md` |
 | `kasztok/` | **Kasztok** – szerep, bonyolultság, játékstílus | `.md` |
@@ -604,6 +604,36 @@ python tools/build_patch_pages.py        # oldalak -> src/content/docs/frissites
   változott (`calendar.json`, `public/data/frissitesek/`, `src/content/docs/frissitesek/`),
   visszacommitolja és publikálja az oldalt. Az új bejegyzés tehát külön munka nélkül
   megjelenik (angol szöveggel is, ha a fordítás épp nem elérhető).
+
+### Bónuszkódok (dsofun.com)
+
+A Bónuszkódok gyűjtemény **Áttekintés** oldala (`src/content/docs/bonuszkodok/index.mdx`)
+a <https://dsofun.com/en/bonus-codes/> teljes kódlistájából generálódik:
+
+```powershell
+python tools/build_bonus_codes.py      # letöltés -> public/data/bonuszkodok/index.json + az Áttekintés oldal
+```
+
+- **Letöltés:** a nyitó oldal és a „Load more” lapozása (`/en/wp-json/dso-bonus/v1/codes?lang=en&before=…`);
+  ha a tanúsítvány érvénytelen, a szkript ellenőrzés nélkül próbálja újra. Hálózati hiba
+  esetén a korábbi fájlok érintetlenül maradnak; változatlan adatnál nem ír újra semmit
+  (a `generated` dátum is megmarad), így nem keletkezik felesleges commit.
+- **Jutalmak magyarul:** a jutalom angol neve → a tárgyadatbázis (`public/data/targyadatbazis`)
+  magyar neve és ID-ja (`nameEn` alapján; ha nincs, a magyar név alapján). Ahol a név több
+  tárgyra illik (pl. `Essence of Vigor` – 5 változat) vagy nincs a kliensben (`Soul Essence`,
+  `Dragan's Weapons`), a `REWARD_ITEM` / `REWARD_HU` táblák a szkript elején adják meg a
+  feloldást.
+- **Oldal:** `## Aktív kódok (N)` és `## Lejárt kódok (N)` táblázat (`Kód | Jutalom | Kiadva |
+  Érvényes`), a jutalmak `[[targy:ID]]` hivatkozásként (hover-kártyával a Tárgyadatbázisból),
+  alul a „Kézi bejegyzések” (`CollectionList`) és a **Forrás** megjelölése. A fájl
+  frontmattere `generated: true` – kézzel ne szerkeszd, futtasd a buildert.
+- **Adat:** `public/data/bonuszkodok/index.json` (`generated`, `source`, `counts`,
+  `codes[]`: `code`, `published`, `valid`, `state` = `live`/`expired`, `rewards[]`:
+  `name` (magyar), `en`, `qty`, `id`).
+- **Automatizálás:** a napi deploy workflow a patchnotes után lefuttatja, és változás esetén
+  visszacommitolja (`public/data/bonuszkodok/`, `src/content/docs/bonuszkodok/index.mdx`).
+  Helyben: `python tools/refresh_site.py --bonuscodes` (a `--forum` és az alapértelmezett
+  futás is tartalmazza; `--skip-bonuscodes` kihagyja).
 
 ## Licenc
 

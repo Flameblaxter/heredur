@@ -10,6 +10,9 @@ Ez az egylépéses belépési pont, ha frissítés érkezik:
              `src/content/docs/frissitesek/`). Nem igényel játék klienst, ezért a
              GitHub Actions naponta automatikusan is futtatja
              (`.github/workflows/deploy.yml`), és csak változás esetén commitol;
+  * bónuszkódok – a dsofun.com bónuszkód-listájának letöltése és a Bónuszkódok
+             „Áttekintés” oldal újragenerálása (`public/data/bonuszkodok/`,
+             `src/content/docs/bonuszkodok/index.mdx`), szintén kliens nélkül;
   * játék  – a kliens adatainak teljes újraépítése (`update_item_database.py`:
              kinyerés, adatbázisok, eseményoldalak, ikonok);
   * jelentés – mi változott (új események, új időpontok, új oldalak, fájlok);
@@ -17,8 +20,9 @@ Ez az egylépéses belépési pont, ha frissítés érkezik:
     Actions ezután automatikusan publikálja az oldalt.
 
 Használat:
-    python tools/refresh_site.py                 # fórum + játék (ha van kliens) + jelentés
-    python tools/refresh_site.py --forum         # csak a fórum-naptár
+    python tools/refresh_site.py                 # fórum + bónuszkódok + játék (ha van kliens)
+    python tools/refresh_site.py --forum         # csak a fórum-naptár (+ patchnotes, bónuszkódok)
+    python tools/refresh_site.py --bonuscodes    # csak a bónuszkódok (dsofun.com)
     python tools/refresh_site.py --game          # csak a játék kliens adatai
     python tools/refresh_site.py --build         # + npm run build ellenőrzés
     python tools/refresh_site.py --commit --push # + commit és push (publikáláshoz)
@@ -139,6 +143,18 @@ def refresh_patchnotes() -> bool:
                 return False
             ok = False
     return ok
+
+
+def refresh_bonuscodes() -> bool:
+    """A bónuszkódok (dsofun.com) letöltése és az áttekintő oldal generálása."""
+    print("\n== Bónuszkódok frissítése (dsofun.com)")
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "build_bonus_codes.py")]
+    env = dict(os.environ)
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    if subprocess.run(cmd, cwd=ROOT, env=env).returncode != 0:
+        print("  !! a bónuszkódok frissítése nem sikerült (marad a korábbi lista).")
+        return False
+    return True
 
 
 def refresh_game(source: str, skip_calendar: bool = False) -> bool:
@@ -264,6 +280,8 @@ def main() -> int:
     parser.add_argument("--forum", action="store_true", help="csak a fórum-naptár frissítése")
     parser.add_argument("--patchnotes", action="store_true", help="csak a fórum-frissítések (patchnotes) frissítése")
     parser.add_argument("--skip-patchnotes", action="store_true", help="a fórum-frissítések (patchnotes) kihagyása")
+    parser.add_argument("--bonuscodes", action="store_true", help="csak a bónuszkódok (dsofun.com) frissítése")
+    parser.add_argument("--skip-bonuscodes", action="store_true", help="a bónuszkódok (dsofun.com) kihagyása")
     parser.add_argument("--game", action="store_true", help="csak a játék kliens adatainak frissítése")
     parser.add_argument("--source", default=DEFAULT_SOURCE, help="kliens mappa (bundles_*.nb.* fájlokkal)")
     parser.add_argument("--build", action="store_true", help="az oldal buildjének ellenőrzése (npm run build)")
@@ -276,10 +294,11 @@ def main() -> int:
     source = os.path.abspath(args.source)
     has_client = os.path.isdir(source)
 
-    explicit = args.forum or args.game or args.patchnotes
+    explicit = args.forum or args.game or args.patchnotes or args.bonuscodes
     do_forum = args.forum or not explicit
     do_game = args.game or not explicit
     do_patchnotes = args.patchnotes or (do_forum and not args.skip_patchnotes)
+    do_bonuscodes = args.bonuscodes or (do_forum and not args.skip_bonuscodes)
 
     if do_game and not has_client:
         if args.game and not args.forum:
@@ -294,6 +313,8 @@ def main() -> int:
         forum_diff = refresh_forum()
     if do_patchnotes:
         refresh_patchnotes()
+    if do_bonuscodes:
+        refresh_bonuscodes()
     if do_game:
         if not refresh_game(source, skip_calendar=do_forum):
             print("A kliens adatainak frissítése hibával zárult.", file=sys.stderr)
@@ -324,6 +345,8 @@ def main() -> int:
             parts.append("forum-naptar (" + ", ".join(bits) + ")")
         if do_patchnotes:
             parts.append("forum-frissitesek")
+        if do_bonuscodes:
+            parts.append("bonuszkodok")
         if do_game:
             parts.append("kliens adatok")
         message = args.message or ("Oldal frissitese: " + "; ".join(parts or ["adatok"]))
