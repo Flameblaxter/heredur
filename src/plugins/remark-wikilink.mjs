@@ -186,6 +186,78 @@ function stripGameMarkup(value) {
  * csoportonkénti JSON-ok): játék-ID és név szerinti feloldáshoz, valamint a
  * hover-kártya adataihoz.
  */
+
+/** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”. */
+function formatStatNumber(value) {
+  if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('hu-HU');
+  return Number(value.toFixed(2)).toLocaleString('hu-HU');
+}
+
+function formatStatPercent(fraction) {
+  return `${Number((fraction * 100).toFixed(2)).toLocaleString('hu-HU')}%`;
+}
+
+/** Egy alapérték-felirat a hatókörök alapján (ellenállás, sebesség pontosítva). */
+function itemStatLabel(entry, statLabels) {
+  const key = entry?.k || '';
+  const scopes = entry?.sc || [];
+  if (key === 'item_resistance' || key === 'resistance') {
+    if (scopes.length === 1 && scopes[0] === 'fizikai') return 'Védelmi érték';
+    return scopes.length ? `Ellenállás (${scopes.join(', ')})` : 'Ellenállás';
+  }
+  if (key === 'item_speed' || key === 'speed') {
+    if (scopes.includes('mozgás')) return 'Mozgási sebesség';
+    if (scopes.includes('képességek')) return 'Támadási sebesség';
+    return 'Sebesség';
+  }
+  return statLabels[key] || key;
+}
+
+/** Egy alapérték szövege a megadott szinten (a szintszorzóval). */
+function itemStatValue(entry, level, progression) {
+  const raw = Array.isArray(entry?.v) ? entry.v : [entry?.v ?? 0, entry?.v ?? 0];
+  const column = entry?.f ? progression[entry.f] : null;
+  let factor = 1;
+  if (column && column.length) {
+    const index = Math.min(column.length, Math.max(1, Math.round(level))) - 1;
+    factor = Number(column[index]) || 1;
+  }
+  const low = raw[0] * factor;
+  const high = raw[1] * factor;
+  const format = entry?.op === 'rel' ? formatStatPercent : formatStatNumber;
+  const sign = low >= 0 && high >= 0 ? '+' : '';
+  const lowText = format(low);
+  const highText = format(high);
+  return lowText === highText ? `${sign}${lowText}` : `${sign}${lowText}–${highText}`;
+}
+
+/** A hover-kártya alapérték-sora (a tárgy legmagasabb szintjén). */
+function summarizeBaseStats(record, meta) {
+  const entries = Array.isArray(record?.base) ? record.base : [];
+  if (!entries.length) return '';
+  const statLabels = meta.statLabels ?? {};
+  const progression = meta.progression ?? {};
+  const lvl = Array.isArray(record.lvl) ? record.lvl : [0, 0];
+  const level = Math.max(1, lvl[1] || lvl[0] || 1);
+  const parts = entries.slice(0, 4).map(
+    (entry) => `${itemStatLabel(entry, statLabels)} ${itemStatValue(entry, level, progression)}`,
+  );
+  const levelNote = lvl[1] && lvl[1] !== lvl[0] ? ` (${level}. szinten)` : '';
+  return `Alapértékek${levelNote}: ${parts.join(' · ')}`;
+}
+
+/** A hover-kártya szett-effekt sora (a szett-adatból, rövidítve). */
+function summarizeSetEffects(record, sets) {
+  const set = record?.set ? sets[record.set] : null;
+  const effects = Array.isArray(set?.effects) ? set.effects : [];
+  if (!effects.length) return '';
+  const parts = effects.map(
+    (tier) => `${tier.tier} db: ${(tier.lines || []).join('; ').replace(/\n/g, ' ')}`,
+  );
+  const text = parts.join(' · ');
+  return text.length > 240 ? `${text.slice(0, 237).trimEnd()}…` : text;
+}
+
 function buildItemIndex(itemsDir, base) {
   const byId = new Map();
   const byName = new Map();
@@ -235,6 +307,8 @@ function buildItemIndex(itemsDir, base) {
         desc: stripGameMarkup(record.desc),
         iconUrl: record.icon ? `${base}/media/icons/${record.icon}.webp` : '',
         setLabel: record.set && sets[record.set] ? sets[record.set].name || '' : '',
+        baseSummary: summarizeBaseStats(record, meta),
+        setEffects: summarizeSetEffects(record, sets),
       });
       registerName(record.name, record.id);
       if (record.nameEn) registerName(record.nameEn, record.id);
@@ -322,6 +396,16 @@ function buildItemCard(entry) {
   if (entry.desc) {
     const desc = entry.desc.length > 220 ? `${entry.desc.slice(0, 217).trimEnd()}…` : entry.desc;
     cardChildren.push(elNode('span', { className: ['dso-itemlink__desc'] }, [textNode(desc)]));
+  }
+  if (entry.baseSummary) {
+    cardChildren.push(
+      elNode('span', { className: ['dso-itemlink__stats'] }, [textNode(entry.baseSummary)]),
+    );
+  }
+  if (entry.setEffects) {
+    cardChildren.push(
+      elNode('span', { className: ['dso-itemlink__seteffects'] }, [textNode(entry.setEffects)]),
+    );
   }
   cardChildren.push(
     elNode('span', { className: ['dso-itemlink__hint'] }, [textNode('Kattints a részletekhez →')]),

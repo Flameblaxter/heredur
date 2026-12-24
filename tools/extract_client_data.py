@@ -45,7 +45,10 @@ EXTRA_TABLES = (
     "npc|travelmap|travelmap_regions|map_templates|map_difficulty|map_accessgroup|chapter|act|"
     "achievements|achievementscategory|itemset|craftingrecipes[^/]*|recipebook[^/]*|"
     "skill_monster|skill_bossmonster|"
-    "events|events_legacy|events_sales|events_maplocal|event_progressbar|statuseffect_events"
+    "events|events_legacy|events_sales|events_maplocal|event_progressbar|statuseffect_events|"
+    # Tárgy-alapértékekhez és szett-effektekhez: varázslat-sablonok, szintfüggő
+    # szorzók (progressions), állapothatások, tárgy-globálisok.
+    "enchantment[^/]*|progressions|globals_item|statuseffect|statuseffect_player[^/]*|statuseffectlevelmodifier"
 )
 
 # A tárgy-, kaszt- és világadatokhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).

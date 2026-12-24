@@ -339,6 +339,167 @@ const iconBase = `${base}/media/icons`;
       return node;
     }
 
+    /** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”. */
+    function formatNumber(value) {
+      if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('hu-HU');
+      return Number(value.toFixed(2)).toLocaleString('hu-HU');
+    }
+
+    function formatPercent(fraction) {
+      return `${Number((fraction * 100).toFixed(2)).toLocaleString('hu-HU')}%`;
+    }
+
+    /** Egy stat-felirat a hatókörök alapján (ellenállás, sebesség pontosítva). */
+    function statLabel(entry) {
+      const key = entry.k || '';
+      const scopes = entry.sc || [];
+      if (key === 'item_resistance' || key === 'resistance') {
+        if (scopes.length === 1 && scopes[0] === 'fizikai') return 'Védelmi érték';
+        return scopes.length ? `Ellenállás (${scopes.join(', ')})` : 'Ellenállás';
+      }
+      if (key === 'item_speed' || key === 'speed') {
+        if (scopes.includes('mozgás')) return 'Mozgási sebesség';
+        if (scopes.includes('képességek')) return 'Támadási sebesség';
+        return 'Sebesség';
+      }
+      return (state.meta.statLabels && state.meta.statLabels[key]) || key;
+    }
+
+    /** A szintszorzó értéke (progressions.ert) az adott szinten. */
+    function progressionFactor(factor, level) {
+      const column = state.meta.progression && state.meta.progression[factor];
+      if (!column || !column.length) return 1;
+      const index = Math.min(column.length, Math.max(1, Math.round(level))) - 1;
+      return Number(column[index]) || 1;
+    }
+
+    /** Egy alapérték-tartomány az adott szinten (a szintszorzóval). */
+    function entryRange(entry, level) {
+      const raw = Array.isArray(entry.v) ? entry.v : [entry.v, entry.v];
+      const factor = entry.f ? progressionFactor(entry.f, level) : 1;
+      return [raw[0] * factor, raw[1] * factor];
+    }
+
+    /** Egy alapérték szövege az adott szinten: „+0,48–0,81” vagy „+28,4%”. */
+    function formatEntryValue(entry, level) {
+      const [low, high] = entryRange(entry, level);
+      const format = entry.op === 'rel' ? formatPercent : formatNumber;
+      const sign = low >= 0 && high >= 0 ? '+' : '';
+      const lowText = format(low);
+      const highText = format(high);
+      return lowText === highText ? `${sign}${lowText}` : `${sign}${lowText}–${highText}`;
+    }
+
+    /** Alapértékek táblázata (BAES) a tárgy szinttartományában. */
+    function renderBaseStats(item) {
+      const entries = Array.isArray(item.base) ? item.base : [];
+      if (!entries.length) return null;
+      const box = el('div', 'dso-itemdb__stats');
+      const lowLevel = item.lvl[0] || 1;
+      const highLevel = item.lvl[1] || lowLevel;
+      const scaled = highLevel !== lowLevel;
+      const title = el('div', 'dso-itemdb__stats-title');
+      title.append(el('span', '', 'Alapértékek'));
+      if (scaled && entries.some((entry) => entry.f)) {
+        title.append(el('span', 'dso-itemdb__stats-note', `${lowLevel}. → ${highLevel}. szint`));
+      }
+      box.append(title);
+
+      const list = el('ul', 'dso-itemdb__stats-list');
+      for (const entry of entries) {
+        const li = el('li', 'dso-itemdb__stat');
+        const name = el('span', 'dso-itemdb__stat-name', statLabel(entry));
+        const value = el('span', 'dso-itemdb__stat-value');
+        if (entry.f && scaled) {
+          value.textContent = `${formatEntryValue(entry, lowLevel)} → ${formatEntryValue(entry, highLevel)}`;
+          value.title = `${lowLevel}. szint: ${formatEntryValue(entry, lowLevel)} · ${highLevel}. szint: ${formatEntryValue(entry, highLevel)}`;
+        } else {
+          value.textContent = formatEntryValue(entry, lowLevel);
+        }
+        if (entry.hp) {
+          const cls = item.cls;
+          const factor = (cls && state.meta.classHealth && state.meta.classHealth[cls]) || 1;
+          const clsName = (state.meta.classNames && state.meta.classNames[cls]) || cls || '';
+          if (cls) {
+            value.title = `${clsName} szorzóval (×${factor})`;
+          } else {
+            name.textContent += ' *';
+            value.title = 'Osztályfüggő szorzóval (lásd a megjegyzést)';
+          }
+        }
+        li.append(name, value);
+        list.append(li);
+      }
+      box.append(list);
+
+      if (entries.some((entry) => entry.hp) && !item.cls) {
+        const factors = state.meta.classHealth || {};
+        const names = state.meta.classNames || {};
+        const formatFactor = (factor) => Number(factor.toFixed(2)).toLocaleString('hu-HU');
+        const parts = Object.entries(factors)
+          .filter(([key]) => names[key])
+          .map(([key, factor]) => `${names[key]} ×${formatFactor(factor)}`);
+        if (parts.length) {
+          box.append(el('p', 'dso-itemdb__stats-foot', `* Az életerőpont osztályfüggő: ${parts.join(', ')}.`));
+        }
+      }
+      return box;
+    }
+
+    /** További tulajdonságok (ENCH): százalékos bónuszok a tárgyra. */
+    function renderExtraStats(item) {
+      const entries = Array.isArray(item.ench) ? item.ench : [];
+      if (!entries.length) return null;
+      const lowLevel = item.lvl[0] || 1;
+      const highLevel = item.lvl[1] || lowLevel;
+      const scaled = highLevel !== lowLevel;
+      const box = el('div', 'dso-itemdb__stats dso-itemdb__stats--extra');
+      const title = el('div', 'dso-itemdb__stats-title');
+      title.append(el('span', '', 'További tulajdonságok'));
+      if (scaled) {
+        title.append(el('span', 'dso-itemdb__stats-note', `${lowLevel}. → ${highLevel}. szint`));
+      }
+      box.append(title);
+      const list = el('ul', 'dso-itemdb__stats-list');
+      for (const entry of entries) {
+        const li = el('li', 'dso-itemdb__stat');
+        li.append(el('span', 'dso-itemdb__stat-name', `${statLabel(entry)} (tárgyra)`));
+        const value = el('span', 'dso-itemdb__stat-value');
+        value.textContent =
+          entry.f && scaled
+            ? `${formatEntryValue(entry, lowLevel)} → ${formatEntryValue(entry, highLevel)}`
+            : formatEntryValue(entry, lowLevel);
+        li.append(value);
+        list.append(li);
+      }
+      box.append(list);
+      return box;
+    }
+
+    /** A szett darabszámhoz kötött effektjei (a szett-adatokból). */
+    function renderSetEffects(set) {
+      const effects = Array.isArray(set.effects) ? set.effects : [];
+      if (!effects.length) return null;
+      const box = el('div', 'dso-itemdb__set-effects-box');
+      box.append(el('div', 'dso-itemdb__set-subtitle', 'Szett-effekt'));
+      const list = el('ul', 'dso-itemdb__set-effects');
+      for (const tier of effects) {
+        const li = el('li', 'dso-itemdb__set-effect');
+        li.append(el('span', 'dso-itemdb__set-tier', `${tier.tier} darab`));
+        const lines = el('span', 'dso-itemdb__set-lines');
+        lines.innerHTML = renderGameText((tier.lines || []).join('\n'));
+        li.append(lines);
+        list.append(li);
+      }
+      box.append(list);
+      if (effects.some((tier) => tier.scaled)) {
+        box.append(
+          el('p', 'dso-itemdb__stats-foot', 'A szinttől függő értékek a 100. szinten értendők.'),
+        );
+      }
+      return box;
+    }
+
     function renderDetail(item) {
       if (!item) {
         els.detail.replaceChildren(el('p', 'dso-itemdb__hint', 'Válassz egy tárgyat a listából a részletekhez.'));
@@ -366,7 +527,20 @@ const iconBase = `${base}/media/icons`;
       if (item.set && state.meta.sets[item.set]) {
         const set = state.meta.sets[item.set];
         const box = el('div', 'dso-itemdb__set');
-        box.append(el('div', 'dso-itemdb__set-title', `Szett: ${set.name}`));
+        const setTitle = el('div', 'dso-itemdb__set-title', `Szett: ${set.name}`);
+        if (set.fallbackName) {
+          setTitle.title = 'A kliensben nincs lokalizált szettnév – a név az azonosítóból származik';
+        }
+        box.append(setTitle);
+        if (set.fallbackName) {
+          box.append(
+            el(
+              'p',
+              'dso-itemdb__set-note',
+              'A kliensben nincs lokalizált neve – az azonosítóból képzett név.',
+            ),
+          );
+        }
         const members = el('ul', 'dso-itemdb__set-members');
         for (const memberId of set.members) {
           const member = state.byId.get(memberId);
@@ -374,6 +548,7 @@ const iconBase = `${base}/media/icons`;
           const button = el('button', 'dso-itemdb__member');
           button.type = 'button';
           button.dataset.memberId = memberId;
+          button.title = memberId;
           if (member) {
             button.classList.add(`dso-rarity-text--${member.rarity}`);
             button.append(createIcon(member, 'dso-itemdb__member-icon', 20));
@@ -384,6 +559,8 @@ const iconBase = `${base}/media/icons`;
           members.append(item2);
         }
         box.append(members);
+        const setEffects = renderSetEffects(set);
+        if (setEffects) box.append(setEffects);
         nodes.push(box);
       }
 
@@ -397,6 +574,7 @@ const iconBase = `${base}/media/icons`;
       };
       addRow('Típus', state.meta.types[item.type] || item.type);
       addRow('Hely', item.slot ? state.meta.slots[item.slot] || item.slot : '');
+      addRow('Kaszt', item.cls ? (state.meta.classNames || {})[item.cls] || item.cls : '');
       addRow('Ritkaság', rarityName(item.rarity));
       addRow('Szint', `${item.lvl[0]}–${item.lvl[1]}`);
       addRow('Csoport', item._g ? groupName(item._g) : '');
@@ -404,6 +582,11 @@ const iconBase = `${base}/media/icons`;
         table.append(tbody);
         nodes.push(table);
       }
+
+      const baseStats = renderBaseStats(item);
+      if (baseStats) nodes.push(baseStats);
+      const extraStats = renderExtraStats(item);
+      if (extraStats) nodes.push(extraStats);
 
       if (item.desc) {
         const desc = el('div', 'dso-itemdb__desc');

@@ -30,6 +30,8 @@ if (item?.setLabel) metaBits.push(`Szett: ${item.setLabel}`);
 const rawDesc = String(item?.desc ?? '');
 const desc = rawDesc.length > 220 ? `${rawDesc.slice(0, 217).trimEnd()}…` : rawDesc;
 const hasTags = Boolean(item?.rarityLabel || item?.typeLabel);
+const baseSummary = String(item?.baseSummary ?? '');
+const setEffects = String(item?.setEffects ?? '');
 ---
 
 <span class="dso-itemlink__card" role="tooltip">
@@ -62,5 +64,7 @@ const hasTags = Boolean(item?.rarityLabel || item?.typeLabel);
   </span>
   {metaBits.length > 0 && <span class="dso-itemlink__meta">{metaBits.join(' · ')}</span>}
   {desc && <span class="dso-itemlink__desc">{desc}</span>}
+  {baseSummary && <span class="dso-itemlink__stats">{baseSummary}</span>}
+  {setEffects && <span class="dso-itemlink__seteffects">{setEffects}</span>}
   <span class="dso-itemlink__hint">Kattints a részletekhez →</span>
 </span>

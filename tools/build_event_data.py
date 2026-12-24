@@ -44,6 +44,7 @@ from build_class_data import (  # noqa: E402
 )
 from build_extra_data import item_index, item_meta  # noqa: E402
 from build_world_data import OUT_ROOT, slugify, strip_markup  # noqa: E402
+from set_effects import summarize_base_stats, summarize_set_effects  # noqa: E402
 
 EVENT_DIR = os.path.join(OUT_ROOT, "esemenyek")
 
@@ -160,7 +161,13 @@ def item_ref(item_id: str, items: dict, meta: dict) -> dict | None:
     item_id = str(record["id"])
     class_label = ITEM_CLASS_LABELS.get(item_id.split("_", 1)[0].lower(), "")
     set_id = str(record.get("set") or "")
-    return {
+    lvl = record.get("lvl") or [0, 0]
+    level = max(1, int(lvl[1] or lvl[0] or 1))
+    base_summary = summarize_base_stats(
+        record.get("base") or [], level, meta.get("statLabels") or {}
+    )
+    set_effects = summarize_set_effects((meta.get("setEffects") or {}).get(set_id) or [])
+    ref = {
         "id": item_id,
         "name": record.get("name") or item_id,
         "nameEn": record.get("nameEn") or "",
@@ -172,10 +179,15 @@ def item_ref(item_id: str, items: dict, meta: dict) -> dict | None:
         "slot": slot,
         "slotLabel": meta["slots"].get(slot, ""),
         "icon": record.get("icon") or "",
-        "lvl": record.get("lvl") or [0, 0],
+        "lvl": lvl,
         "desc": _clean_item_text(record.get("desc") or ""),
         "setLabel": meta.get("sets", {}).get(set_id, ""),
     }
+    if base_summary:
+        ref["baseSummary"] = base_summary
+    if set_effects:
+        ref["setEffects"] = set_effects
+    return ref
 
 
 def item_fallback(item_id: str) -> dict:

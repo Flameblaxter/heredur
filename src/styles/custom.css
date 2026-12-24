@@ -714,6 +714,13 @@ footer .meta {
   font-family: var(--dso-font-display);
   font-size: var(--sl-text-sm);
 }
+.dso-itemdb__set-note {
+  margin: 0 0 0.35rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  font-style: italic;
+  line-height: 1.35;
+}
 .dso-itemdb__set-members {
   list-style: none;
   margin: 0;
@@ -741,6 +748,104 @@ footer .meta {
   border-color: var(--dso-gold-soft);
   background: rgba(61, 43, 22, 0.9);
   cursor: default;
+}
+.dso-itemdb__set-effects-box {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--dso-border-soft);
+}
+.dso-itemdb__set-subtitle {
+  margin-bottom: 0.3rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dso-itemdb__set-effects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.dso-itemdb__set-effect {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: var(--sl-text-xs);
+  line-height: 1.45;
+}
+.dso-itemdb__set-tier {
+  color: var(--dso-gold-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dso-itemdb__set-lines {
+  color: var(--dso-text);
+  overflow-wrap: anywhere;
+}
+.dso-itemdb__stats {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--dso-border-soft);
+  border-inline-start: 3px solid var(--dso-bronze);
+  border-radius: 0.2rem;
+  background: rgba(18, 14, 9, 0.55);
+}
+.dso-itemdb__stats--extra {
+  border-inline-start-color: var(--dso-border);
+}
+.dso-itemdb__stats-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dso-itemdb__stats-note {
+  color: var(--dso-text-dim);
+  font-family: var(--font-system, inherit);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dso-itemdb__stats-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.dso-itemdb__stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: var(--sl-text-xs);
+}
+.dso-itemdb__stat-name {
+  color: var(--dso-text-dim);
+}
+.dso-itemdb__stat-value {
+  color: var(--dso-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dso-itemdb__stats-foot {
+  margin: 0.35rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  line-height: 1.4;
 }
 .dso-itemdb__desc {
   margin-top: 0.6rem;
@@ -887,6 +992,22 @@ footer .meta {
   display: block;
   margin-top: 0.4rem;
   color: var(--dso-bronze);
+  font-style: italic;
+}
+.dso-itemlink__stats,
+.dso-itemlink__seteffects {
+  display: block;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--dso-border-soft);
+  color: var(--dso-text);
+  font-size: var(--sl-text-xs);
+}
+.dso-itemlink__stats {
+  color: var(--dso-gold-soft);
+}
+.dso-itemlink__seteffects {
+  color: var(--dso-text-dim);
   font-style: italic;
 }
 

@@ -34,6 +34,15 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_class_data import stable_generated  # noqa: E402
+from set_effects import (  # noqa: E402
+    class_health_factors,
+    compact_effect,
+    fallback_set_name,
+    load_progressions,
+    parse_set_members,
+    resolve_item_stats,
+    set_effect_tiers,
+)
 
 CACHE = os.path.join(ROOT, ".client-cache", "export_win32")
 TABLES_DIR = os.path.join(CACHE, "data", "tables", "db")
@@ -309,6 +318,15 @@ RARITIES = [
 ]
 RARITY_LABELS = dict(RARITIES)
 
+# A kliens kaszt-azonosítói (CHCL) -> magyar kasztnév (a `player.ert` kasztjai).
+CLASS_NAMES = {
+    "warrior": "Sárkányharcos",
+    "mage": "Körmágus",
+    "ranger": "Kalandvadász",
+    "dwarf": "Törpemester",
+    "necro": "Lélekmágus",
+}
+
 IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 # Fejlesztői/QA helyőrző nevek (pl. „Dummy Quest Item", „DO NOT OFFER") kiszűrése.
 PLACEHOLDER_RE = re.compile(
@@ -436,21 +454,54 @@ def resolve_description(
 
 
 def build_sets(hu: dict[str, str], en: dict[str, str]):
-    """Tárgyszettek: {setId: {"name": ..., "members": [...]}} és tag -> setId térkép."""
+    """Tárgyszettek: {setId: {"name", "members", "effects"}} és tag -> setId térkép.
+
+    A `STPA` `;`-vel tagolt darabjai `|`-vel tagolt változatokat is
+    tartalmazhatnak (ugyanazon hely eltérő elemkészletű darabja); mindegyik a
+    szett része. A kliensben lokalizált címmel nem rendelkező szett (pl.
+    `set_all_rings`) az azonosítójából képzett névvel kerül be.
+    """
     sets: dict[str, dict] = {}
     member_of: dict[str, str] = {}
     for row in parse_table("itemset"):
         set_id = row.get("IDEN", "")
-        members = [m.strip() for m in row.get("STPA", "").split(";") if m.strip()]
+        groups = parse_set_members(row.get("STPA", ""))
+        members = [member for group in groups for member in group]
         if not set_id or not members:
             continue
         name = clean_text(hu.get(f"{set_id}Title")) or clean_text(en.get(f"{set_id}Title"))
-        if not name:
-            continue
-        sets[set_id] = {"name": name, "members": members}
+        fallback = not name
+        if fallback:
+            name = fallback_set_name(set_id)
+        sets[set_id] = {
+            "name": name,
+            "members": members,
+            "effects": set_effect_tiers(row.get("MODI", "")),
+        }
+        if fallback:
+            sets[set_id]["fallbackName"] = True
         for member in members:
             member_of.setdefault(member, set_id)
     return sets, member_of
+
+
+def stat_label_of(key: str) -> str:
+    """Egy stat-azonosító megjelenő magyar felirata (a set_effects térképéből)."""
+    from set_effects import stat_label
+
+    return stat_label(key)
+
+
+def progression_table(used_factors: set[str]) -> dict[str, list[float]]:
+    """A használt szintszorzók értékei szintenként (1..200), a kliens táblájából."""
+    table = load_progressions()
+    if not table:
+        return {}
+    levels = sorted(table)
+    columns: dict[str, list[float]] = {}
+    for factor in sorted(used_factors):
+        columns[factor] = [round(table[level].get(factor, 1.0), 6) for level in levels]
+    return columns
 
 
 def build() -> int:
@@ -465,6 +516,8 @@ def build() -> int:
     used_types: set[str] = set()
     used_slots: set[str] = set()
     used_rarities: set[str] = set()
+    used_stat_keys: set[str] = set()
+    used_factors: set[str] = set()
 
     for table in TABLES:
         for row in parse_table(table):
@@ -530,6 +583,28 @@ def build() -> int:
             icon = row.get("ICON", "")
             if icon:
                 record["icon"] = icon
+            # Alapértékek (BAES) és további tulajdonságok (ENCH) – felszerelés és
+            # drágakő csoportoknál; a varázslat-sablonok az enchantment táblákban.
+            if group in ("felszereles", "gem"):
+                char_class = (row.get("CHCL", "") or "").strip().lower()
+                if char_class:
+                    record["cls"] = char_class
+                class_factor = (
+                    class_health_factors().get(char_class, 1.0) if char_class else 1.0
+                )
+                base_effects, ench_effects = resolve_item_stats(
+                    row.get("BAES", ""), row.get("ENCH", "")
+                )
+                base = [compact_effect(effect, class_factor) for effect in base_effects]
+                if base:
+                    record["base"] = base
+                    used_stat_keys.update(entry["k"] for entry in base)
+                    used_factors.update(entry.get("f", "") for entry in base if entry.get("f"))
+                ench = [compact_effect(effect) for effect in ench_effects]
+                if ench:
+                    record["ench"] = ench
+                    used_stat_keys.update(entry["k"] for entry in ench)
+                    used_factors.update(entry.get("f", "") for entry in ench if entry.get("f"))
 
             seen_ids.add(iden)
             items_by_group[group].append(record)
@@ -558,9 +633,24 @@ def build() -> int:
         "types": {code: ITCA_LABELS.get(code, code) for code in sorted(used_types) if code},
         "slots": {code: SLOT_LABELS.get(code, code) for code in sorted(used_slots)},
         "sets": {
-            set_id: {"name": data["name"], "members": data["members"]}
+            set_id: {
+                "name": data["name"],
+                "members": data["members"],
+                "effects": data["effects"],
+                **({"fallbackName": True} if data.get("fallbackName") else {}),
+            }
             for set_id, data in sorted(sets.items())
         },
+        # Az alapértékek megjelenítéséhez: stat-feliratok, szintszorzók
+        # (progressions.ert, szintenként 1..200) és a UseClassHitpoints szorzók.
+        "statLabels": {
+            key: label
+            for key in sorted(used_stat_keys)
+            if (label := stat_label_of(key)) and label != key
+        },
+        "classNames": CLASS_NAMES,
+        "classHealth": class_health_factors(),
+        "progression": progression_table(used_factors),
     }
     index_path = os.path.join(OUT_DIR, "index.json")
     index = stable_generated(index, index_path)

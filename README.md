@@ -235,6 +235,37 @@ python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory
   keres, szűr (csoport, típus, ritkaság, hely, szint), rendez és lapoz; a kiválasztott
   tárgy részletei az oldalsó panelen jelennek meg (`#item=<IDEN>` horgonnyal linkelhető).
   Az ikonok a listában, a részletpanelben és a szett tagjainál is látszanak.
+- **Alapértékek** (`base`) és **további tulajdonságok** (`ench`): a felszerelések
+  (és a drágakövek) `BAES`/`ENCH` mezőjében az `enchantment*.ert` varázslat-sablonok
+  azonosítói állnak (pl. `item_base_damage_boots`, `gem_healthpoints_a`). A builder
+  ezeket a `MODI` mezőjükből oldja fel: a stat-összetevőt, az abszolút/relatív műveletet,
+  a hatókört és a szintszorzó faktort (`damage_abs`, `health_abs`, `armor_abs`…).
+  A **szinttől függő** abszolút értékek a kliens `progressions.ert` szorzótáblájából
+  számolódnak a játékos szintjén (a kiválasztott tárgynál a panel a szinttartomány két
+  végére egyaránt megmutatja, pl. `1. → 200. szint: +0,48–0,81 → +1240–2068`); az
+  `UseClassHitpoints` életerő-értékek a `player.ert` kaszt-szorzójával (sárkányharcos ×3,
+  kalandvadász ×2,3, törpemester ×1,75, körmágus/lélekmágus ×1). A szükséges táblák
+  (`enchantment*`, `progressions`, `player`, `itemset`) a `extract_client_data.py`
+  `EXTRA_TABLES` listájában szerepelnek, a metaadatokat (stat-feliratok, szintszorzók,
+  kaszt-szorzók) az `index.json` tartalmazza (`statLabels`, `progression`, `classHealth`,
+  `classNames`).
+- **Szett-effekt**: a szett-tag tárgy (pl. a `set_warrior_norselands_01` szett tagja)
+  részletpanelén a szett darabszámhoz kötött bónuszai is megjelennek (a `Szettek`
+  adatbázissal közös értelmezéssel). A szettek `MODI` mezőjét a közös
+  `tools/set_effects.py` modul fordítja magyarra: stat-sorok (`Sebzés: +2859`,
+  `Ellenállás (tűz, jég, …)`, `Védelmi érték`), állapothatás-leírások a kliens
+  lokalizációjából (`gui.statuseffects.xml`, `db.statuseffect.xml`), talent-szintek,
+  valamint a `#megjegyzés` kulcsú sorok. A hover-kártya (`ItemCard.astro` /
+  `remark-wikilink.mjs`) is mutat egy rövid alapérték- és szett-effekt-összefoglalót.
+- A szett-tagság az `itemset.ert` `STPA` mezőjéből jön: a `;` a darabokat (helyeket),
+  a `|` ugyanazon darab **változatait** választja el (pl. a Templomőrök szívének
+  tűz/jég/víz/élet/halál változata, a Dűnék ékszereinek 01–04 változata, a
+  `set_all_zahir_01` 28 tétele). Mindegyik változat a szett része; a `Szettek`
+  oldalon egy darabként, „N változat” jelöléssel szerepelnek, a darabszám a
+  helyek (nem a változatok) száma. A kliensben lokalizált cím nélküli szett (pl.
+  a két mítikus gyűrűt, `all_mythic_ring_life` / `all_mythic_ring_death` tételeket
+  tartalmazó `set_all_rings`) az azonosítójából képzett névvel (`All rings`) és
+  „nincs lokalizálva” jelöléssel kerül be.
 
 ### Frissítés játékfrissítés után
 
@@ -310,7 +341,7 @@ Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
 | Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok |
-| Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok |
+| Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából) |
 | Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény |
 | NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, modell és portré |
 

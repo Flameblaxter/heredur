@@ -36,7 +36,6 @@ from build_class_data import (  # noqa: E402
     load_language,
     normalize_game_text,
     parse_table,
-    to_float,
     to_int,
 )
 from build_world_data import (  # noqa: E402
@@ -47,6 +46,7 @@ from build_world_data import (  # noqa: E402
     strip_markup,
     write_dataset,
 )
+from set_effects import describe_set_modi, fallback_set_name, parse_set_members  # noqa: E402
 
 ITEM_DIR = os.path.join(OUT_ROOT, "targyadatbazis")
 
@@ -119,6 +119,14 @@ def item_meta() -> dict:
                 for set_id, set_data in (data.get("sets") or {}).items()
                 if isinstance(set_data, dict)
             },
+            "setEffects": {
+                set_id: (set_data.get("effects") or [])
+                for set_id, set_data in (data.get("sets") or {}).items()
+                if isinstance(set_data, dict)
+            },
+            "statLabels": data.get("statLabels") or {},
+            "progression": data.get("progression") or {},
+            "classHealth": data.get("classHealth") or {},
         }
     return _item_meta
 
@@ -328,127 +336,8 @@ SET_SLOT_LABELS = {
     "MercenaryBeltSlot": "Zsoldos öv",
 }
 
-# A szett-bónuszok statisztikáinak magyar felirata (a kliens MODI mezője alapján).
-SET_STAT_LABELS = {
-    "Damage": "Sebzés",
-    "Resistance": "Ellenállás",
-    "CriticalValue": "Kritikus érték",
-    "MaxHealthPoints": "Max. életerő",
-    "Speed": "Mozgási sebesség",
-    "MaxSkillResource": "Max. erőforrás",
-    "BlockValue": "Blokkolási érték",
-    "HealthGlobeBonus": "Életerő-gömb bónusz",
-    "CoolDown": "Töltési idő",
-    "SkillDamage": "Képességsebzés",
-    "ResourceCost": "Erőforrásköltség",
-    "SkillTiming": "Képesség-időzítés",
-    "SummonAnotherMonsterAmount": "Idézett szörnyek száma",
-    "ActorVariable": "Változó",
-}
-
-SET_TARGET_LABELS = {
-    "Movement": "mozgás",
-    "Min": "sebzés",
-    "Max": "sebzés",
-    "Physical": "fizikai",
-    "Fire": "tűz",
-    "Ice": "jég",
-    "Lightning": "villám",
-    "Poison": "méreg",
-    "DarkMagic": "fekete mágia",
-    "NetherMagic": "alvilági mágia",
-    "HitPoints": "találatpont",
-}
-
-
-def format_number(value: float) -> str:
-    if value == int(value):
-        return str(int(value))
-    return f"{value:.4f}".rstrip("0").rstrip(".")
-
-
-
-def describe_set_modi(modi: str, hu: dict[str, str], en: dict[str, str]) -> list[tuple[int, list[str]]]:
-    """A szett MODI mezőjének értelmezése: [(darabszám, [bónusz-szövegek]), ...]."""
-    gui_hu = load_gui_window("hu")
-    gui_en = load_gui_window("en")
-    talents = {row.get("IDEN", ""): row for row in parse_table("skilltalent")}
-
-    def status_text(effect_id: str, label_key: str) -> tuple[str, str]:
-        effect_name = clean_text(hu.get(f"{effect_id}Title")) or clean_text(
-            en.get(f"{effect_id}Title")
-        )
-        desc = ""
-        for key in ([label_key] if label_key else []) + [effect_id]:
-            desc = clean_text(gui_hu.get(key)) or clean_text(gui_en.get(key))
-            if desc:
-                break
-        return effect_name, normalize_game_text(desc)
-
-    def talent_name(talent_id: str) -> str:
-        row = talents.get(talent_id, {})
-        skill_id = row.get("SGID", "")
-        for key in (f"{skill_id}Title", f"{skill_id}_defaultTitle", f"{talent_id}Title"):
-            text = clean_text(hu.get(key)) or clean_text(en.get(key))
-            if text:
-                return text
-        return talent_id
-
-    bonuses: list[tuple[int, list[str]]] = []
-    for raw_part in (modi or "").split("|"):
-        part = raw_part.strip()
-        if not part:
-            continue
-        match = re.match(r"^(\d+)\)(.*)$", part)
-        if not match:
-            continue
-        count = int(match.group(1))
-        lines: list[str] = []
-        for entry in match.group(2).split(";"):
-            entry = entry.strip()
-            if not entry or ":" not in entry:
-                continue
-            stat, _, value = entry.partition(":")
-            stat = stat.strip()
-            if stat == "ActorStatusEffect":
-                body, _, label_key = value.partition("#")
-                tokens = [token.strip() for token in body.split(",")]
-                effect_id = tokens[1] if len(tokens) > 1 else ""
-                effect_name, desc = status_text(effect_id, label_key if label_key != "~" else "")
-                if desc:
-                    lines.append(f"{effect_name}: {desc}" if effect_name else desc)
-                elif effect_name:
-                    lines.append(effect_name)
-                continue
-            if stat == "TalentLevelBonus":
-                tokens = [token.strip() for token in value.split(",")]
-                level = tokens[0] if tokens else ""
-                talent_id = tokens[1] if len(tokens) > 1 else ""
-                if talent_id:
-                    lines.append(f"{talent_name(talent_id)} talent: +{level} szint")
-                continue
-
-            tokens = [token.strip() for token in value.split(",")]
-            raw_value = tokens[0] if tokens else ""
-            if not raw_value:
-                continue
-            mode = tokens[1] if len(tokens) > 1 else ""
-            rest = tokens[2:]
-            targets = [SET_TARGET_LABELS[token] for token in rest if token in SET_TARGET_LABELS]
-            level_mod = "LevelModifier" in rest
-            number = to_float(raw_value)
-            if mode == "relative":
-                value_text = f"{format_number(number * 100)}%"
-            else:
-                value_text = format_number(number)
-            label = SET_STAT_LABELS.get(stat, stat)
-            target_text = f" ({', '.join(dict.fromkeys(targets))})" if targets else ""
-            suffix = " – szinttől függő" if level_mod else ""
-            lines.append(f"{label}{target_text}: {value_text}{suffix}")
-        if lines:
-            bonuses.append((count, lines))
-    return bonuses
-
+# A szett-effektek (MODI mező) szöveges leírása a közös set_effects modulból:
+# describe_set_modi(modi) -> [(darabszám, [bónusz-szöveg, …]), …]
 
 
 def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
@@ -461,15 +350,16 @@ def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
         iden = row.get("IDEN", "")
         if not iden or iden in seen:
             continue
-        name = clean_text(hu.get(f"{iden}Title")) or clean_text(en.get(f"{iden}Title"))
-        if not name:
-            continue
-        seen.add(iden)
-        name_en = clean_text(en.get(f"{iden}Title"))
-
-        item_ids = [token.strip() for token in row.get("STPA", "").split(";") if token.strip()]
+        groups = parse_set_members(row.get("STPA", ""))
+        item_ids = [item for group in groups for item in group]
         if not item_ids:
             continue
+        name = clean_text(hu.get(f"{iden}Title")) or clean_text(en.get(f"{iden}Title"))
+        fallback = not name
+        if fallback:
+            name = fallback_set_name(iden)
+        seen.add(iden)
+        name_en = clean_text(en.get(f"{iden}Title"))
 
         lower_id = iden.lower()
         class_id = ""
@@ -483,17 +373,19 @@ def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
 
         pieces: list[dict] = []
         slots = item_meta()["slots"]
-        for item_id in item_ids:
-            record = item_record(item_id)
+        for variants in groups:
+            record = item_record(variants[0])
             slot_raw = str(record.get("slot") or "")
             slot = (
                 slots.get(slot_raw)
                 or SET_SLOT_LABELS.get(slot_raw)
                 or slot_raw.replace("Slot", "")
             )
-            pieces.append({"name": record.get("name") or item_id, "meta": slot})
+            if len(variants) > 1:
+                slot = f"{slot} · {len(variants)} változat" if slot else f"{len(variants)} változat"
+            pieces.append({"name": record.get("name") or variants[0], "meta": slot})
 
-        bonuses = describe_set_modi(row.get("MODI", ""), hu, en)
+        bonuses = describe_set_modi(row.get("MODI", ""))
         sections: list[dict] = [{"title": "Szett darabjai", "items": pieces}]
         if bonuses:
             sections.append(
@@ -506,14 +398,20 @@ def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
                 }
             )
 
+        piece_count = len(groups)
+        count_text = plural(piece_count, "tárgy")
+        if len(item_ids) != piece_count:
+            count_text += f" ({len(item_ids)} változat)"
         details: list[list[str]] = [
             ["Kaszt", class_name],
-            ["Darabszám", plural(len(item_ids), "tárgy")],
+            ["Darabszám", count_text],
             ["Bónuszok", plural(len(bonuses), "bónusz") if bonuses else "nincs"],
-            ["Azonosító", iden],
         ]
+        if fallback:
+            details.append(["Név", "a kliensben nincs lokalizálva – az azonosítóból"])
+        details.append(["Azonosító", iden])
 
-        summary = f"{plural(len(item_ids), 'tárgy')} · {class_name}"
+        summary = f"{plural(piece_count, 'tárgy')} · {class_name}"
         if bonuses:
             summary += f" · {plural(len(bonuses), 'bónusz')}"
 
