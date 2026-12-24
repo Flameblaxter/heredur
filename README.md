@@ -117,8 +117,14 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
 | `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
-| `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők | `.mdx` |
+| `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők; a **Frissítések** lap az oldal saját változásainak naplója | `.md` |
 | `index.mdx` | kezdőlap (hero + `HomePage.astro`: futó események, adatbázisok, kasztok, hírek) | – |
+
+**Változásnapló (Wiki → Frissítések).** Az oldal saját fejlesztéseit a
+`src/content/docs/wiki/frissitesek.mdx` lap naplózza (dátum szerint, legfrissebb elöl,
+magyarul). Minden látható újítás vagy javítás után ide is be kell írni egy jegyzetet –
+így a látogatók is nyomon követhetik, min dolgozunk. A játék hivatalos frissítései
+(patch notes) külön gyűjteményben vannak: `frissitesek/`, „Játék frissítései”.
 
 Az oldalsávon a kliensből generált adatbázisok egyetlen **Adatbázisok** fül alatt,
 közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis,

@@ -1,0 +1,113 @@
+---
+title: Frissítések
+description: A Heredúr oldal saját változásai – mi került be, mi módosult és mikor. Külsősök is nyomon követhetik, min dolgozunk.
+cimkek: [frissítések, változások, napló]
+tipus: wiki
+aliasok: [Oldal frissítései, Változásnapló]
+frissitve: 2026-12-24
+---
+
+Ezen a lapon a **Heredúr oldal saját változásai** követhetők nyomon: mi került be,
+mi módosult és mikor. A bejegyzések **dátum szerint, legfrissebb elöl** szerepelnek –
+minden újítás vagy javítás után ide is bekerül egy jegyzet.
+
+:::note[A játék frissítései]
+A Drakensang Online hivatalos frissítései (Patch Notes és karbantartások) magyar
+fordítással külön lapon olvashatók: [[Játék frissítései]].
+Ez a lap csak az oldal saját fejlesztéseit naplózza.
+:::
+
+## 2026. december 24.
+
+**Wiki**
+- Elindult ez a lap: a Heredúr oldal saját változásainak naplója (Wiki → Frissítések).
+  A játék hivatalos frissítései (patch notes) ettől kezdve „Játék frissítései” néven
+  érhetők el, hogy ne lehessen összetéveszteni az oldal saját fejlesztéseivel.
+
+**Tárgyadatbázis – alapértékek és szett-effektek**
+- Az egyes tárgyak részletpanelén megjelennek a **felszerelések alapértékei** (a kliens
+  `BAES`/`ENCH` varázslat-sablonjaiból: sebzés, életerő, páncél, ellenállás, kritikus
+  érték, hárítás, sebesség). A szinttől függő értékek a szinttartomány két végére
+  kiszámolva látszanak (pl. *1. → 200. szint: +0,48–0,81 → +1240–2068*), az életerő pedig
+  a kaszt szorzójával (sárkányharcos ×3, kalandvadász ×2,3, törpemester ×1,75, körmágus és
+  lélekmágus ×1).
+- Új **„További tulajdonságok”** szekció a tárgyra ható százalékos bónuszokkal
+  (pl. *Sebzés (tárgyra): +28,4% → +49,63%*).
+- A **szett-tag tárgyak** (a [[Szettek|szettek]] darabjai) részletpanelén a szett
+  darabszámhoz kötött bónuszai is látszanak – a kliens állapothatás-leírásaival,
+  talent-szintjeivel és szintszorzós értékeivel.
+- A wiki-hivatkozások **hover-kártyája** is mutat egy rövid alapérték- és
+  szett-effekt-összefoglalót.
+
+**Tárgyadatbázis – ékkövek, rúnák, ősi trinketek, egyedi felszerelések**
+- Az **ékköveknek** (`EquipmentJewel`), **rúnáknak** (`EquipmentRune`), **ősi
+  trinketeknek** (`EquipmentAncient`) és az **egyedi felszereléseknek** (pl. mítikus
+  évfordulós fegyverek, `*_undefeatables` kiegészítők) mostantól van **leírása és
+  alapértéke** – ezek a kliens `UNMO` (egyedi módosító) mezőjéből származnak.
+  Például a *Dicsőség ékköve* leírása a szett-erősítő hatást magyarázza el, a
+  *Kétkezes erő ékköve* alapértéke pedig *Fegyver-sebzés (kétkezes): +2%*.
+- 485 felszerelés, 240 ékkő/rúna/ősi tárgy kapott leírást, és 181 drágakő-féle új
+  alapértéket (a rúnák statjai is az alapértékek közé kerültek).
+
+**Szettek**
+- A szettek darabjai mostantól a **változatokat** is tartalmazzák: a kliens `|`-vel
+  jelölt változatai (pl. a Templomőrök szívének tűz/jég/víz/élet/halál változata, a Dűnék
+  ékszereinek 01–04 változata – összesen 54 tétel) bekerültek a szettekbe, a Szettek
+  oldal pedig „N változat” jelöléssel és a helyek szerinti darabszámmal mutatja őket.
+- Bekerült a kliensben **név nélküli `set_all_rings`** szett – a két mítikus gyűrű
+  (*Az élet gyűrűje* és *A halál gyűrűje*), 2 darab: +100% életerő – „All rings” néven,
+  „nincs lokalizálva” jelöléssel.
+- A **nem szett ritkaságú, de szett effektes tárgyak** (52 mítikus darab: a Vörös Draco
+  készlet, a Fagyos hideg és az Elfeledett dicsőség tagjai) külön bejegyzésként is
+  szerepelnek a Szettek oldalon, „Szett effektes tárgy” típussal, a szettjük bónuszaival.
+
+**Tartalomjegyzék („Ezen az oldalon”)**
+- A jobb oldalsávban a tartalomjegyzék mostantól **becsukható, alapértelmezetten
+  csukott**: egy könyv ikonos gomb nyitja („Ezen az oldalon”), a nyíl jelzi az állapotát.
+- Az oldalsáv **nem foglal helyet**: a középső tartalom középre kerül és szélesebb
+  lehet (a korábbi 45rem helyett legfeljebb 56rem), a nyitott tartalomjegyzék a tartalom
+  fölött jelenik meg.
+
+## 2026. december 22.
+
+**Játék-frissítések a fórumról**
+- A hivatalos fórum „Patch Notes and Maintenance” bejegyzései (az utolsó 3 év, 99 tétel)
+  magyar fordítással, generált oldalakkal bekerültek a *Frissítések* gyűjteménybe.
+- Új frissítő folyamat (`tools/refresh_site.py`): a fórum-naptár és/vagy a játék kliens
+  adatainak frissítése egy lépésben, változásjelentéssel; a builderek idempotensek.
+- A deploy workflow naponta automatikusan frissíti a fórum-naptárt, és visszacommitolja,
+  ha változott.
+
+**Egyéb**
+- A tartalomjegyzék kiegészült: a lap címe (h1) és a sablonok h2 szakaszai (Időpontok,
+  Haladási sáv, Jutalmak, Képességek, Talentek…) is bekerültek a listába.
+- A láblécben a kliens verziója (release261.240) is látszik.
+- A Tél ünnepe mini eseményei külön oldalakat kaptak; a kezdőlap valós adatokból épül
+  (futó események, adatbázisok, kasztok, hírek, bónuszkódok).
+
+## 2026. december 21.
+
+**Az oldal indulása**
+- Elindult a Heredúr – Drakensang Online magyar rajongói wiki (Astro + Starlight +
+  Sveltia szerkesztőfelület, a játék hangulatához igazított témával), GitHub Pages
+  publikálással.
+
+**Adatbázisok a játék klienséből**
+- **Tárgyadatbázis**: 13 455 tárgy a kliensből, inventory ikonokkal (4198 WebP),
+  kereséssel, szűrőkkel és lapozással; a tárgyak leírásai, ritkasági színei.
+- **Világ-adatbázisok**: [[Szörnyek]] (rang, régió, képességek), Területek
+  (térképek és kazamaták) és Küldetések.
+- **Kiegészítő adatbázisok**: [[Teljesítmények]], [[Szettek]],
+  [[Kézműves receptek]] és [[NPC-k]].
+- **Kasztoldalak**: öt kaszt (sárkányharcos, kalandvadász, körmágus, törpemester,
+  lélekmágus) közös sablonnal – képességek ikonokkal és leírásokkal, talentek.
+- **Eseményoldalak** a kliensből (61 oldal): leírás, haladási sáv, jutalmak
+  tárgy-tooltippel, kapcsolódó tartalmak.
+- **Eseménynaptár** a fórum havi bejelentései alapján: időpontok az eseményoldalakon
+  (most fut / következő / várható / legutóbb), a futó események kiemelése az oldalsávban.
+
+**Wiki és szerkesztés**
+- Wiki-hivatkozások: `[[Cél]]` hivatkozások feloldása (cím, alias vagy fájlnév alapján),
+  a hivatkozott tárgy hover-kártyája, `[[targy:ID]]` tárgy-hivatkozások.
+- Szerkesztőfelület (Sveltia CMS): gyorsgombok, kereshető tárgy- és adatbázis-választó,
+  a GitHub Pages-en tokenes bejelentkezés.

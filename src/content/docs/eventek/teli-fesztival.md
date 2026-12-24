@@ -72,4 +72,4 @@ Az összetevők megszerzése után a munkapadon lehet összerakni az új ékkőv
 A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szükséged, elengendő a bosst megölni és új kört futni. Az ékkő kizárólag a teljes Téli felszereléssel működik!
 :::
 
-Lásd még: [[Frissítések]], [[Térképek és Kazamaták]].
+Lásd még: [[Játék frissítései]], [[Térképek és Kazamaták]].

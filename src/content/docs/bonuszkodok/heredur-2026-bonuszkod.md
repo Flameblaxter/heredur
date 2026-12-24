@@ -23,4 +23,4 @@ A lejárt kódoknál az `allapot` mezőt állítsd `lejart`-ra, így könnyen el
 aktív kódoktól.
 :::
 
-Kapcsolódó: [[Eventek]], [[Frissítések]].
+Kapcsolódó: [[Eventek]], [[Játék frissítései]].
