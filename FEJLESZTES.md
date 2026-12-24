@@ -5,6 +5,10 @@
 > wiki-hivatkozások, szerkesztőfelület (CMS), források és licenc.
 >
 > Az oldal bemutatása, a használati tudnivalók és a linkek: [README.md](README.md).
+>
+> **Licenc:** a kód **MIT** ([LICENSE](LICENSE)), a saját szöveges tartalom és az
+> adatbázisok összeállítása **CC BY-SA 4.0**, a játékból származó elemek **© Bigpoint
+> GmbH** – részletek a [Licenc](#licenc) szakaszban.
 
 ## Források és jóváírások
 
