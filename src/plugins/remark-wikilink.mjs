@@ -187,14 +187,19 @@ function stripGameMarkup(value) {
  * hover-kártya adataihoz.
  */
 
-/** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”. */
+/** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”, 0.0016 -> „0,0016”. */
 function formatStatNumber(value) {
   if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('hu-HU');
-  return Number(value.toFixed(2)).toLocaleString('hu-HU');
+  const magnitude = Math.abs(value);
+  const decimals = magnitude < 0.01 ? 4 : magnitude < 0.1 ? 3 : 2;
+  return Number(value.toFixed(decimals)).toLocaleString('hu-HU');
 }
 
 function formatStatPercent(fraction) {
-  return `${Number((fraction * 100).toFixed(2)).toLocaleString('hu-HU')}%`;
+  const value = fraction * 100;
+  const magnitude = Math.abs(value);
+  const decimals = magnitude === 0 || magnitude >= 0.1 ? 2 : magnitude >= 0.01 ? 3 : 4;
+  return `${Number(value.toFixed(decimals)).toLocaleString('hu-HU')}%`;
 }
 
 /** Egy alapérték-felirat a hatókörök alapján (ellenállás, sebesség pontosítva). */
@@ -210,7 +215,8 @@ function itemStatLabel(entry, statLabels) {
     if (scopes.includes('képességek')) return 'Támadási sebesség';
     return 'Sebesség';
   }
-  return statLabels[key] || key;
+  const label = statLabels[key] || key;
+  return scopes.length ? `${label} (${scopes.join(', ')})` : label;
 }
 
 /** Egy alapérték szövege a megadott szinten (a szintszorzóval). */
@@ -239,10 +245,12 @@ function summarizeBaseStats(record, meta) {
   const progression = meta.progression ?? {};
   const lvl = Array.isArray(record.lvl) ? record.lvl : [0, 0];
   const level = Math.max(1, lvl[1] || lvl[0] || 1);
-  const parts = entries.slice(0, 4).map(
+  const shown = entries.slice(0, 4);
+  const parts = shown.map(
     (entry) => `${itemStatLabel(entry, statLabels)} ${itemStatValue(entry, level, progression)}`,
   );
-  const levelNote = lvl[1] && lvl[1] !== lvl[0] ? ` (${level}. szinten)` : '';
+  const scaled = shown.some((entry) => entry?.f);
+  const levelNote = scaled && lvl[1] && lvl[1] !== lvl[0] ? ` (${level}. szinten)` : '';
   return `Alapértékek${levelNote}: ${parts.join(' · ')}`;
 }
 

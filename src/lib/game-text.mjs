@@ -34,6 +34,7 @@ const GAME_COLORS = {
   RarityEpicStart: '#df902f',
   RarityUniqueStart: '#dfbb33',
   RarityExtraordinaryStart: '#d84e62',
+  EmperorGoldStart: '#ecd673',
 };
 
 /**

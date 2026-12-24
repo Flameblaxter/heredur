@@ -37,6 +37,7 @@ from build_class_data import stable_generated  # noqa: E402
 from set_effects import (  # noqa: E402
     class_health_factors,
     compact_effect,
+    describe_item_modifiers,
     fallback_set_name,
     load_progressions,
     parse_set_members,
@@ -562,6 +563,20 @@ def build() -> int:
             if desc:
                 stats[f"desc_{desc_lang}"] += 1
 
+            # Az `UNMO` (UniqueModifier) mező: a tárgy egyedi/szett-hatásainak
+            # lokalizált leírása és a numerikus stat-módosítói (pl. ékkövek,
+            # rúnák, ősi trinketek, egyedi felszerelések). A leírás a szöveges
+            # bejegyzésekből áll (a `#megjegyzés` kulcs szövege, állapothatások,
+            # `Localize`, talent-szintek).
+            mod_stats, mod_lines = describe_item_modifiers(
+                row.get("UNMO", ""),
+                scale_item_stats=(row.get("LESC", "") or "").strip().lower()
+                not in ("", "noscaling"),
+            )
+            if mod_lines:
+                mod_desc = "\n".join(mod_lines)
+                desc = f"{desc}\n{mod_desc}".strip() if desc else mod_desc
+
             record: dict = {
                 "id": iden,
                 "name": name,
@@ -585,7 +600,10 @@ def build() -> int:
                 record["icon"] = icon
             # Alapértékek (BAES) és további tulajdonságok (ENCH) – felszerelés és
             # drágakő csoportoknál; a varázslat-sablonok az enchantment táblákban.
-            if group in ("felszereles", "gem"):
+            base_entries: list[dict] = []
+            ench_entries: list[dict] = []
+            gem_group = group == "gem"
+            if gem_group or group == "felszereles":
                 char_class = (row.get("CHCL", "") or "").strip().lower()
                 if char_class:
                     record["cls"] = char_class
@@ -595,16 +613,57 @@ def build() -> int:
                 base_effects, ench_effects = resolve_item_stats(
                     row.get("BAES", ""), row.get("ENCH", "")
                 )
-                base = [compact_effect(effect, class_factor) for effect in base_effects]
-                if base:
-                    record["base"] = base
-                    used_stat_keys.update(entry["k"] for entry in base)
-                    used_factors.update(entry.get("f", "") for entry in base if entry.get("f"))
-                ench = [compact_effect(effect) for effect in ench_effects]
-                if ench:
-                    record["ench"] = ench
-                    used_stat_keys.update(entry["k"] for entry in ench)
-                    used_factors.update(entry.get("f", "") for entry in ench if entry.get("f"))
+                base_entries = [compact_effect(effect, class_factor) for effect in base_effects]
+                for effect in ench_effects:
+                    entry = compact_effect(effect)
+                    if not gem_group and entry["op"] == "rel":
+                        # az ENCH-ből származó relatív bónuszok a tárgyra
+                        # érvényesek (x) – pl. „Sebzés (tárgyra): +28%”
+                        if entry["k"].startswith("item_"):
+                            entry["x"] = 1
+                        ench_entries.append(entry)
+                    else:
+                        # drágakőnél (rúna, ékkő) az ENCH maga az alapérték
+                        base_entries.append(entry)
+            # A `UNMO` numerikus statjai: abszolút -> alapérték, relatív -> további
+            # tulajdonság (az egyedi/szett effektek nem a tárgyra, hanem a
+            # viselőre hatnak, ezért `x` jelölés nélkül); drágakőnél mindkettő az
+            # alapértékek közé kerül.
+            existing = set()
+
+            def _signature(entry: dict) -> tuple:
+                value = entry.get("v")
+                return (
+                    entry.get("k"),
+                    entry.get("op"),
+                    tuple(value) if isinstance(value, list) else value,
+                    entry.get("f", ""),
+                    tuple(entry.get("sc") or ()),
+                    int(entry.get("hp") or 0),
+                )
+
+            for entry in base_entries + ench_entries:
+                existing.add(_signature(entry))
+            for effect in mod_stats:
+                entry = compact_effect(effect)
+                if _signature(entry) in existing:
+                    continue
+                existing.add(_signature(entry))
+                if gem_group or entry["op"] != "rel":
+                    base_entries.append(entry)
+                else:
+                    # az `Item*` relatív módosítók a tárgy saját értékére hatnak
+                    if entry["k"].startswith("item_"):
+                        entry["x"] = 1
+                    ench_entries.append(entry)
+            for key, entries in (("base", base_entries), ("ench", ench_entries)):
+                if not entries:
+                    continue
+                record[key] = entries
+                used_stat_keys.update(entry["k"] for entry in entries)
+                used_factors.update(
+                    entry.get("f", "") for entry in entries if entry.get("f")
+                )
 
             seen_ids.add(iden)
             items_by_group[group].append(record)

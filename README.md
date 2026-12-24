@@ -273,6 +273,19 @@ python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory
   lokalizációjából (`gui.statuseffects.xml`, `db.statuseffect.xml`), talent-szintek,
   valamint a `#megjegyzés` kulcsú sorok. A hover-kártya (`ItemCard.astro` /
   `remark-wikilink.mjs`) is mutat egy rövid alapérték- és szett-effekt-összefoglalót.
+- **Egyedi módosítók (`UNMO`) – leírás és alapértékek**: a tárgyak `UNMO`
+  (UniqueModifier) mezőjét a `set_effects.describe_item_modifiers()` értelmezi
+  (`#megjegyzés` szövegek, állapothatások, `Localize`, talent-szintek → **leírás**;
+  a felirat nélküli numerikus statok → **alapértékek**). Így leírása/alapértéke lett
+  az **ékköveknek** (`EquipmentJewel`), **ősi trinketeknek** (`EquipmentAncient`),
+  **rúnáknak** (`EquipmentRune` – az `ENCH` statjaik is az alapértékek közé kerülnek)
+  és az **egyedi felszereléseknek** (pl. mítikus évfordulós fegyverek, `*_undefeatables`
+  fegyver-kiegészítők). A feliratos szövegekben a `{0:s}` / `{5:s}` / `{0:s:value}`
+  helyek az effekt értékével töltődnek (`forceShowAsPercentage` → százalék; a nagyon
+  kicsi százalékok 3–4 tizedesjeggyel jelennek meg, pl. `+0,005%`).
+  A relatív `Item*` módosítók „(tárgyra)” jelölést kapnak (`x: 1`), az `UNMO`-ból
+  származó viselőre ható bónuszok nem. Az `UNMO` `Item*` statjai a tárgy
+  szintjével skálázódnak (`progressions.ert`, ha a tárgy nem `NoScaling`).
 - A szett-tagság az `itemset.ert` `STPA` mezőjéből jön: a `;` a darabokat (helyeket),
   a `|` ugyanazon darab **változatait** választja el (pl. a Templomőrök szívének
   tűz/jég/víz/élet/halál változata, a Dűnék ékszereinek 01–04 változata, a

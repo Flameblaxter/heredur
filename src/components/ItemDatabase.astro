@@ -339,14 +339,19 @@ const iconBase = `${base}/media/icons`;
       return node;
     }
 
-    /** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”. */
+    /** Szám formázása magyarul: 1234 -> „1 234”, 0.484 -> „0,48”, 0.0016 -> „0,0016”. */
     function formatNumber(value) {
       if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('hu-HU');
-      return Number(value.toFixed(2)).toLocaleString('hu-HU');
+      const magnitude = Math.abs(value);
+      const decimals = magnitude < 0.01 ? 4 : magnitude < 0.1 ? 3 : 2;
+      return Number(value.toFixed(decimals)).toLocaleString('hu-HU');
     }
 
     function formatPercent(fraction) {
-      return `${Number((fraction * 100).toFixed(2)).toLocaleString('hu-HU')}%`;
+      const value = fraction * 100;
+      const magnitude = Math.abs(value);
+      const decimals = magnitude === 0 || magnitude >= 0.1 ? 2 : magnitude >= 0.01 ? 3 : 4;
+      return `${Number(value.toFixed(decimals)).toLocaleString('hu-HU')}%`;
     }
 
     /** Egy stat-felirat a hatókörök alapján (ellenállás, sebesség pontosítva). */
@@ -362,7 +367,8 @@ const iconBase = `${base}/media/icons`;
         if (scopes.includes('képességek')) return 'Támadási sebesség';
         return 'Sebesség';
       }
-      return (state.meta.statLabels && state.meta.statLabels[key]) || key;
+      const label = (state.meta.statLabels && state.meta.statLabels[key]) || key;
+      return scopes.length ? `${label} (${scopes.join(', ')})` : label;
     }
 
     /** A szintszorzó értéke (progressions.ert) az adott szinten. */
@@ -463,7 +469,13 @@ const iconBase = `${base}/media/icons`;
       const list = el('ul', 'dso-itemdb__stats-list');
       for (const entry of entries) {
         const li = el('li', 'dso-itemdb__stat');
-        li.append(el('span', 'dso-itemdb__stat-name', `${statLabel(entry)} (tárgyra)`));
+        li.append(
+          el(
+            'span',
+            'dso-itemdb__stat-name',
+            `${statLabel(entry)}${entry.x ? ' (tárgyra)' : ''}`,
+          ),
+        );
         const value = el('span', 'dso-itemdb__stat-value');
         value.textContent =
           entry.f && scaled

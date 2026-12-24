@@ -139,6 +139,9 @@ STAT_LABELS = {
     "ResistancePoison": ("resistance_poison", "Méreg-ellenállás"),
     "ResistanceDarkMagic": ("resistance_darkmagic", "Fekete mágia ellenállás"),
     "ResistanceNetherMagic": ("resistance_nethermagic", "Alvilági mágia ellenállás"),
+    "WeaponDamageFactor": ("weapon_damage", "Fegyver-sebzés"),
+    "StatusEffectGroupDuration": ("status_duration", "Hatás időtartama"),
+    "DamagePermeabilityPvP": ("pvp_permeability", "PvP sebzés-áthatolás"),
 }
 
 # A hatókör-tokenek magyar feliratai.
@@ -158,6 +161,8 @@ SCOPE_LABELS = {
     "HitPoints": "életerő",
     "Local": "helyi",
     "Repeatable": "ismételhető",
+    "LargeWeapon": "kétkezes",
+    "SmallWeapon": "egykezes",
 }
 
 # A `LevelModifier` és egyéb zászló-tokenek (nem hatókörök).
@@ -284,21 +289,38 @@ def class_health_factors() -> dict[str, float]:
 
 def format_number(value: float) -> str:
     """Emberi számformátum: 12345.5 -> „12 346”, 1240.4 -> „1240”, 0.484 -> „0,48”
-    (a magyar helyesírás szerint a négyjegyű számok nem kapnak ezres elválasztót)."""
+    (a magyar helyesírás szerint a négyjegyű számok nem kapnak ezres elválasztót;
+    nagyon kicsi értékeknél – pl. „támadási sebesség” 0,0016 – több tizedesjegy)."""
     if abs(value) >= 100:
         rounded = round(value)
         return f"{rounded:,}".replace(",", _NBSP) if abs(rounded) >= 10000 else str(rounded)
     if value == int(value):
         return str(int(value))
-    return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    magnitude = abs(value)
+    decimals = 4 if magnitude < 0.01 else 3 if magnitude < 0.1 else 2
+    return f"{value:.{decimals}f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def format_percent(fraction: float, decimals: int = 2) -> str:
-    """Tört -> százalék szöveg (0.284 -> „28,4%”)."""
-    value = round(fraction * 100, decimals)
-    if value == int(value):
-        return f"{int(value)}%"
-    return f"{value:.{decimals}f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
+def format_percent(fraction: float, decimals: int | None = None) -> str:
+    """Tört -> százalék szöveg (0.284 -> „28,4%”, 0.00005 -> „0,005%”).
+
+    `decimals` nélkül a nagyságrendhez igazítjuk a tizedesjegyeket, hogy a
+    nagyon kicsi értékek (pl. ékkövek ezrelék-közeli bónuszai) ne kereklődjenek
+    nullára.
+    """
+    value = fraction * 100
+    if decimals is None:
+        magnitude = abs(value)
+        if magnitude == 0 or magnitude >= 0.1:
+            decimals = 2
+        elif magnitude >= 0.01:
+            decimals = 3
+        else:
+            decimals = 4
+    rounded = round(value, decimals)
+    if rounded == int(rounded):
+        return f"{int(rounded)}%"
+    return f"{rounded:.{decimals}f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
 
 
 # ---------------------------------------------------------------------------
@@ -536,26 +558,35 @@ def _fill_placeholders(
     skill_tokens: list[str] | None = None,
     effect: dict | None = None,
 ) -> str:
-    """`{0:s:skillname}` / `{0:s:value}` helyek kitöltése, a többi „…” lesz."""
+    """`{0:s:skillname}` / `{0:s:value}` / `{N:s}` helyek kitöltése, a többi „…” lesz.
+
+    A `{N:s}` (indexszámos, típus nélküli) helyőrzők az effekt értékét kapják
+    (az ékkövek leírásaiban, pl. `{5:s}%-kal csökkenti…`); relációnál százalék
+    (ha a szövegben közvetlenül `%` követi, `%` nélkül), abszolútnál szám.
+    """
     skill = ""
     for token in list(skill_tokens or []):
         skill = _skill_name(token)
         if skill:
             break
 
+    def value_text(match: re.Match) -> str:
+        if effect is None:
+            return "…"
+        low, _high = effect["value"]
+        scopes = {str(scope).lower() for scope in effect.get("scopeRaw") or []}
+        if effect.get("op") == "relative" or "forceshowaspercentage" in scopes:
+            if text[match.end() : match.end() + 1] == "%":
+                return format_percent(abs(low)).rstrip("%")
+            return format_percent(abs(low))
+        return format_number(abs(low))
+
     def replace(match: re.Match) -> str:
         token = match.group(1).lower()
         if "skillname" in token:
             return skill or "a képesség"
-        if token.endswith((":value", ":damage", ":number")):
-            if effect is None:
-                return "…"
-            low, _high = effect["value"]
-            if effect.get("op") == "relative":
-                if text[match.end() : match.end() + 1] == "%":
-                    return format_percent(abs(low)).rstrip("%")
-                return format_percent(abs(low))
-            return format_number(abs(low))
+        if token.endswith((":value", ":damage", ":number")) or re.fullmatch(r"\d+:s", token):
+            return value_text(match)
         return "…"
 
     return re.sub(r"\{([^}]*)\}", replace, text)
@@ -672,6 +703,85 @@ def fallback_set_name(set_id: str) -> str:
     name = re.sub(r"^(?:pr)?set_", "", (set_id or "").strip())
     label = name.replace("_", " ").strip()
     return label[:1].upper() + label[1:] if label else (set_id or "")
+
+
+# A kliens az `UniqueModifier` `Item*` attribútumait a tárgy szintjével
+# skálázza (a szerver `_SCALED_ITEM_ATTRIBUTES` szabálya); a többi UNMO-stat fix.
+SCALED_MODIFIER_STATS = frozenset({
+    "ItemDamage",
+    "ItemCriticalValue",
+    "ItemArmor",
+    "ItemResistance",
+    "ItemHealthPoints",
+    "ItemBlockValue",
+    "ItemSpeed",
+})
+
+
+def describe_item_modifiers(
+    unmo: str, *, scale_item_stats: bool = False
+) -> tuple[list[dict], list[str]]:
+    """Egy tárgy `UNMO` (UniqueModifier) mezőjének értelmezése.
+
+    Visszatérés: (stats, lines)
+      stats: [parse_stat_entry, …] – a numerikus, felirattal le nem fedett
+             stat-módosítók (az „alapértékekhez”/további tulajdonságokhoz);
+      lines: [magyar szövegsor, …] – a lokalizált leírások (`#megjegyzés`
+             szövegek, állapothatások, `Localize`, talent-szintek).
+
+    A `#~` jelölésű (rejtett) bejegyzések kimaradnak; a felirat nélküli vagy
+    ismeretlen feliratú numerikus statok a `stats` listába kerülnek, ha a
+    stat-típus ismert (`STAT_LABELS`).
+    """
+    stats: list[dict] = []
+    lines: list[str] = []
+    for entry in (unmo or "").split(";"):
+        entry = entry.strip()
+        if not entry or ":" not in entry:
+            continue
+        kind, _, value = entry.partition(":")
+        lowered = kind.strip().lower()
+        if lowered in STATUS_KINDS:
+            line = describe_status_entry(kind, value)
+            if line and line not in lines:
+                lines.append(line)
+            continue
+        if lowered == "talentlevelbonus":
+            line = describe_talent_entry(value)
+            if line and line not in lines:
+                lines.append(line)
+            continue
+        if lowered == "localize":
+            key = value.lstrip("#").strip()
+            line = normalize_game_text(loc(key)) if key else ""
+            if line and line not in lines:
+                lines.append(line)
+            continue
+        parsed = parse_stat_entry(entry)
+        if parsed is None:
+            continue
+        label = parsed.get("label", "")
+        if label == "~":
+            continue
+        if label:
+            text = loc(label)
+            if text:
+                line = normalize_game_text(
+                    _fill_placeholders(
+                        text, skill_tokens=parsed.get("scopeRaw") or [], effect=parsed
+                    )
+                )
+                if line and line not in lines:
+                    lines.append(line)
+                continue
+        if parsed["stat"] not in STAT_LABELS:
+            continue
+        if scale_item_stats and parsed["stat"] in SCALED_MODIFIER_STATS:
+            scaled = parse_stat_entry(entry, force_scaled=True)
+            if scaled is not None:
+                parsed = scaled
+        stats.append(parsed)
+    return stats, lines
 
 
 def parse_set_modi(modi: str) -> list[tuple[int, list[str]]]:
@@ -853,6 +963,8 @@ def summarize_base_stats(entries: list[dict], level: int, stat_labels: dict[str,
                 label = "Mozgási sebesség"
             elif "képességek" in scopes:
                 label = "Támadási sebesség"
+        elif scopes:
+            label = f"{label} ({', '.join(scopes)})"
         raw = entry.get("v", 0)
         low, high = (raw[0], raw[1]) if isinstance(raw, list) else (raw, raw)
         factor = entry.get("f")
@@ -869,7 +981,9 @@ def summarize_base_stats(entries: list[dict], level: int, stat_labels: dict[str,
         sign = "+" if (low >= 0 and high >= 0) else ""
         value = f"{sign}{low_text}" if low_text == high_text else f"{sign}{low_text}–{high_text}"
         parts.append(f"{label} {value}")
-    return f"Alapértékek ({level}. szinten): " + " · ".join(parts)
+    scaled = any(entry.get("f") for entry in entries[:4])
+    prefix = f"Alapértékek ({level}. szinten)" if scaled else "Alapértékek"
+    return f"{prefix}: " + " · ".join(parts)
 
 
 def summarize_set_effects(effects: list[dict]) -> str:
