@@ -88,6 +88,9 @@ export default defineConfig({
         Head: './src/components/Head.astro',
         // A kasztoldalakra a MarkdownContent override teszi be a kaszt-sablont.
         MarkdownContent: './src/components/MarkdownContent.astro',
+        // Az „Ezen az oldalon” (jobb oldalsáv) tartalomjegyzék becsukható,
+        // alapértelmezetten csukott, könyv ikonos gombbal (TableOfContents).
+        TableOfContents: './src/components/TableOfContents.astro',
       },
       plugins: [
         starlightLinksValidator({

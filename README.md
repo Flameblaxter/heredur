@@ -141,9 +141,17 @@ csoport-talentek), végül a Markdown-szócikk h2/h3 fejlécei. Minden hivatkoz�
 szakasz horgonyára (`#idopontok`, `#kepessegek`, `#_top`…) mutat, és a Starlight saját
 görgetéskövetése működik rajta.
 
+A jobb oldalsávban a tartalomjegyzék **becsukható, alapértelmezetten csukott**
+(`src/components/TableOfContents.astro`, Starlight `TableOfContents` override): egy
+`<details>` nyitó gombja a könyv ikonos, feltűnő „Ezen az oldalon” `<summary>` (nyíl
+forgatással jelzi az állapotot), alatta a Starlight saját listája jelenik meg. A kinyitott
+állapot nem tárolódik (minden oldalon/lapon újra csukott). Mobilon a Starlight lenyíló
+tartalomjegyzék-sávja szintén csukott, és ugyanezt a könyv ikont kapja (CSS-maszk,
+`--dso-book-icon` a `custom.css`-ben).
+
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
 CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ClassTemplate,
-MarkdownContent), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
+MarkdownContent, TableOfContents), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
 `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css`
 (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
 scriptek a kliens assetjeihez).

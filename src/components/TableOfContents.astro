@@ -1,0 +1,37 @@
+---
+/**
+ * Starlight TableOfContents override: az „Ezen az oldalon” tartalomjegyzék a jobb
+ * oldalsávban becsukható, alapértelmezetten csukott állapotú.
+ *
+ * A `<details>` (nyitva/csukva) köré a Starlight saját tartalomjegyzéke kerül
+ * (a `Default` komponens és a `starlight-toc` szkript: az aktív szakasz követése,
+ * a `Head.astro`-ban kiegészített lista és a horgonyok változatlanul működnek).
+ * A nyitó gomb egy feltűnő `<summary>` könyv ikonnal; a címsor a Starlight
+ * fejlécéből (h2) kerül át rá – a h2 a `<nav>` akadálymentes neve miatt rejtve
+ * marad a DOM-ban. A mobilos tartalomjegyzék (lenyíló sáv) a Starlight saját
+ * `<details>`-e, a könyv ikont a custom.css adja hozzá.
+ */
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+import { Icon } from '@astrojs/starlight/components';
+
+const toc = Astro.locals.starlightRoute?.toc;
+const label =
+  typeof Astro.locals.t === 'function'
+    ? Astro.locals.t('tableOfContents.onThisPage')
+    : 'Ezen az oldalon';
+---
+
+{
+  toc && (
+    <details class="dso-toc" data-dso-toc>
+      <summary class="dso-toc__toggle">
+        <Icon name="open-book" class="dso-toc__icon" size="1.25rem" />
+        <span class="dso-toc__label">{label}</span>
+        <Icon name="down-caret" class="dso-toc__caret" size="1rem" />
+      </summary>
+      <div class="dso-toc__panel">
+        <Default />
+      </div>
+    </details>
+  )
+}

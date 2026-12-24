@@ -44,6 +44,10 @@
   /* Betűk */
   --dso-font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', Georgia, serif;
 
+  /* Könyv ikon (a Starlight „open-book” ikonja) CSS-maszkhoz: a mobilos
+     tartalomjegyzék nyitógombja (TableOfContents override). */
+  --dso-book-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.17 2.06A13.1 13.1 0 0 0 19 1.87a12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2 13.1 13.1 0 0 0-2.17.19 1 1 0 0 0-.83 1v12a1 1 0 0 0 1.17 1 10.9 10.9 0 0 1 8.25 1.91l.12.07h.11a.91.91 0 0 0 .7 0h.11l.12-.07A10.899 10.899 0 0 1 20.83 16 1 1 0 0 0 22 15V3a1 1 0 0 0-.83-.94ZM11 15.35a12.87 12.87 0 0 0-6-1.48H4v-10c.333-.02.667-.02 1 0a10.86 10.86 0 0 1 6 1.8v9.68Zm9-1.44h-1a12.87 12.87 0 0 0-6 1.48V5.67a10.86 10.86 0 0 1 6-1.8c.333-.02.667-.02 1 0v10.04Zm1.17 4.15a13.098 13.098 0 0 0-2.17-.19 12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2.05c-.727.003-1.453.066-2.17.19A1 1 0 0 0 2 19.21a1 1 0 0 0 1.17.79 10.9 10.9 0 0 1 8.25 1.91 1 1 0 0 0 1.16 0A10.9 10.9 0 0 1 20.83 20a1 1 0 0 0 1.17-.79 1 1 0 0 0-.83-1.15Z'/%3E%3C/svg%3E");
+
   /* Starlight változók átkötése (a világos témát is a DSO palettán tartjuk) */
   --sl-color-white: #f6eeda;
   --sl-color-gray-1: #eadfc4;
@@ -2601,4 +2605,103 @@ nav.sidebar a[data-live][aria-current='page'] {
 .dso-event__mini-when--upcoming {
   color: var(--dso-gold-soft);
 }
+
+/* „Ezen az oldalon” tartalomjegyzék (TableOfContents override): a jobb oldalsávban
+   becsukható, alapértelmezetten csukott, könyv ikonos nyitógombbal. A lista és az
+   aktív szakasz követése a Starlight saját tartalomjegyzéke (starlight-toc). */
+.dso-toc {
+  margin: 0;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.25rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.95), rgba(26, 20, 12, 0.95));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.dso-toc__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.dso-toc__toggle::-webkit-details-marker {
+  display: none;
+}
+.dso-toc__toggle:hover {
+  color: var(--dso-fire);
+  background: rgba(236, 214, 115, 0.06);
+}
+.dso-toc__toggle:focus-visible {
+  outline: 2px solid var(--dso-gold);
+  outline-offset: -2px;
+}
+.dso-toc__icon {
+  flex: none;
+  color: var(--dso-gold-soft);
+}
+.dso-toc__toggle:hover .dso-toc__icon {
+  color: var(--dso-fire);
+}
+.dso-toc__label {
+  flex: 1 1 auto;
+  letter-spacing: 0.01em;
+}
+.dso-toc__caret {
+  flex: none;
+  color: var(--dso-bronze);
+  transition: transform 0.15s ease;
+}
+.dso-toc[open] .dso-toc__caret {
+  transform: rotate(180deg);
+}
+.dso-toc__panel {
+  padding: 0.4rem 0.35rem 0.5rem;
+  border-top: 1px solid var(--dso-border-soft);
+}
+/* A Starlight eredeti fejléce (h2) csak a <nav> akadálymentes neve marad. */
+.dso-toc starlight-toc nav h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* Aktív szakasz kiemelése a DSO palettán */
+.dso-toc starlight-toc nav ul a[aria-current='true'] {
+  color: var(--dso-gold);
+  background: rgba(236, 214, 115, 0.08);
+}
+.dso-toc starlight-toc nav ul a:hover {
+  color: var(--dso-text);
+}
+/* Mobilon a Starlight lenyíló tartalomjegyzék-sávja (details): könyv ikont adunk
+   a nyitógombhoz, és a nyilat a jobb szélre igazítjuk. */
+#starlight__on-this-page--mobile .toggle {
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+#starlight__on-this-page--mobile .toggle::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--dso-book-icon) center / contain no-repeat;
+  mask: var(--dso-book-icon) center / contain no-repeat;
+}
+#starlight__on-this-page--mobile .toggle .caret {
+  margin-inline-start: auto;
+}
+
 
