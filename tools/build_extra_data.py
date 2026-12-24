@@ -345,6 +345,7 @@ def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
     group_names: dict[str, str] = {}
     records: list[dict] = []
     seen: set[str] = set()
+    set_lookup: dict[str, dict] = {}
 
     for row in parse_table("itemset"):
         iden = row.get("IDEN", "")
@@ -429,6 +430,82 @@ def build_sets(hu: dict[str, str], en: dict[str, str]) -> int:
                 "sections": sections,
             }
         )
+        set_lookup[iden] = {"name": name, "group": group, "pieces": pieces, "bonuses": bonuses}
+
+    # Nem szett ritkaságú, de szett-tag tárgyak (pl. mítikus darabok): külön
+    # bejegyzésként is bekerülnek, hogy a szettek oldalán kereshetők legyenek és
+    # a szett effektjük itt is látszódjon.
+    if set_lookup:
+        meta = item_meta()
+        rarity_labels = meta.get("rarities") or {}
+        type_labels = meta.get("types") or {}
+        slot_labels = meta.get("slots") or {}
+        kind_names["targy"] = "Szett effektes tárgy"
+        for record in item_index().values():
+            set_id = str(record.get("set") or "")
+            info = set_lookup.get(set_id)
+            rarity = str(record.get("rarity") or "")
+            if not info or not rarity or rarity == "set":
+                continue
+            item_id = str(record.get("id") or "")
+            if not item_id:
+                continue
+            lvl = record.get("lvl") or [0, 0]
+            lvl_low = int(lvl[0] or 0)
+            lvl_high = int(lvl[1] or 0)
+            rarity_label = rarity_labels.get(rarity, rarity)
+            type_code = str(record.get("type") or "")
+            slot_code = str(record.get("slot") or "")
+            bonuses = info["bonuses"]
+            details = [
+                ["Szett", info["name"]],
+                ["Ritkaság", rarity_label],
+                ["Típus", type_labels.get(type_code, type_code)],
+                ["Hely", slot_labels.get(slot_code, slot_code)],
+            ]
+            if lvl_low or lvl_high:
+                details.append(
+                    [
+                        "Szint",
+                        f"{lvl_low}–{lvl_high}" if lvl_high and lvl_high != lvl_low else str(lvl_low or lvl_high),
+                    ]
+                )
+            details.append(
+                ["Szett-bónuszok", plural(len(bonuses), "bónusz") if bonuses else "nincs"]
+            )
+            details.append(["Azonosító", item_id])
+
+            sections: list[dict] = []
+            if bonuses:
+                sections.append(
+                    {
+                        "title": "Szett-bónuszok",
+                        "items": [
+                            {"name": f"{count} darab", "text": "\n".join(lines)}
+                            for count, lines in bonuses
+                        ],
+                    }
+                )
+            sections.append({"title": "Szett darabjai", "items": info["pieces"]})
+
+            records.append(
+                {
+                    "id": item_id,
+                    "name": record.get("name") or item_id,
+                    **(
+                        {"nameEn": record["nameEn"]}
+                        if record.get("nameEn") and record.get("nameEn") != record.get("name")
+                        else {}
+                    ),
+                    "kind": "targy",
+                    "group": info["group"],
+                    "level": [lvl_low, lvl_high],
+                    "color": rarity,
+                    "summary": f"{rarity_label} · Szett: {info['name']}",
+                    "details": details,
+                    "sections": sections,
+                }
+            )
 
     return write_dataset(
         "szettek",
@@ -701,7 +778,7 @@ def main() -> int:
     print("== Teljesítmények")
     print(f"  {build_achievements(hu, en)} teljesítmény")
     print("== Szettek")
-    print(f"  {build_sets(hu, en)} szett")
+    print(f"  {build_sets(hu, en)} bejegyzés (szettek és szett effektes tárgyak)")
     print("== Receptek")
     print(f"  {build_recipes(hu, en)} recept")
     print("== NPC-k")

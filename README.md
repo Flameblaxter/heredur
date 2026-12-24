@@ -282,6 +282,13 @@ python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory
   a két mítikus gyűrűt, `all_mythic_ring_life` / `all_mythic_ring_death` tételeket
   tartalmazó `set_all_rings`) az azonosítójából képzett névvel (`All rings`) és
   „nincs lokalizálva” jelöléssel kerül be.
+- A **nem szett ritkaságú, de szett-tag tárgyak** (jelenleg 52 mítikus darab, pl. a
+  Vörös Draco készlet tagjai, a Fagyos hideg és az Elfeledett dicsőség darabjai) külön
+  bejegyzésként is bekerülnek a `Szettek` adatbázisba (`kind: targy`, a „Típus” szűrőben
+  *Szett effektes tárgy*): a bejegyzés a tárgy nevét/ritkaságát, típusát, helyét és
+  szinttartományát, valamint a szettjének bónuszait és darabjait mutatja; a csoportja a
+  szettjéével azonos. A `Tárgyadatbázis`-ban ugyanezek a tételek `set` mezővel és a
+  szett-effekt blokkal szerepelnek.
 
 ### Frissítés játékfrissítés után
 
@@ -357,7 +364,7 @@ Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
 | Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok |
-| Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából) |
+| Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából); a nem szett ritkaságú, de szett effektes tárgyak (pl. mítikus darabok) külön bejegyzéssel (`Szett effektes tárgy`) |
 | Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény |
 | NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, modell és portré |
 

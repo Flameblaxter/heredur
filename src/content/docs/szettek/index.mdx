@@ -9,6 +9,8 @@ import EntityDatabase from '../../../components/EntityDatabase.astro';
 
 A játék tárgy-szettei a kliens adataiból: a szett darabjai (a tárgyadatbázisból
 feloldott nevekkel és helyekkel) és a darabszámhoz kötött bónuszok. A szettek kaszt
-szerint csoportosítva jelennek meg.
+szerint csoportosítva jelennek meg. A nem szett ritkaságú, de szett effekttel
+rendelkező tárgyak (pl. mítikus szett-darabok) külön bejegyzésként is szerepelnek a
+listában – a szűrő „Típus” mezőjében *Szett effektes tárgy* néven.
 
 <EntityDatabase dataset="szettek" searchPlaceholder="Szett neve vagy azonosítója…" />
