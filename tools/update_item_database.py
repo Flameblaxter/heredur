@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_class_data  # noqa: E402
 import build_calculators  # noqa: E402
 import build_bosses  # noqa: E402
+import build_riftforce  # noqa: E402
 import build_event_data  # noqa: E402
 import build_sale_pages  # noqa: E402
 import build_status_effects  # noqa: E402
@@ -209,6 +210,7 @@ def main() -> int:
     build_bosses.main()
     build_extra_data.main()
     build_calculators.main()
+    build_riftforce.main()
     build_status_effects.main()
     build_event_data.main()
     build_sale_pages.main()

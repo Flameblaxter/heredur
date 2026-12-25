@@ -1,0 +1,340 @@
+---
+/**
+ * Hasadékerő-kalkulátor: a Hasadékerő (Rift Force) 1–100. szintjének alap- és egyedi értéke,
+ * valamint a fejlesztés költsége (arany, Hasadékesszencia, Megtört mag, andermant).
+ *
+ * Az adat: `public/data/hasadekero/index.json` (tools/build_riftforce.py).
+ * A kliens oldali logika a lenti <script>-ben van (függőségek nélkül).
+ */
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataBase = `${base}/data/hasadekero`;
+const iconBase = `${base}/media/icons`;
+const itemBase = `${base}/targyadatbazis`;
+---
+
+<div
+  class="dso-rf"
+  data-dso-rf
+  data-data-base={dataBase}
+  data-icon-base={iconBase}
+  data-item-base={itemBase}
+>
+  <p class="dso-rf__status" aria-live="polite" data-dso-rf-status>Adatok betöltése…</p>
+
+  <section class="dso-rf__card" aria-labelledby="dso-rf-title">
+    <div class="dso-rf__card-main">
+      <h2 class="dso-rf__title" id="dso-rf-title" data-dso-rf-name>Hasadékerő</h2>
+      <p class="dso-rf__meta" data-dso-rf-kind></p>
+      <p class="dso-rf__meta" data-dso-rf-category></p>
+      <label class="dso-rf__level">
+        <span>Szint</span>
+        <input
+          type="number"
+          inputmode="numeric"
+          step="1"
+          min="1"
+          max="100"
+          value="1"
+          data-dso-rf-level
+        />
+      </label>
+      <hr class="dso-rf__sep" />
+      <h3 class="dso-rf__section">Alapérték</h3>
+      <p class="dso-rf__base" data-dso-rf-base></p>
+      <hr class="dso-rf__sep" />
+      <h3 class="dso-rf__section">Egyedi érték</h3>
+      <p class="dso-rf__unique" data-dso-rf-unique></p>
+    </div>
+    <div class="dso-rf__card-side">
+      <div class="dso-rf__icon-row">
+        <button type="button" class="dso-rf__arrow" data-dso-rf-step="-1" aria-label="Előző szint">
+          ‹
+        </button>
+        <div class="dso-rf__icon-wrap">
+          <img class="dso-rf__icon" data-dso-rf-icon alt="" width="128" height="128" />
+        </div>
+        <button type="button" class="dso-rf__arrow" data-dso-rf-step="1" aria-label="Következő szint">
+          ›
+        </button>
+      </div>
+      <p class="dso-rf__itemlink-row">
+        <a class="dso-rf__itemlink" data-dso-rf-itemlink href={`${itemBase}/`}>Tárgyadatbázis →</a>
+      </p>
+      <hr class="dso-rf__sep" />
+      <h3 class="dso-rf__section">Fejlesztés költsége</h3>
+      <ul class="dso-rf__costs" data-dso-rf-cost aria-live="polite"></ul>
+      <p class="dso-rf__payment" data-dso-rf-card-payment hidden></p>
+    </div>
+  </section>
+
+  <section class="dso-rf__calc" aria-labelledby="dso-rf-calc-title">
+    <h2 class="dso-rf__calc-title" id="dso-rf-calc-title">Fejlesztés-kalkulátor</h2>
+    <div class="dso-rf__fields">
+      <label class="dso-rf__field">
+        <span>Jelenlegi szint</span>
+        <input
+          type="number"
+          inputmode="numeric"
+          step="1"
+          min="1"
+          max="100"
+          value="1"
+          data-dso-rf-from
+        />
+      </label>
+      <label class="dso-rf__field">
+        <span>Cél szint</span>
+        <input type="number" inputmode="numeric" step="1" min="1" max="100" value="2" data-dso-rf-to />
+      </label>
+    </div>
+    <p class="dso-rf__notice" data-dso-rf-notice hidden></p>
+    <div class="dso-rf__results" data-dso-rf-results>
+      <h3 class="dso-rf__section">Összesen szükséges</h3>
+      <ul class="dso-rf__costs dso-rf__costs--total" data-dso-rf-total aria-live="polite"></ul>
+      <p class="dso-rf__payment" data-dso-rf-total-payment hidden></p>
+    </div>
+  </section>
+
+  <details class="dso-rf__all">
+    <summary>Teljes szinttáblázat (1–100)</summary>
+    <div class="dso-rf__table-wrap">
+      <table class="dso-rf__table">
+        <caption class="dso-rf__caption">
+          A Hasadékerő szintjei: alapérték, hasadékvisszhang és a következő szint költsége
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Szint</th>
+            <th scope="col">Sebzés csökkentése</th>
+            <th scope="col">Visszhang esélye</th>
+            <th scope="col">Visszhang sebzése</th>
+            <th scope="col">Hasadékesszencia</th>
+            <th scope="col">Megtört mag</th>
+            <th scope="col">Arany</th>
+            <th scope="col">Andermant</th>
+          </tr>
+        </thead>
+        <tbody data-dso-rf-table></tbody>
+      </table>
+    </div>
+  </details>
+
+  <noscript>
+    <p class="dso-rf__hint">A kalkulátor használatához engedélyezd a JavaScriptet.</p>
+  </noscript>
+</div>
+
+<script>
+  /**
+   * Hasadékerő-kalkulátor kliens oldali logikája (függőségek nélkül).
+   * Adat: <dataBase>/index.json – a 100 szint alap- és egyedi értéke, valamint a költségek.
+   */
+  import { renderGameText } from '../lib/game-text.mjs';
+
+  const numberFormat = new Intl.NumberFormat('hu-HU');
+
+  /** Százalék magyar tizedesvesszővel (pl. 0.05 -> „5,00%”). */
+  function percent(value, digits) {
+    return `${(Number(value) * 100).toFixed(digits).replace('.', ',')}%`;
+  }
+
+  function initRiftForce(root) {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const dataBase = root.dataset.dataBase;
+    const iconBase = root.dataset.iconBase;
+    const itemBase = root.dataset.itemBase;
+    const $ = (selector) => root.querySelector(selector);
+    const els = {
+      status: $('[data-dso-rf-status]'),
+      name: $('[data-dso-rf-name]'),
+      kind: $('[data-dso-rf-kind]'),
+      category: $('[data-dso-rf-category]'),
+      level: $('[data-dso-rf-level]'),
+      base: $('[data-dso-rf-base]'),
+      unique: $('[data-dso-rf-unique]'),
+      icon: $('[data-dso-rf-icon]'),
+      itemLink: $('[data-dso-rf-itemlink]'),
+      cost: $('[data-dso-rf-cost]'),
+      cardPayment: $('[data-dso-rf-card-payment]'),
+      arrows: [...root.querySelectorAll('[data-dso-rf-step]')],
+      from: $('[data-dso-rf-from]'),
+      to: $('[data-dso-rf-to]'),
+      notice: $('[data-dso-rf-notice]'),
+      results: $('[data-dso-rf-results]'),
+      total: $('[data-dso-rf-total]'),
+      totalPayment: $('[data-dso-rf-total-payment]'),
+      table: $('[data-dso-rf-table]'),
+    };
+    const state = { data: null, levels: new Map(), current: 1 };
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function icon(resource, className, size) {
+      const img = document.createElement('img');
+      img.className = className;
+      img.alt = '';
+      img.width = size;
+      img.height = size;
+      img.loading = 'lazy';
+      if (resource && resource.icon) img.src = `${iconBase}/${resource.icon}.webp`;
+      else img.hidden = true;
+      return img;
+    }
+
+    /** Költség-sorok: arany, Hasadékesszencia, Megtört mag (csak a nem nulla tételek). */
+    function showCosts(list, costs, emptyLabel) {
+      const rows = [];
+      for (const key of ['gold', 'essence', 'core']) {
+        const qty = Number(costs[key]) || 0;
+        if (!qty) continue;
+        const resource = state.data.resources[key] || { name: key, icon: '' };
+        const row = el('li', 'dso-rf__cost');
+        row.dataset.resourceId = resource.id || key;
+        row.append(icon(resource, 'dso-rf__cost-icon', 28));
+        row.append(el('span', 'dso-rf__cost-name', resource.name));
+        row.append(el('strong', 'dso-rf__cost-qty', numberFormat.format(qty)));
+        rows.push(row);
+      }
+      if (!rows.length) {
+        list.replaceChildren(el('li', 'dso-rf__empty', emptyLabel));
+        return;
+      }
+      list.replaceChildren(...rows);
+    }
+
+    function showPayment(node, amount) {
+      node.hidden = !amount;
+      node.textContent = amount
+        ? `Vagy fizess ${numberFormat.format(amount)} andermantot arany helyett.`
+        : '';
+    }
+
+    /** A kártya a megadott szintre vált (alapérték, egyedi érték, ikon, költség). */
+    function showLevel(levelNo) {
+      const level = state.levels.get(levelNo);
+      if (!level) return;
+      state.current = levelNo;
+      if (els.level.valueAsNumber !== levelNo) els.level.value = String(levelNo);
+      els.base.innerHTML = renderGameText(level.baseText || `+${percent(level.base, 2)}`);
+      els.unique.innerHTML = renderGameText(level.text || '');
+      if (level.icon) {
+        els.icon.src = `${iconBase}/${level.icon}.webp`;
+        els.icon.hidden = false;
+      } else {
+        els.icon.hidden = true;
+      }
+      els.icon.alt = `${state.data.title} – ${levelNo}. szint`;
+      els.itemLink.href = `${itemBase}/#item=${encodeURIComponent(level.id)}`;
+      showCosts(els.cost, level, 'Az első szinthez nem kell fejlesztés.');
+      showPayment(els.cardPayment, level.andermant);
+      for (const arrow of els.arrows) {
+        arrow.disabled = !state.levels.has(levelNo + Number(arrow.dataset.dsoRfStep));
+      }
+    }
+
+    /** A két szint közötti lépések összesített költsége. */
+    function sumCosts(from, to) {
+      const totals = { gold: 0, essence: 0, core: 0, andermant: 0 };
+      for (let levelNo = from + 1; levelNo <= to; levelNo += 1) {
+        const level = state.levels.get(levelNo);
+        if (!level) continue;
+        totals.gold += level.gold || 0;
+        totals.essence += level.essence || 0;
+        totals.core += level.core || 0;
+        totals.andermant += level.andermant || 0;
+      }
+      return totals;
+    }
+
+    function updateRange() {
+      const from = els.from.valueAsNumber;
+      const to = els.to.valueAsNumber;
+      const max = state.data.total.levels;
+      let message = '';
+      if (!state.levels.has(from) || !state.levels.has(to)) {
+        message = `Adj meg egész szinteket 1 és ${max} között.`;
+      } else if (from > to) {
+        message = 'A célszint nem lehet kisebb a jelenlegi szintnél.';
+      } else if (from === to) {
+        message = 'A két szint azonos – nincs szükség fejlesztésre.';
+      }
+      els.notice.textContent = message;
+      els.notice.hidden = !message;
+      els.results.hidden = Boolean(message);
+      if (message) return;
+      const totals = sumCosts(from, to);
+      showCosts(els.total, totals, 'Nincs szükség fejlesztésre.');
+      showPayment(els.totalPayment, totals.andermant);
+    }
+
+    function renderTable() {
+      const rows = [];
+      for (const level of state.data.levels) {
+        const row = document.createElement('tr');
+        row.append(el('td', 'dso-rf__num', String(level.level)));
+        row.append(el('td', 'dso-rf__num', percent(level.base, 2)));
+        row.append(el('td', 'dso-rf__num', percent(level.echoChance, 1)));
+        row.append(el('td', 'dso-rf__num', percent(level.echo, 1)));
+        row.append(
+          el('td', 'dso-rf__num', level.essence ? numberFormat.format(level.essence) : '–'),
+        );
+        row.append(el('td', 'dso-rf__num', level.core ? numberFormat.format(level.core) : '–'));
+        row.append(el('td', 'dso-rf__num', level.gold ? numberFormat.format(level.gold) : '–'));
+        row.append(
+          el('td', 'dso-rf__num', level.andermant ? numberFormat.format(level.andermant) : '–'),
+        );
+        rows.push(row);
+      }
+      els.table.replaceChildren(...rows);
+    }
+
+    async function start() {
+      try {
+        const response = await fetch(`${dataBase}/index.json`);
+        if (!response.ok) throw new Error(`${response.status} – ${dataBase}/index.json`);
+        state.data = await response.json();
+      } catch (error) {
+        els.status.textContent = `Az adatok betöltése nem sikerült. (${error.message})`;
+        return;
+      }
+      state.levels = new Map(state.data.levels.map((level) => [level.level, level]));
+      const max = String(state.data.total.levels);
+      els.name.textContent = state.data.title;
+      els.kind.textContent = state.data.kind;
+      els.category.textContent = state.data.category;
+      for (const input of [els.level, els.from, els.to]) input.max = max;
+      els.status.hidden = true;
+      showLevel(els.level.valueAsNumber || 1);
+      updateRange();
+      renderTable();
+    }
+
+    for (const arrow of els.arrows) {
+      arrow.addEventListener('click', () =>
+        showLevel(state.current + Number(arrow.dataset.dsoRfStep)),
+      );
+    }
+    els.level.addEventListener('input', () => showLevel(els.level.valueAsNumber));
+    els.level.addEventListener('blur', () => {
+      els.level.value = String(state.current);
+    });
+    els.from.addEventListener('input', updateRange);
+    els.to.addEventListener('input', updateRange);
+    start();
+  }
+
+  function initRiftForceCalculators() {
+    for (const root of document.querySelectorAll('[data-dso-rf]')) initRiftForce(root);
+  }
+
+  initRiftForceCalculators();
+  document.addEventListener('astro:page-load', initRiftForceCalculators);
+</script>
+

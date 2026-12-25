@@ -32,6 +32,9 @@ asztali gépen és mobilon is.
   [Rúna-fejlesztés kalkulátor](https://flameblaxter.github.io/heredur/runa-kalkulator/) –
   mennyi Fényes por / Rúnapor (vagy Érték ékköve / Az érték rúnája) kell egy adott
   drágakőhöz vagy rúnához, lépésekre bontva, darabszámra is.
+- [Hasadékerő-kalkulátor](https://flameblaxter.github.io/heredur/hasadekero-kalkulator/) –
+  a Hasadékerő 1–100. szintjének értékei (végső sebzés csökkentése, hasadékvisszhang), és
+  mennyi arany, Hasadékesszencia, Megtört mag (vagy andermant) kell a fejlesztéséhez.
 
 **Aktuális dolgok**
 

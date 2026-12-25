@@ -3046,6 +3046,272 @@ nav.sidebar a[data-live][aria-current='page'] {
   }
 }
 
+/* Hasadékerő-kalkulátor – RiftForceCalculator.astro -------------------------------- */
+.dso-rf {
+  margin: 1.5rem 0 2.5rem;
+  font-size: var(--sl-text-sm);
+}
+.dso-rf__status {
+  margin: 0 0 0.6rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.03em;
+}
+.dso-rf__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.9), rgba(24, 18, 11, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.dso-rf__card-main,
+.dso-rf__card-side {
+  min-width: 0;
+}
+.dso-rf__title {
+  margin: 0;
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-2xl);
+  line-height: 1.15;
+}
+.dso-rf__meta {
+  margin: 0.15rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.dso-rf__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dso-rf__level input,
+.dso-rf__field input {
+  width: 5.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: var(--dso-bg);
+  color: var(--dso-text);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+.dso-rf__level input:focus-visible,
+.dso-rf__field input:focus-visible {
+  outline: 2px solid var(--dso-gold-soft);
+  outline-offset: 1px;
+  border-color: var(--dso-gold-soft);
+}
+.dso-rf__sep {
+  margin: 0.85rem 0;
+  border: 0;
+  border-top: 1px solid var(--dso-border-soft);
+}
+.dso-rf__section {
+  margin: 0 0 0.35rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-base);
+  font-weight: 600;
+}
+.dso-rf__base,
+.dso-rf__unique {
+  margin: 0;
+  line-height: 1.45;
+}
+.dso-rf__icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.dso-rf__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8rem;
+  height: 8rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: radial-gradient(circle at 50% 45%, rgba(70, 54, 28, 0.75), rgba(18, 14, 9, 0.9));
+}
+.dso-rf__icon {
+  width: 6.5rem;
+  height: 6.5rem;
+  object-fit: contain;
+}
+.dso-rf__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(26, 20, 12, 0.8);
+  color: var(--dso-gold);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.dso-rf__arrow:hover:not(:disabled) {
+  border-color: var(--dso-bronze);
+  background: rgba(42, 33, 20, 0.95);
+}
+.dso-rf__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dso-rf__itemlink-row {
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+.dso-rf__itemlink {
+  color: var(--dso-gold);
+  font-size: var(--sl-text-xs);
+}
+
+.dso-rf__costs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.dso-rf__cost {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dso-rf__cost-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+.dso-rf__cost-name {
+  color: var(--dso-text);
+}
+.dso-rf__cost-qty {
+  margin-left: auto;
+  color: var(--dso-gold);
+  font-variant-numeric: tabular-nums;
+}
+.dso-rf__empty,
+.dso-rf__payment,
+.dso-rf__hint {
+  margin: 0.4rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+.dso-rf__calc {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: linear-gradient(180deg, rgba(42, 33, 20, 0.85), rgba(24, 18, 11, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(236, 214, 115, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.dso-rf__calc-title {
+  margin: 0 0 0.6rem;
+  color: var(--dso-gold);
+  font-family: var(--dso-font-display);
+  font-size: var(--sl-text-lg);
+}
+.dso-rf__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.dso-rf__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.dso-rf__field span {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dso-rf__notice {
+  margin: 0.7rem 0 0;
+  color: #e0a26a;
+  font-size: var(--sl-text-xs);
+}
+.dso-rf__results {
+  margin-top: 0.8rem;
+}
+.dso-rf__costs--total .dso-rf__cost-qty {
+  font-size: var(--sl-text-base);
+}
+.dso-rf__all {
+  margin-top: 1rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: rgba(18, 14, 9, 0.5);
+}
+.dso-rf__all > summary {
+  padding: 0.6rem 0.9rem;
+  color: var(--dso-gold-soft);
+  font-family: var(--dso-font-display);
+  cursor: pointer;
+}
+.dso-rf__table-wrap {
+  padding: 0 0.9rem 0.9rem;
+  overflow-x: auto;
+}
+.dso-rf__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-xs);
+}
+.dso-rf__caption {
+  caption-side: top;
+  padding-bottom: 0.4rem;
+  color: var(--dso-text-dim);
+  text-align: left;
+}
+.dso-rf__table th,
+.dso-rf__table td {
+  padding: 0.25rem 0.45rem;
+  border-bottom: 1px solid var(--dso-border-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+.dso-rf__table th:first-child,
+.dso-rf__table td:first-child {
+  text-align: left;
+}
+.dso-rf__table th {
+  color: var(--dso-gold-soft);
+  font-weight: 600;
+}
+.dso-rf__num {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 56rem) {
+  .dso-rf__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Bónuszkód-tábla eszközei – BonusCodeTools.astro ------------------------------- */
 .dso-bc {
   margin: 1rem 0 0.5rem;

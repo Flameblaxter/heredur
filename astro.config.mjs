@@ -146,11 +146,12 @@ export default defineConfig({
           items: [{ label: 'Áttekintés', slug: 'kasztok' }, { autogenerate: { directory: 'kasztok' } }],
         },
         {
-          // Fejlesztés-kalkulátorok (drágakő, rúna) – a kliens receptjeiből számolnak.
+          // Fejlesztés-kalkulátorok (drágakő, rúna, hasadékerő) – a kliens adataiból számolnak.
           label: 'Kalkulátorok',
           items: [
             { label: 'Drágakő-kalkulátor', slug: 'dragako-kalkulator' },
             { label: 'Rúna-fejlesztés', slug: 'runa-kalkulator' },
+            { label: 'Hasadékerő-kalkulátor', slug: 'hasadekero-kalkulator' },
           ],
         },
         {

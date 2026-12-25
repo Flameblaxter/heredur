@@ -151,7 +151,7 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `bossok/` | **Bossok** – boss-rangú szörnyek (EntityDatabase, `public/data/bossok`) | – |
 | `akciok/` | **Akciók és esemény-boltok** – generált `.md` (`tools/build_sale_pages.py`) | – |
 | `receptek/` | **Kézműves receptek** – kliensből generált adatbázis | – |
-| `dragako-kalkulator/`, `runa-kalkulator/` | **Kalkulátorok** – drágakő- és rúnafejlesztés (`UpgradeCalculator.astro`, `public/data/dragako`, `public/data/runa`) | – |
+| `dragako-kalkulator/`, `runa-kalkulator/`, `hasadekero-kalkulator/` | **Kalkulátorok** – drágakő- és rúnafejlesztés (`UpgradeCalculator.astro`, `public/data/dragako`, `public/data/runa`), valamint a Hasadékerő szintjei és fejlesztési költsége (`RiftForceCalculator.astro`, `public/data/hasadekero`) | – |
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
 | `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
@@ -169,7 +169,7 @@ közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatb�
 Szörnyek, Bossok, NPC-k, Szettek, Állapothatások, Kézműves receptek, Teljesítmények,
 Térképek és Kazamaták, Küldetések. Az **Eventek** fül alatt van az „Akciók és boltok”
 oldal is. Külön **Kalkulátorok** fül alatt vannak a fejlesztés-kalkulátorok:
-Drágakő-kalkulátor, Rúna-fejlesztés.
+Drágakő-kalkulátor, Rúna-fejlesztés, Hasadékerő-kalkulátor.
 
 A **kezdőlap** (`src/components/HomePage.astro`) valós adatokból épül: a fórum-naptár
 szerint éppen futó események (bannerrel, időponttal), az adatbázisok elemszámai és
@@ -206,7 +206,8 @@ takarja a tartalmat.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
 CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ItemDatabase,
-EntityDatabase, UpgradeCalculator, BonusCodeTools, ClassTemplate, MarkdownContent, TableOfContents),
+EntityDatabase, UpgradeCalculator, RiftForceCalculator, BonusCodeTools, ClassTemplate,
+MarkdownContent, TableOfContents),
 `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
 `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css`
 (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
@@ -426,7 +427,7 @@ Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
 | --- | --- | --- |
 | Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok; **jelvény** (`ICCO`), **jutalom-tárgyak** (`ITMT`/`ITAM`), előfeltétel (`PREQ`), esemény (`EvId`) |
 | Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából); a nem szett ritkaságú, de szett effektes tárgyak (pl. mítikus darabok) külön bejegyzéssel (`Szett effektes tárgy`) |
-| Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény; az eljárás (`TaRu`) magyarul (tárgy fejlesztése, speciális tárgy készítése…) |
+| Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek, hasadékerő-fejlesztés: összetevők és eredmény; az eljárás (`TaRu`) magyarul (tárgy fejlesztése, speciális tárgy készítése…) |
 | NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, **foglalkozás** (`PRLI` lokalizálva / `PROF`), **bolt** (`SHID`), esemény (`EvId`), modell és portré |
 
 A böngésző kliens oldalon keres, szűr (csoport, típus, szint), rendez és lapoz; a kiválasztott
@@ -443,6 +444,7 @@ python tools/build_bosses.py           # -> public/data/bossok (boss-rangú szö
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
 python tools/build_status_effects.py   # -> public/data/hatasok (állapothatások)
 python tools/build_calculators.py      # -> public/data/dragako, runa (fejlesztés-kalkulátorok)
+python tools/build_riftforce.py        # -> public/data/hasadekero (Hasadékerő-kalkulátor)
 python tools/build_event_data.py       # -> public/data/esemenyek
 python tools/build_sale_pages.py       # -> src/content/docs/akciok/index.md (akciók és boltok)
 python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json (fórum-naptár)
@@ -501,6 +503,35 @@ Rúna-fejlesztés kalkulátor lapon.
 
 ```powershell
 python tools/build_calculators.py      # -> public/data/dragako, public/data/runa
+```
+
+## Hasadékerő-kalkulátor
+
+A `tools/build_riftforce.py` a Hasadékerő (Rift Force) 100 szintjét állítja elő a kliensből; a
+`RiftForceCalculator.astro` jeleníti meg a Hasadékerő-kalkulátor lapon.
+
+- `public/data/hasadekero/index.json` – `title`, `kind` (Gyakori tárgy), `category`
+  (Arkántároló), `itemLevel` (100), `goldPerAndermant` (100), `resources` (a költség-tételek:
+  arany, Hasadékesszencia, Megtört mag – név, ikon), `total` (1→100 összesen) és `levels[]`:
+  `level`, `id`, `name`, `rarity`, `icon`, `base` + `baseText` (végső sebzés csökkentése),
+  `echoChance` + `echo` (hasadékvisszhang), `text` (a kliens leírása színkódokkal), valamint a
+  lépés költsége: `gold`, `essence`, `core`, `andermant` (az 1. szinten mind 0).
+- Az értékek forrása: `enchantment.ert` (`ItemRiftForce` → alapérték), `item_equip_unique.ert`
+  (`UNMO`: `RiftEchoChance`, `RiftEcho`, a leírás kulcsa `rift_force_skill_lvNNN`),
+  `craftingrecipes_equip_creation.ert` (`rift_force_lvNNN` recept: előző szint +
+  Hasadékesszencia + Megtört mag; a `PRRC` = 1000 az andermant ár), a szövegek a
+  `gui.statuseffects.xml`-ből. Az arany a recept andermant árának arany-egyenértéke
+  (1 andermant = 100 arany → 100 000 arany lépésenként).
+- A felület: kártya (név, típus, kategória, **Szint** mező és nyilak, alapérték, egyedi érték,
+  ikon, a szint költsége és az andermantos fizetés), **Fejlesztés-kalkulátor** (jelenlegi és cél
+  szint → összesített arany / Hasadékesszencia / Megtört mag / andermant), valamint egy
+  becsukható **teljes szinttáblázat** (1–100).
+- A Hasadékerő-receptek a Kézműves receptek oldalra is bekerülnek (`build_extra_data.py`
+  `RECIPE_FAMILIES`: `craftingrecipes_equip_creation` szűrve a `rift_force_lv` előtagra,
+  „Hasadékerő-fejlesztés” csoport).
+
+```powershell
+python tools/build_riftforce.py        # -> public/data/hasadekero
 ```
 
 ## Események (kliensből generált eseményoldalak)

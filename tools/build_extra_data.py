@@ -558,6 +558,8 @@ RECIPE_FAMILIES = [
     ("craftingrecipes_buff", "Bájitalfőzés"),
     ("craftingrecipes_ammunition", "Lőszerkészítés"),
     ("craftingrecipes", "Küldetés-receptek"),
+    # Csak a Hasadékerő-fejlesztés sorai (a tábla többi része felszerelés-készítési szabály).
+    ("craftingrecipes_equip_creation", "Hasadékerő-fejlesztés", "rift_force_lv"),
 ]
 
 # A recept eljárása (TaRu mező) magyar feliratai.
@@ -614,13 +616,16 @@ def build_recipes(hu: dict[str, str], en: dict[str, str]) -> int:
     records: list[dict] = []
     seen: set[str] = set()
 
-    for table, family in RECIPE_FAMILIES:
+    for table, family, *rest in RECIPE_FAMILIES:
+        prefix = rest[0] if rest else ""
         group = slugify(family)
         group_names.setdefault(group, family)
         family_slug = family and family.split("-")[0]
 
         for row in parse_table(table):
             iden = row.get("IDEN", "")
+            if prefix and not iden.startswith(prefix):
+                continue
             result_id, result_count = parse_item_token(row.get("TaII", ""))
             record = item_record(result_id)
             if not iden or not record:
@@ -636,6 +641,12 @@ def build_recipes(hu: dict[str, str], en: dict[str, str]) -> int:
 
             meta = item_meta()
             result_name = str(record.get("name") or result_id)
+            if prefix:
+                # A prefixszel szűrt családnál (Hasadékerő) a szint a név része, különben
+                # a lista 99 azonos nevű sort mutatna.
+                suffix = iden[len(prefix) :].lstrip("0")
+                if suffix.isdigit():
+                    result_name = f"{result_name} ({int(suffix)}. szint)"
             result_type = str(record.get("type") or "")
             kind_label = (
                 meta["types"].get(result_type)

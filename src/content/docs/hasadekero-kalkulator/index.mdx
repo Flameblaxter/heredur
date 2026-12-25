@@ -1,0 +1,42 @@
+---
+title: Hasadékerő-kalkulátor
+description: "Hasadékerő (Rift Force) 1–100. szint: végső sebzés csökkentés, hasadékvisszhang, valamint a fejlesztés költsége (arany, Hasadékesszencia, Megtört mag, andermant) a játék kliensének adataiból."
+sidebar:
+  hidden: true
+---
+
+import RiftForceCalculator from '../../../components/RiftForceCalculator.astro';
+
+A **Hasadékerő** (*Rift Force*) a [[Megtört síkok]] arkántárolója (Arcane Vessel): 100 szinten
+fejleszthető, és két értéket ad – **végső sebzés csökkentése** (alapérték), valamint a
+**hasadékvisszhang** (egyedi érték: az aktiválás esélye és a sebzés százaléka). A kalkulátor a
+játék kliensének adataiból dolgozik: a szintek értékei az `item_equip_unique` és az
+`enchantment`, a költségek a `craftingrecipes_equip_creation` táblából származnak. A kártyán a
+**Szint** mezővel (vagy a nyilakkal) váltasz a szintek között, a kalkulátorban pedig megadod,
+honnan hová fejlesztesz – az összesített szükségletet lépésenként összeadja.
+
+<RiftForceCalculator />
+
+## A fejlesztés költsége
+
+- **Arany:** szintenként 100 000 – vagy helyette szintenként 1 000 **andermant**.
+- **Hasadékesszencia:** 1 000 a 2–20. szinten, aztán lépcsőzve: a 21. szinttől 1 500, a 31.-től
+  2 000, a 41.-től 2 500, az 51.-től 3 000, a 61.-től 3 500, a 71.-től 4 000, a 81.-től 4 500, a
+  91. szinttől 5 000, végül a 93–100. szinten 10 000-ről 45 000-ig.
+- **Megtört mag:** a 11. szinttől a 41.-ig 100, az 51. szinten 200, a 61.-en 300, a 71.-en 400,
+  a 81. szinttől pedig 500 (a 91–100. szintig minden lépésnél).
+- **1 → 100 összesen:** 9 900 000 arany, 459 000 Hasadékesszencia és 6 800 Megtört mag (arany
+  helyett 99 000 andermant).
+
+Az 1. szinthez nem kell fejlesztés – ahhoz a kliensben nincs recept.
+
+:::note[A klienssel egyező adatok]
+A szövegek és a számok a játék kliensének magyar nyelvi fájljaiból és tábláiból származnak: a
+sebzés csökkentése az `ItemRiftForce` tulajdonság (`enchantment.ert`), a hasadékvisszhang
+(`RiftEchoChance`, `RiftEcho`) az `item_equip_unique.ert` `UNMO` mezőjéből, a leírás a
+`gui.statuseffects.xml` `rift_force_skill_lv…` szövege. Az arany a recept andermant árának
+(1 000) arany-egyenértéke (1 andermant = 100 arany).
+:::
+
+Kapcsolódó: [[Tárgyadatbázis]] · [[Kézműves receptek]] · [[Drágakő-kalkulátor]] ·
+[[Rúna-fejlesztés kalkulátor]]
