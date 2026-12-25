@@ -207,6 +207,16 @@ ACHIEVEMENT_COLORS = {
 }
 
 
+# A teljesítmény-jelvény fajtái (ICCO mező) és a jutalom-tárgy tokenek szűrése.
+ACHIEVEMENT_BADGES = {
+    "achievement_gold": "Arany",
+    "achievement_silver": "Ezüst",
+    "achievement_bronze": "Bronz",
+    "achievement_mythic": "Mitikus",
+    "achievement_generic": "Alap",
+}
+
+
 def build_achievements(hu: dict[str, str], en: dict[str, str]) -> int:
     hu_rewards = load_xml_file("db.achievementtitles.xml", "hu")
     en_rewards = load_xml_file("db.achievementtitles.xml", "en")
@@ -267,6 +277,26 @@ def build_achievements(hu: dict[str, str], en: dict[str, str]) -> int:
             details.append(["Paraméter", param])
         if reward:
             details.append(["Jutalom-titulus", reward])
+        badge = ACHIEVEMENT_BADGES.get(row.get("ICCO", "").strip(), "")
+        if badge:
+            details.append(["Jelvény", badge])
+        reward_items: list[str] = []
+        for token in re.split(r"[|;]", row.get("ITMT", "") or ""):
+            token = token.strip()
+            if not token:
+                continue
+            record = item_record(token)
+            label = str(record.get("name") or "").strip()
+            if label and label not in reward_items:
+                reward_items.append(label)
+        if reward_items:
+            item_amount = (row.get("ITAM") or "").strip()
+            quantity = f" ×{item_amount}" if item_amount and item_amount not in ("0", "1") else ""
+            details.append(["Jutalom", ", ".join(reward_items) + quantity])
+        for label, column in (("Előfeltétel", "PREQ"), ("Esemény", "EvId")):
+            value = (row.get(column) or "").strip()
+            if value:
+                details.append([label, value])
         details.append(["Azonosító", iden])
 
         sections: list[dict] = []
@@ -530,6 +560,15 @@ RECIPE_FAMILIES = [
     ("craftingrecipes", "Küldetés-receptek"),
 ]
 
+# A recept eljárása (TaRu mező) magyar feliratai.
+RECIPE_METHODS = {
+    "StackSpecialItemCreation": "Speciális tárgy készítése (halmozható)",
+    "StackSpecialItemCreationNoMulti": "Speciális tárgy készítése (nem halmozható)",
+    "SpecialItemCreation": "Speciális tárgy készítése",
+    "ItemUpgrade": "Tárgy fejlesztése",
+    "OpalCreation": "Opálkészítés",
+}
+
 # Az eredmény tárgy-típusainak magyar feliratai (az item-adatbázis `type` mezője).
 ITEM_TYPE_LABELS = {
     "EquipmentGem": "Drágakő",
@@ -644,7 +683,7 @@ def build_recipes(hu: dict[str, str], en: dict[str, str]) -> int:
                 ["Azonosító", iden],
             ]
             if row.get("TaRu"):
-                details.insert(2, ["Eljárás", row["TaRu"]])
+                details.insert(2, ["Eljárás", RECIPE_METHODS.get(row["TaRu"], row["TaRu"])])
 
             ingredient_summary = ", ".join(
                 f"{item['meta']} {item['name']}" for item in ingredients
@@ -744,6 +783,20 @@ def build_npcs(hu: dict[str, str], en: dict[str, str]) -> int:
             value = row.get(column, "").strip()
             if value:
                 details.append([label, value])
+        profession_key = (row.get("PRLI") or "").strip()
+        profession = (
+            clean_text(hu.get(profession_key)) or clean_text(en.get(profession_key))
+            if profession_key
+            else ""
+        ) or (row.get("PROF") or "").strip()
+        if profession:
+            details.append(["Foglalkozás", profession])
+        shop = (row.get("SHID") or "").strip()
+        if shop:
+            details.append(["Bolt", shop])
+        event = (row.get("EvId") or "").strip()
+        if event:
+            details.append(["Esemény", event])
         details.append(["Azonosító", iden])
 
         records.append(

@@ -413,7 +413,7 @@ böngészővel (`src/components/EntityDatabase.astro`):
 
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
-| Szörnyek | `/szornyek/` | rang (szörny, bajnok, vezető, őrző, boss…), régió, szint, életerő, páncél, ellenállások, képességek (típus, sebzéstípus, célzás, hatótáv, töltési idő), rang-szorzók |
+| Szörnyek | `/szornyek/` | rang (szörny, bajnok, vezető, őrző, boss…), régió, szint, életerő, páncél, ellenállások, képességek (típus, sebzéstípus, célzás, hatótáv, töltési idő), rang-szorzók, **szörny-típus** (`ViTy`), **méret** (`ASID`), pajzs (`SHLD`), **szint-skálázás** (`SCTY`), modell (`GRFX`) és modell-azonosító (`ChrS`) |
 | Területek | `/terkep-kazamata/` | térképek (típus, régió, szinttartomány, fejezet, utazási pont) és történeti fejezetek |
 | Küldetések | `/kuldetesek/` | küldetésszövegek (ajánlat, folyamat, befejezés) és célok, helyszín szerint csoportosítva |
 
@@ -423,10 +423,10 @@ Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
 
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
-| Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok |
+| Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok; **jelvény** (`ICCO`), **jutalom-tárgyak** (`ITMT`/`ITAM`), előfeltétel (`PREQ`), esemény (`EvId`) |
 | Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából); a nem szett ritkaságú, de szett effektes tárgyak (pl. mítikus darabok) külön bejegyzéssel (`Szett effektes tárgy`) |
-| Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény |
-| NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, modell és portré |
+| Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek: összetevők és eredmény; az eljárás (`TaRu`) magyarul (tárgy fejlesztése, speciális tárgy készítése…) |
+| NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, **foglalkozás** (`PRLI` lokalizálva / `PROF`), **bolt** (`SHID`), esemény (`EvId`), modell és portré |
 
 A böngésző kliens oldalon keres, szűr (csoport, típus, szint), rendez és lapoz; a kiválasztott
 elem részletei az oldalsó panelen jelennek meg, és `#<azonosító>` horgonnyal linkelhető.

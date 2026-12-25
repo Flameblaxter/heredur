@@ -255,6 +255,20 @@ MONSTER_SKILL_TARGETS = {
     "RandomPosition": "Véletlen pont",
 }
 
+# Szörny-típus (ViTy), méret (ASID) és szint-skálázás (SCTY) feliratai.
+MONSTER_TYPES = {
+    "Monster": "Szörny",
+    "MiniBossMonster": "Mini-bossz",
+    "BossMonster": "Boss",
+    "PvPDestroyable": "PvP-ben elpusztítható",
+}
+MONSTER_SIZES = {"small": "Kicsi", "medium": "Közepes", "large": "Nagy"}
+MONSTER_SCALING = {
+    "ToPlayerLevel": "A játékos szintjéhez",
+    "NoScaling": "Nincs skálázás",
+    "ToMapConfigID": "A térkép szintjéhez",
+}
+
 # A szörny-rangok szorzói (monsterranks.ert mezői).
 RANK_FACTOR_FIELDS = [
     ("Életerő", "HPFR"),
@@ -383,6 +397,22 @@ def build_monsters(hu: dict[str, str], en: dict[str, str], regions: dict[str, st
             resistances = format_resistances(row.get("RESI", ""))
             if resistances:
                 details.append(["Ellenállások", resistances])
+            monster_type = MONSTER_TYPES.get(row.get("ViTy", ""), row.get("ViTy", ""))
+            if monster_type:
+                details.append(["Szörny-típus", monster_type])
+            size = MONSTER_SIZES.get(row.get("ASID", ""), row.get("ASID", ""))
+            if size:
+                details.append(["Méret", size])
+            shield = (row.get("SHLD") or "").strip()
+            if shield and shield not in ("0", "0.0"):
+                details.append(["Pajzs", shield])
+            scaling = MONSTER_SCALING.get(row.get("SCTY", ""), row.get("SCTY", ""))
+            if scaling:
+                details.append(["Szint-skálázás", scaling])
+            if row.get("GRFX"):
+                details.append(["Modell", row["GRFX"]])
+            if row.get("ChrS"):
+                details.append(["Modell-azonosító", row["ChrS"]])
             details.append(["Rang", kind_label])
             rank_row = rank_rows.get(rank_raw, {})
             if rank_row:
@@ -509,6 +539,16 @@ def build_areas(
         if level:
             summary_bits.append(f"{format_level(level)}. szint")
 
+        map_description = normalize_game_text(map_desc(map_id)) if map_desc(map_id) else ""
+        # A térkép-leírás néha csak a szinttartomány (pl. „17-20. szint”) – azt nem írjuk leírásnak.
+        if map_description and re.fullmatch(
+            r"\d+(?:\s*[-–]\s*\d+)?\.?\s*szint\.?", map_description.strip(), flags=re.IGNORECASE
+        ):
+            map_description = ""
+        area_sections: list[dict] = []
+        if map_description:
+            area_sections.append({"title": "Leírás", "items": [{"name": "", "text": map_description}]})
+
         records.append(
             {
                 "id": map_id,
@@ -520,7 +560,7 @@ def build_areas(
                 "color": color,
                 "summary": " · ".join(summary_bits),
                 "details": details,
-                "sections": [],
+                "sections": area_sections,
             }
         )
 
