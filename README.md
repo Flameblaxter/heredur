@@ -15,11 +15,14 @@ asztali gépen és mobilon is.
 - [Szettek](https://flameblaxter.github.io/heredur/szettek/) – közel 300 tárgy-szett a
   darabjaival és a darabszámhoz kötött bónuszaival.
 - [Szörnyek](https://flameblaxter.github.io/heredur/szornyek/),
+  [Bossok](https://flameblaxter.github.io/heredur/bossok/),
   [NPC-k](https://flameblaxter.github.io/heredur/npck/),
   [Kézműves receptek](https://flameblaxter.github.io/heredur/receptek/),
   [Teljesítmények](https://flameblaxter.github.io/heredur/teljesitmenyek/),
   [Térképek és kazamaták](https://flameblaxter.github.io/heredur/terkep-kazamata/),
   [Küldetések](https://flameblaxter.github.io/heredur/kuldetesek/).
+- [Állapothatások](https://flameblaxter.github.io/heredur/hatasok/) – buffok, debuffok és
+  kozmetikai hatások leírással, ikonnal, jelleg és PvP szerint szűrve.
 - [Kasztok](https://flameblaxter.github.io/heredur/kasztok/) – az öt játszható kaszt
   képességei és talentjei.
 
@@ -35,6 +38,8 @@ asztali gépen és mobilon is.
 - [Eventek](https://flameblaxter.github.io/heredur/eventek/) – események leírással,
   haladási sávval és jutalmakkal, valamint eseménynaptár a hivatalos fórum bejelentései
   alapján (mi fut most, mi következik).
+- [Akciók és esemény-boltok](https://flameblaxter.github.io/heredur/akciok/) – a kliens
+  kedvezményei, valamint Gnób és a különleges kereskedő ajánlatai a tárgyakkal.
 - [Bónuszkódok](https://flameblaxter.github.io/heredur/bonuszkodok/) – a teljes kódlista
   magyar jutalomnevekkel, aktív és lejárt kódok szerint.
 - [Játék frissítései](https://flameblaxter.github.io/heredur/frissitesek/) – a hivatalos

@@ -128,7 +128,11 @@ export default defineConfig({
           label: 'Eventek',
           // Az események listája az Áttekintés oldalon érhető el (EventList.astro);
           // az egyes eseményoldalak nem kerülnek az oldalsávba, csak az éppen futók.
-          items: [{ label: 'Áttekintés', slug: 'eventek' }, ...liveEventSidebarItems()],
+          items: [
+            { label: 'Áttekintés', slug: 'eventek' },
+            { label: 'Akciók és boltok', slug: 'akciok' },
+            ...liveEventSidebarItems(),
+          ],
         },
         {
           label: 'Hasznos információk',
@@ -156,8 +160,10 @@ export default defineConfig({
           items: [
             { label: 'Tárgyadatbázis', slug: 'targyadatbazis' },
             { label: 'Szörnyek', slug: 'szornyek' },
+            { label: 'Bossok', slug: 'bossok' },
             { label: 'NPC-k', slug: 'npck' },
             { label: 'Szettek', slug: 'szettek' },
+            { label: 'Állapothatások', slug: 'hatasok' },
             { label: 'Kézműves receptek', slug: 'receptek' },
             { label: 'Teljesítmények', slug: 'teljesitmenyek' },
             { label: 'Térképek és Kazamaták', slug: 'terkep-kazamata' },

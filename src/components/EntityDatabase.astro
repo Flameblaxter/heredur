@@ -20,6 +20,7 @@ const {
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const dataBase = `${base}/data/${dataset}`;
+const iconBase = `${base}/media/icons`;
 const idPrefix = `dso-${dataset}`;
 ---
 
@@ -27,6 +28,7 @@ const idPrefix = `dso-${dataset}`;
   class="dso-entitydb"
   data-dso-entitydb
   data-data-base={dataBase}
+  data-icon-base={iconBase}
   data-page-size={pageSize}
 >
   <div class="dso-entitydb__toolbar">
@@ -128,6 +130,7 @@ const idPrefix = `dso-${dataset}`;
     root.dataset.ready = 'true';
 
     const dataBase = root.dataset.dataBase;
+    const iconBase = root.dataset.iconBase || '';
     const pageSize = Number(root.dataset.pageSize) || 50;
     const $ = (selector) => root.querySelector(selector);
     const els = {
@@ -189,6 +192,19 @@ const idPrefix = `dso-${dataset}`;
       return `${low}–${high}`;
     }
 
+    /** Opcionális ikon a rekordhoz (ha van `icon` mező és van ikon-mappa). */
+    function iconNode(record, className, size) {
+      if (!record.icon || !iconBase) return null;
+      const img = document.createElement('img');
+      img.className = className;
+      img.alt = '';
+      img.width = size;
+      img.height = size;
+      img.loading = 'lazy';
+      img.src = `${iconBase}/${record.icon}.webp`;
+      return img;
+    }
+
     function applyFilters() {
       const term = normalize(els.search.value.trim());
       const group = els.group.value;
@@ -246,6 +262,8 @@ const idPrefix = `dso-${dataset}`;
           `dso-entitydb__name dso-rarity-text--${record.color || 'common'}`,
           record.name,
         );
+        const listIcon = iconNode(record, 'dso-entitydb__icon', 24);
+        if (listIcon) name.prepend(listIcon);
         const kind = el('span', 'dso-entitydb__kind', kindNames.get(record.kind) || record.kind || '');
         const group = el(
           'span',
@@ -281,6 +299,8 @@ const idPrefix = `dso-${dataset}`;
       }
       const nodes = [];
       const head = el('div', 'dso-entitydb__detail-head');
+      const detailIcon = iconNode(record, 'dso-entitydb__detail-icon', 44);
+      if (detailIcon) head.append(detailIcon);
       head.append(
         el('h3', `dso-entitydb__detail-name dso-rarity-text--${record.color || 'common'}`, record.name),
         el('span', `dso-rarity dso-rarity--${record.color || 'common'}`, kindNames.get(record.kind) || record.kind || ''),
@@ -411,6 +431,16 @@ const idPrefix = `dso-${dataset}`;
             state.byId.set(record.id, record);
             state.items.push(record);
           }
+        }
+
+        // Ha egyik elemnek sincs szinttartománya, a Szint szűrő felesleges.
+        const hasLevels = state.items.some((record) => {
+          const [low, high] = record.level ?? [0, 0];
+          return Boolean(low || high);
+        });
+        if (!hasLevels) {
+          const field = els.lvlMin?.closest('.dso-entitydb__field');
+          if (field) field.style.display = 'none';
         }
 
         applyFilters();

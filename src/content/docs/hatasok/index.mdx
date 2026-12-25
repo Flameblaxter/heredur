@@ -1,0 +1,15 @@
+---
+title: Állapothatások
+description: Buffok, debuffok és kozmetikai hatások a játék klienséből – leírással, ikonnal, jelleg és PvP szerint szűrve.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A játék kliensének **állapothatásai** (buffok, debuffok, kozmetikai és kedvenc-hatások):
+a névre keresve kilistázhatók, a részletek panelen a leírás és a kliens jelzői látszanak.
+A **Jelleg** (negatív/pozitív hatás, kinézet, kedvenc-hatás, aura) a kliens `GROU`
+jelzőiből származik, a **Csoport** pedig a PvP-tiltásból (PvP-ben tiltott / általános).
+
+<EntityDatabase dataset="hatasok" searchPlaceholder="Hatás neve vagy azonosítója…" />

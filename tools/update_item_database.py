@@ -32,7 +32,10 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_class_data  # noqa: E402
 import build_calculators  # noqa: E402
+import build_bosses  # noqa: E402
 import build_event_data  # noqa: E402
+import build_sale_pages  # noqa: E402
+import build_status_effects  # noqa: E402
 import build_event_pages  # noqa: E402
 import build_extra_data  # noqa: E402
 import build_item_database  # noqa: E402
@@ -203,9 +206,12 @@ def main() -> int:
     build_item_database.build()
     build_class_data.build()
     build_world_data.main()
+    build_bosses.main()
     build_extra_data.main()
     build_calculators.main()
+    build_status_effects.main()
     build_event_data.main()
+    build_sale_pages.main()
     if args.skip_calendar:
         print("  esemény-naptár (fórum) frissítése kihagyva (--skip-calendar)")
     else:

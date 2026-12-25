@@ -29,6 +29,7 @@ const ITEM_PREFIX_RE = /^(?:targy|tárgy)\s*:\s*(.+)$/i;
  *   [[szorny:<ID>]]   – szörnyek (public/data/szornyek)
  *   [[terulet:<ID>]]  – térképek, fejezetek (public/data/teruletek)
  *   [[kuldetes:<ID>]] – küldetések (public/data/kuldetesek)
+ *   [[hatas:<ID>]]    – állapothatás (public/data/hatasok)
  */
 const ENTITY_DATASETS = [
   { key: 'szornyek', page: 'szornyek', prefixes: ['szorny', 'szörny', 'monster'] },
@@ -38,6 +39,8 @@ const ENTITY_DATASETS = [
   { key: 'szettek', page: 'szettek', prefixes: ['szett', 'set'] },
   { key: 'receptek', page: 'receptek', prefixes: ['recept', 'recipe'] },
   { key: 'npck', page: 'npck', prefixes: ['npc'] },
+  { key: 'hatasok', page: 'hatasok', prefixes: ['hatas', 'hatás', 'effekt', 'statuseffect'] },
+  { key: 'bossok', page: 'bossok', prefixes: ['boss'] },
 ];
 const ENTITY_PREFIX_RE = new RegExp(
   `^(${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*:\\s*(.+)$`,

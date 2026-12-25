@@ -232,6 +232,7 @@ def write_dataset(
                 "level": r.get("level") or [0, 0],
                 "summary": r.get("summary", ""),
                 "color": r.get("color", "common"),
+                **({"icon": r["icon"]} if r.get("icon") else {}),
             }
             for r in sorted(records, key=lambda r: (r["name"].lower(), r["id"]))
         ],

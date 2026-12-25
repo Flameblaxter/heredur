@@ -147,6 +147,9 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `szornyek/` | **Szörnyek** – kliensből generált adatbázis (EntityDatabase) | – |
 | `npck/` | **NPC-k** – kliensből generált adatbázis | – |
 | `szettek/` | **Szettek** – kliensből generált adatbázis | – |
+| `hatasok/` | **Állapothatások** – buffok/debuffok/közmetikai hatások (EntityDatabase, `public/data/hatasok`) | – |
+| `bossok/` | **Bossok** – boss-rangú szörnyek (EntityDatabase, `public/data/bossok`) | – |
+| `akciok/` | **Akciók és esemény-boltok** – generált `.md` (`tools/build_sale_pages.py`) | – |
 | `receptek/` | **Kézműves receptek** – kliensből generált adatbázis | – |
 | `dragako-kalkulator/`, `runa-kalkulator/` | **Kalkulátorok** – drágakő- és rúnafejlesztés (`UpgradeCalculator.astro`, `public/data/dragako`, `public/data/runa`) | – |
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
@@ -163,8 +166,9 @@ magyarul). Minden látható újítás vagy javítás után ide is be kell írni 
 
 Az oldalsávon a kliensből generált adatbázisok egyetlen **Adatbázisok** fül alatt,
 közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis,
-Szörnyek, NPC-k, Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták,
-Küldetések. Külön **Kalkulátorok** fül alatt vannak a fejlesztés-kalkulátorok:
+Szörnyek, Bossok, NPC-k, Szettek, Állapothatások, Kézműves receptek, Teljesítmények,
+Térképek és Kazamaták, Küldetések. Az **Eventek** fül alatt van az „Akciók és boltok”
+oldal is. Külön **Kalkulátorok** fül alatt vannak a fejlesztés-kalkulátorok:
 Drágakő-kalkulátor, Rúna-fejlesztés.
 
 A **kezdőlap** (`src/components/HomePage.astro`) valós adatokból épül: a fórum-naptár
@@ -434,9 +438,12 @@ hover-kártyával, mint a tárgyaknál.
 ```powershell
 python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő és esemény táblák + szövegek
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
+python tools/build_bosses.py           # -> public/data/bossok (boss-rangú szörnyek)
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
+python tools/build_status_effects.py   # -> public/data/hatasok (állapothatások)
 python tools/build_calculators.py      # -> public/data/dragako, runa (fejlesztés-kalkulátorok)
 python tools/build_event_data.py       # -> public/data/esemenyek
+python tools/build_sale_pages.py       # -> src/content/docs/akciok/index.md (akciók és boltok)
 python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json (fórum-naptár)
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
 ```
@@ -455,6 +462,20 @@ A `tools/update_item_database.py` a frissítéskor ezt is újraírja.
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
 - `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).
 - A `tools/update_item_database.py` játékfrissítésnél ezeket is újraépíti.
+
+## Állapothatások, Bossok, Akciók
+
+Három további adatkészlet (`EntityDatabase`-böngészővel, illetve generált oldallal):
+
+| Adatbázis | Oldal | Script | Tartalom |
+| --- | --- | --- | --- |
+| Állapothatások | `/hatasok/` | `tools/build_status_effects.py` | a kliens `statuseffect.ert` sorai, amelyeknek van lokalizált neve (1005): név (`LcID` vagy `IDEN`+„Title”), leírás (`IDEN` / `…Desc`), ikon (ha van a `public/media/icons`-ban), **Jelleg** a `GROU` jelzőkből (negatív: Debuff/DebuffUI/CrowdControl/DamageOverTime; pozitív: Buff/BuffUI/Heal; kinézet: Costume/Skin/Vanity; kedvenc: Pet; aura; egyéb), **Csoport** (`DisabledMatchPvP` → PvP-ben tiltott / általános). `[[hatas:<ID>]]` hivatkozás rá. |
+| Bossok | `/bossok/` | `tools/build_bosses.py` | a `szornyek` adatbázis boss-rangú rekordjai (Boss, Főboss, Torony-boss; 164), a részletekkel és a „Képességek” szakasszal. `[[boss:<ID>]]` hivatkozás. |
+| Akciók és esemény-boltok | `/akciok/` | `tools/build_sale_pages.py` | generált `.md`: kedvezmények az `events_sales` `SALE` soraiból (cél a `sale_event_<cél>_all_<NN>` azonosítóból), kereskedő-ajánlatok (Gnób ajánlatai, limitált ajánlatok, különleges kereskedő, napi akciók) a `public/data/esemenyek/` jutalom-referenciáival (`[[targy:ID]]`, ha van a tárgyadatbázisban, különben `ID` kódként). |
+
+Az `EntityDatabase` az opcionális `icon` mezőt a listában és a részletes fejlécben is
+megjeleníti, és elrejti a Szint szűrőt, ha egyik rekordnak sincs szinttartománya
+(pl. állapothatások).
 
 ## Fejlesztés-kalkulátorok (drágakő, rúna)
 
