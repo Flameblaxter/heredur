@@ -281,8 +281,10 @@ def render_page(data: dict) -> str:
         "---",
         "",
     ]
+    lines.append("import BonusCodeTools from '../../../components/BonusCodeTools.astro';")
     if has_manual_entries():
-        lines += ["import CollectionList from '../../../components/CollectionList.astro';", ""]
+        lines.append("import CollectionList from '../../../components/CollectionList.astro';")
+    lines.append("")
     lines += [
         "A játékhoz kiadott bónuszkódok gyűjteménye: a kód, a hozzá tartozó jutalom és az",
         "érvényesség. A jutalmak magyar nevét a Tárgyadatbázis adja – a névre mutatva előjön",
@@ -292,7 +294,10 @@ def render_page(data: dict) -> str:
         "",
         f"Jelenleg **{len(live)} aktív** és **{len(expired)} lejárt** kód szerepel a listában. A",
         "*Kiadva* a kód megjelenésének napja, az *Érvényes* pedig a forrás szerinti utolsó",
-        "felhasználási nap (a játékban ettől eltérhet).",
+        "felhasználási nap (a játékban ettől eltérhet). A kódok mellett a **Másolás** gomb a",
+        "vágólapra teszi a kódot; a lejárt kódok alapból csukva vannak.",
+        "",
+        f"<BonusCodeTools live={{{len(live)}}} expired={{{len(expired)}}} />",
         "",
         f"## Aktív kódok ({len(live)})",
         "",

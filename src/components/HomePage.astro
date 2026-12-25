@@ -150,21 +150,27 @@ const updates = allDocs
   .sort(byDate)
   .slice(0, 3);
 
-const today = new Date().toISOString().slice(0, 10);
-const codes = allDocs
-  .filter((entry) => entry.id.startsWith('bonuszkodok/') && !entry.id.endsWith('/index'))
-  .map((entry) => {
-    const data: any = entry.data;
+// Aktív bónuszkódok: a dsofun-listából generált adatból (public/data/bonuszkodok).
+const bonusData = readJson('bonuszkodok/index.json', { codes: [], counts: {} });
+const formatHuDate = (iso: string) => {
+  const [year, month, day] = String(iso || '').split('-');
+  return year && month && day ? `${year}. ${month}. ${day}.` : '';
+};
+const codes = (bonusData.codes ?? [])
+  .filter((entry: any) => entry.state === 'live')
+  .slice(0, 4)
+  .map((entry: any) => {
+    const rewards = (entry.rewards ?? []).map((reward: any) => `${reward.name} ×${reward.qty}`);
+    const shown = rewards.slice(0, 2).join(' · ');
+    const extra = rewards.length > 2 ? ` (+${rewards.length - 2})` : '';
     return {
-      href: `${base}/${entry.id}/`,
-      title: data.title as string,
-      code: String(data.kod ?? ''),
-      reward: String(data.jutalom ?? ''),
-      validUntil: String(data.ervenyes ?? ''),
+      code: String(entry.code ?? ''),
+      reward: `${shown}${extra}`,
+      validUntil: formatHuDate(entry.valid),
     };
   })
-  .filter((item) => item.code && (!item.validUntil || item.validUntil >= today))
-  .slice(0, 3);
+  .filter((item: any) => item.code);
+const bonusLiveCount = Number(bonusData.counts?.live ?? codes.length);
 
 const quickLinks = [
   {
@@ -349,7 +355,7 @@ const quickLinks = [
     codes.length > 0 && (
       <section class="dso-home__section">
         <div class="dso-home__head">
-          <h2 class="dso-home__title">Aktív bónuszkód</h2>
+          <h2 class="dso-home__title">Aktív bónuszkód ({bonusLiveCount})</h2>
           <a class="dso-home__more" href={`${base}/bonuszkodok/`}>
             Összes →
           </a>
@@ -357,7 +363,7 @@ const quickLinks = [
         <ul class="dso-home__codes">
           {codes.map((item) => (
             <li>
-              <a class="dso-home__code" href={item.href}>
+              <a class="dso-home__code" href={`${base}/bonuszkodok/`}>
                 <span class="dso-home__code-value">{item.code}</span>
                 <span class="dso-home__code-meta">
                   {item.reward && <span>{item.reward}</span>}

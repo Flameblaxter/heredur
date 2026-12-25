@@ -6,6 +6,8 @@ sidebar:
 generated: true
 ---
 
+import BonusCodeTools from '../../../components/BonusCodeTools.astro';
+
 A játékhoz kiadott bónuszkódok gyűjteménye: a kód, a hozzá tartozó jutalom és az
 érvényesség. A jutalmak magyar nevét a Tárgyadatbázis adja – a névre mutatva előjön
 a tárgy kártyája, kattintva a részletek. A lista a
@@ -14,7 +16,10 @@ a tárgy kártyája, kattintva a részletek. A lista a
 
 Jelenleg **35 aktív** és **219 lejárt** kód szerepel a listában. A
 *Kiadva* a kód megjelenésének napja, az *Érvényes* pedig a forrás szerinti utolsó
-felhasználási nap (a játékban ettől eltérhet).
+felhasználási nap (a játékban ettől eltérhet). A kódok mellett a **Másolás** gomb a
+vágólapra teszi a kódot; a lejárt kódok alapból csukva vannak.
+
+<BonusCodeTools live={35} expired={219} />
 
 ## Aktív kódok (35)
 

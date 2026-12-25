@@ -1,0 +1,240 @@
+---
+/**
+ * Bónuszkód-tábla eszközei: kereső, Aktív/Lejárt szűrő, „kód másolása” gombok, és a
+ * lejárt kódok alapértelmezetten csukva.
+ *
+ * A táblázatot a `tools/build_bonus_codes.py` generálja (markdown táblázatok az
+ * `src/content/docs/bonuszkodok/index.mdx`-ben); ez a komponens a DOM-ot alakítja
+ * kliens oldalon:
+ *   - a sorok első cellájába „Másolás” gomb kerül (a kód a vágólapra),
+ *   - keresés: kódra és jutalomra (ékezet nélkül is),
+ *   - szűrő: Mind / Aktív / Lejárt,
+ *   - a „Lejárt kódok” szakasz alapból csukott, egy gombbal nyitható.
+ */
+interface Props {
+  live?: number;
+  expired?: number;
+}
+const { live = 0, expired = 0 } = Astro.props;
+---
+
+<div class="dso-bc" data-dso-bc data-live={live} data-expired={expired}>
+  <div class="dso-bc__toolbar">
+    <div class="dso-bc__field">
+      <label for="dso-bc-search">Keresés</label>
+      <input
+        id="dso-bc-search"
+        data-dso-bc-search
+        type="search"
+        placeholder="Kód vagy jutalom neve…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <div class="dso-bc__filters" role="group" aria-label="Szűrő">
+      <button
+        type="button"
+        class="dso-bc__filter is-active"
+        data-dso-bc-filter="all"
+        aria-pressed="true">Mind</button
+      >
+      <button type="button" class="dso-bc__filter" data-dso-bc-filter="live" aria-pressed="false"
+        >Aktív ({live})</button
+      >
+      <button
+        type="button"
+        class="dso-bc__filter"
+        data-dso-bc-filter="expired"
+        aria-pressed="false">Lejárt ({expired})</button
+      >
+    </div>
+    <button type="button" class="dso-bc__toggle" data-dso-bc-toggle aria-expanded="false">
+      Lejárt kódok megjelenítése ({expired})
+    </button>
+    <p class="dso-bc__status" data-dso-bc-status aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+  /**
+   * Bónuszkód-tábla kliens oldali eszközei (függőségek nélkül): a generált markdown
+   * táblázatok sorait szűri, a kódok mellé „Másolás” gombot tesz, a lejárt szakaszt
+   * alapból csukva tartja.
+   */
+  const normalize = (value) =>
+    String(value)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    }
+  }
+
+  function initBonusCodes(root) {
+    if (root.dataset.ready === 'true') return;
+    const content = document.querySelector('.sl-markdown-content');
+    if (!content) return;
+    root.dataset.ready = 'true';
+
+    // A két szakasz: a h2 fejléc (a Starlight .sl-heading-wrapper burkolóban) és a táblázat.
+    const headings = Array.from(content.querySelectorAll('h2'));
+    const findSection = (prefix) => {
+      const heading = headings.find((node) => normalize(node.textContent).startsWith(prefix));
+      if (!heading) return null;
+      const wrapper = heading.closest('.sl-heading-wrapper') || heading;
+      let node = wrapper.nextElementSibling;
+      while (node && node.tagName !== 'TABLE' && !node.classList.contains('sl-heading-wrapper')) {
+        node = node.nextElementSibling;
+      }
+      const table = node && node.tagName === 'TABLE' ? node : null;
+      return table ? { heading: wrapper, table } : null;
+    };
+    const liveSection = findSection('aktiv kodok');
+    const expiredSection = findSection('lejart kodok');
+    if (!liveSection && !expiredSection) return;
+
+    const liveCount = Number(root.dataset.live) || 0;
+    const expiredCount = Number(root.dataset.expired) || 0;
+    const state = { filter: 'all', expiredOpen: false, query: '' };
+    const els = {
+      search: root.querySelector('[data-dso-bc-search]'),
+      filters: Array.from(root.querySelectorAll('[data-dso-bc-filter]')),
+      toggle: root.querySelector('[data-dso-bc-toggle]'),
+      status: root.querySelector('[data-dso-bc-status]'),
+    };
+
+    // Sorok: kód, keresőszöveg, szakasz + „Másolás” gomb.
+    const rows = [];
+    for (const [key, section] of [
+      ['live', liveSection],
+      ['expired', expiredSection],
+    ]) {
+      if (!section) continue;
+      for (const tr of section.table.querySelectorAll('tbody tr')) {
+        const cell = tr.querySelector('td');
+        const codeEl = cell ? cell.querySelector('code') : null;
+        const code = codeEl ? codeEl.textContent.trim() : '';
+        if (!code) continue;
+        const text = normalize(tr.textContent);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dso-bc__copy';
+        button.textContent = 'Másolás';
+        button.title = `Kód másolása: ${code}`;
+        button.setAttribute('aria-label', `${code} másolása a vágólapra`);
+        button.addEventListener('click', async () => {
+          const ok = await copyText(code);
+          button.textContent = ok ? 'Másolva!' : 'Nem sikerült';
+          button.classList.toggle('is-copied', ok);
+          window.setTimeout(() => {
+            button.textContent = 'Másolás';
+            button.classList.remove('is-copied');
+          }, 1500);
+        });
+        codeEl.after(button);
+        rows.push({ tr, code, section: key, text });
+      }
+    }
+
+    function apply() {
+      const terms = normalize(state.query).split(/\s+/).filter(Boolean);
+      let expiredMatches = 0;
+      for (const row of rows) {
+        const match = terms.every((term) => row.text.includes(term));
+        row.tr.style.display = match ? '' : 'none';
+        if (match && row.section === 'expired') expiredMatches += 1;
+      }
+
+      // Keresésnél a lejárt szakasz is kinyílik, ha van benne találat (a kapcsoló ilyenkor rejtett).
+      const autoOpen = terms.length > 0 && expiredMatches > 0;
+      const showLive = state.filter !== 'expired';
+      const showExpired =
+        state.filter === 'expired' || (state.filter === 'all' && (state.expiredOpen || autoOpen));
+
+      let shown = 0;
+      for (const row of rows) {
+        const sectionVisible = row.section === 'live' ? showLive : showExpired;
+        if (sectionVisible && row.tr.style.display !== 'none') shown += 1;
+      }
+
+      for (const [section, visible] of [
+        [liveSection, showLive],
+        [expiredSection, showExpired],
+      ]) {
+        if (!section) continue;
+        section.heading.style.display = visible ? '' : 'none';
+        section.table.style.display = visible ? '' : 'none';
+      }
+
+      if (els.toggle) {
+        els.toggle.style.display =
+          state.filter === 'all' && !terms.length && expiredSection ? '' : 'none';
+        els.toggle.setAttribute('aria-expanded', state.expiredOpen ? 'true' : 'false');
+        els.toggle.textContent = state.expiredOpen
+          ? `Lejárt kódok elrejtése (${expiredCount})`
+          : `Lejárt kódok megjelenítése (${expiredCount})`;
+      }
+
+      if (els.status) {
+        els.status.textContent = terms.length
+          ? `${shown} találat`
+          : `${liveCount} aktív · ${expiredCount} lejárt kód`;
+      }
+    }
+
+    for (const button of els.filters) {
+      button.addEventListener('click', () => {
+        state.filter = button.dataset.dsoBcFilter || 'all';
+        for (const other of els.filters) {
+          const active = other === button;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        apply();
+      });
+    }
+
+    if (els.toggle) {
+      els.toggle.addEventListener('click', () => {
+        state.expiredOpen = !state.expiredOpen;
+        apply();
+      });
+    }
+
+    if (els.search) {
+      els.search.addEventListener('input', () => {
+        state.query = els.search.value;
+        apply();
+      });
+    }
+
+    apply();
+  }
+
+  function initAllBonusCodes() {
+    for (const root of document.querySelectorAll('[data-dso-bc]')) initBonusCodes(root);
+  }
+
+  initAllBonusCodes();
+  document.addEventListener('astro:page-load', initAllBonusCodes);
+</script>

@@ -174,7 +174,8 @@ Drágakő-kalkulátor, Rúna-fejlesztés.
 A **kezdőlap** (`src/components/HomePage.astro`) valós adatokból épül: a fórum-naptár
 szerint éppen futó események (bannerrel, időponttal), az adatbázisok elemszámai és
 gyorslinkjei, a kasztok ikonnal/szereppel, a legfrissebb hírek és frissítések, az aktív
-bónuszkódok, valamint a kezdő lépések. A hero gombjai a Tárgyadatbázisra, az Eventekre és a
+bónuszkódok (a `public/data/bonuszkodok/index.json`-ból: a 4 legfrissebb aktív kód jutalommal
+és érvényességgel), valamint a kezdő lépések. A hero gombjai a Tárgyadatbázisra, az Eventekre és a
 Kezdő útmutatóra mutatnak.
 
 **Tartalomjegyzék („Ezen az oldalon”).** A Starlight a tartalomjegyzéket a Markdown-fejlécek
@@ -205,7 +206,7 @@ takarja a tartalmat.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
 CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ItemDatabase,
-EntityDatabase, UpgradeCalculator, ClassTemplate, MarkdownContent, TableOfContents),
+EntityDatabase, UpgradeCalculator, BonusCodeTools, ClassTemplate, MarkdownContent, TableOfContents),
 `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
 `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css`
 (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
@@ -712,6 +713,11 @@ python tools/build_bonus_codes.py      # letöltés -> public/data/bonuszkodok/i
   alul a **Forrás** megjelölése; ha van kézi bejegyzés a gyűjteményben (a `index.mdx`-en
   kívül más `.md`/`.mdx`), akkor a „Kézi bejegyzések” szakasz (`CollectionList`) is
   bekerül. A fájl frontmattere `generated: true` – kézzel ne szerkeszd, futtasd a buildert.
+- **Eszközök (`BonusCodeTools.astro`):** a generált táblázatok fölé kerülő eszköztár – kereső
+  (kódra és jutalomra, ékezet nélkül is), **Mind / Aktív / Lejárt** szűrő, soronként **Másolás**
+  gomb (vágólapra), a **lejárt szakasz alapból csukva** (gombbal nyitható; keresésnél
+  automatikusan kinyílik, ha van találat). A komponens a DOM-ot alakítja (a fejlécek a
+  Starlight `.sl-heading-wrapper` burkolójában vannak).
 - **Adat:** `public/data/bonuszkodok/index.json` (`generated`, `source`, `counts`,
   `codes[]`: `code`, `published`, `valid`, `state` = `live`/`expired`, `rewards[]`:
   `name` (magyar), `en`, `qty`, `id`).
