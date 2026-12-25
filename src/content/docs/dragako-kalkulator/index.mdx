@@ -1,0 +1,20 @@
+---
+title: Drágakő-kalkulátor
+description: Mennyi Fényes por (vagy Érték ékköve) kell egy drágakőhöz? Fejlesztési láncok a játék kliensének receptjeiből, darabszám-kalkulátorral.
+sidebar:
+  hidden: true
+---
+
+import UpgradeCalculator from '../../../components/UpgradeCalculator.astro';
+
+A drágakövek fejlesztési láncai a játék kliensének receptjeiből (*Drágakő-fejlesztés* és
+*Drágakő-egyesítés* táblákból): válassz egy drágakövet, és a kalkulátor kilistázza a
+lépéseket az alapdarabtól a kiválasztott szintig, valamint hogy **összesen mennyi Fényes
+por** kell hozzá. A por helyett lépésenként 1 **Érték ékköve** is használható – a táblázat
+mindkettőt mutatja. A darabszám megadásával a szükséglet arányosan nő.
+
+<UpgradeCalculator dataset="dragako" searchPlaceholder="Pl. ametiszt, opál, gyémánt…" />
+
+A drágakövek neve, ikonja és ritkasága a [[Tárgyadatbázis]]ból származik; a nyers
+receptlista a [[Kézműves receptek]] oldalon is böngészhető, a rúnák fejlesztése pedig a
+[[Rúna-fejlesztés kalkulátor]]on.

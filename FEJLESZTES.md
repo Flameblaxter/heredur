@@ -148,6 +148,7 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `npck/` | **NPC-k** – kliensből generált adatbázis | – |
 | `szettek/` | **Szettek** – kliensből generált adatbázis | – |
 | `receptek/` | **Kézműves receptek** – kliensből generált adatbázis | – |
+| `dragako-kalkulator/`, `runa-kalkulator/` | **Kalkulátorok** – drágakő- és rúnafejlesztés (`UpgradeCalculator.astro`, `public/data/dragako`, `public/data/runa`) | – |
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
 | `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
@@ -163,7 +164,8 @@ magyarul). Minden látható újítás vagy javítás után ide is be kell írni 
 Az oldalsávon a kliensből generált adatbázisok egyetlen **Adatbázisok** fül alatt,
 közvetlen linkekként jelennek meg (`astro.config.mjs` `sidebar`): Tárgyadatbázis,
 Szörnyek, NPC-k, Szettek, Kézműves receptek, Teljesítmények, Térképek és Kazamaták,
-Küldetések.
+Küldetések. Külön **Kalkulátorok** fül alatt vannak a fejlesztés-kalkulátorok:
+Drágakő-kalkulátor, Rúna-fejlesztés.
 
 A **kezdőlap** (`src/components/HomePage.astro`) valós adatokból épül: a fórum-naptár
 szerint éppen futó események (bannerrel, időponttal), az adatbázisok elemszámai és
@@ -432,6 +434,7 @@ hover-kártyával, mint a tárgyaknál.
 python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő és esemény táblák + szövegek
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
+python tools/build_calculators.py      # -> public/data/dragako, runa (fejlesztés-kalkulátorok)
 python tools/build_event_data.py       # -> public/data/esemenyek
 python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json (fórum-naptár)
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
@@ -451,6 +454,31 @@ A `tools/update_item_database.py` a frissítéskor ezt is újraírja.
 - `public/data/<adatbázis>/index.json` – metaadatok (csoportok, típusok) és a keresőindex.
 - `public/data/<adatbázis>/<csoport>.json` – a csoport teljes rekordjai (részletek, szakaszok).
 - A `tools/update_item_database.py` játékfrissítésnél ezeket is újraépíti.
+
+## Fejlesztés-kalkulátorok (drágakő, rúna)
+
+A `tools/build_calculators.py` a kliens recepttábláiból (`craftingrecipes_gem.ert`,
+`craftingrecipes_gem_combined.ert`) fejlesztési **láncokat** és **kombinált recepteket** állít
+elő; ezeket az `UpgradeCalculator.astro` jeleníti meg a Drágakő-kalkulátor és a
+Rúna-fejlesztés kalkulátor lapon.
+
+- `public/data/dragako/index.json` – drágakő-láncok: `chains[]` (`id`, `tiers[]`: `id`, `name`,
+  `rarity`, `icon`, valamint a lépés költsége: `dust` és `ticket` – az első szinten nincs),
+  továbbá `material` (Fényes por) és `ticket` (Érték ékköve).
+- `public/data/runa/index.json` – ugyanaz rúnákra (`material`: Rúnapor, `ticket`: Az érték
+  rúnája) és `combos[]`: a több rúnából készülő (kombinált) receptek (`inputs`, `mats`,
+  valamint az alapokig visszabontott `base` + `dust` + `ticket` + `steps`).
+- A láncok a receptekből épülnek: egy lépés = az előző szint darabja + por (vagy 1 érték-tárgy);
+  a gyökér (legkisebb szint) darabnak nincs receptje. A drágaköveknél 378 lánc (4270 szint), a
+  rúnáknál 32 lánc (148 szint) és 5 kombinált recept; a kombinált rúnák egyben a saját láncuk
+  00. szintjét is adják.
+- A felület: kereső (névre és azonosítóra, ékezet nélkül is), találati lista, részletpanel a
+  lánc lépéseivel (`#`, Eredmény, Alapanyag, por, érték-tárgy, Σ por) és az összesített
+  szükséglettel; darabszám-mező a többszörözéshez; `Tárgyadatbázis →` link.
+
+```powershell
+python tools/build_calculators.py      # -> public/data/dragako, public/data/runa
+```
 
 ## Események (kliensből generált eseményoldalak)
 

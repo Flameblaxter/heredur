@@ -1,0 +1,451 @@
+---
+/**
+ * Fejlesztés-kalkulátor (drágakő, rúna): a kiválasztott tétel fejlesztési láncát és az
+ * összesített alapanyag-szükségletét mutatja.
+ *
+ * Az adat: `public/data/<dataset>/index.json` (tools/build_calculators.py).
+ * A kliens oldali logika a lenti <script>-ben van (függőségek nélkül).
+ */
+interface Props {
+  dataset: string;
+  searchPlaceholder?: string;
+}
+const { dataset, searchPlaceholder = 'Név vagy azonosító…' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dataBase = `${base}/data/${dataset}`;
+const iconBase = `${base}/media/icons`;
+const itemBase = `${base}/targyadatbazis`;
+const searchId = `dso-calc-${dataset}-search`;
+---
+
+<div
+  class="dso-calc"
+  data-dso-calc
+  data-data-base={dataBase}
+  data-icon-base={iconBase}
+  data-item-base={itemBase}
+  data-dataset={dataset}
+>
+  <div class="dso-calc__toolbar">
+    <div class="dso-calc__field">
+      <label for={searchId}>Keresés</label>
+      <input
+        id={searchId}
+        data-dso-calc-search
+        type="search"
+        placeholder={searchPlaceholder}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <p class="dso-calc__status" aria-live="polite" data-dso-calc-status>Adatok betöltése…</p>
+  </div>
+
+  <div class="dso-calc__layout">
+    <div class="dso-calc__results">
+      <ul class="dso-calc__list" data-dso-calc-list aria-label="Találatok"></ul>
+    </div>
+    <div class="dso-calc__detail" data-dso-calc-detail aria-live="polite">
+      <p class="dso-calc__hint">Válassz egy tételt a listából a fejlesztési láncához.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="dso-calc__hint">A kalkulátor használatához engedélyezd a JavaScriptet.</p>
+  </noscript>
+</div>
+
+<script>
+  /**
+   * Fejlesztés-kalkulátor kliens oldali logikája (függőségek nélkül).
+   * Adat: <dataBase>/index.json – láncok (szintek) és kombinált receptek.
+   */
+  const normalize = (value) =>
+    String(value)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  const numberFormat = new Intl.NumberFormat('hu-HU');
+  const LIMIT = 60;
+
+  /** A szint jelölése: betű (drágakő: a, b, c…) vagy kétjegyű szám (rúna: 00, 01, 02…). */
+  function tierLabel(data, index) {
+    if (data.tierStyle === 'number') return String(index).padStart(2, '0');
+    return String.fromCharCode(97 + index);
+  }
+
+  function initCalculator(root) {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const dataBase = root.dataset.dataBase;
+    const iconBase = root.dataset.iconBase;
+    const itemBase = root.dataset.itemBase;
+    const $ = (selector) => root.querySelector(selector);
+    const els = {
+      search: $('[data-dso-calc-search]'),
+      status: $('[data-dso-calc-status]'),
+      list: $('[data-dso-calc-list]'),
+      detail: $('[data-dso-calc-detail]'),
+    };
+    const state = { data: null, entries: [], selected: '', qty: 1 };
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function icon(item, className, size) {
+      const img = document.createElement('img');
+      img.className = className;
+      img.alt = '';
+      img.width = size;
+      img.height = size;
+      img.loading = 'lazy';
+      if (item.icon) img.src = `${iconBase}/${item.icon}.webp`;
+      else img.hidden = true;
+      return img;
+    }
+
+    function buildEntries(data) {
+      const entries = [];
+      const ids = new Set();
+      const combos = new Map((data.combos || []).map((combo) => [combo.id, combo]));
+      for (const chain of data.chains || []) {
+        chain.tiers.forEach((tier, index) => {
+          ids.add(tier.id);
+          entries.push({
+            id: tier.id,
+            name: tier.name,
+            rarity: tier.rarity || 'common',
+            icon: tier.icon || '',
+            kind: 'tier',
+            chain,
+            index,
+            label: tierLabel(data, index),
+            combo: combos.get(tier.id) || null,
+            search: normalize(`${tier.name} ${tier.id}`),
+          });
+        });
+      }
+      for (const combo of data.combos || []) {
+        if (ids.has(combo.id)) continue;
+        ids.add(combo.id);
+        entries.push({
+          id: combo.id,
+          name: combo.name,
+          rarity: combo.rarity || 'common',
+          icon: combo.icon || '',
+          kind: 'combo',
+          combo,
+          index: 0,
+          label: '',
+          search: normalize(`${combo.name} ${combo.id}`),
+        });
+      }
+      return entries;
+    }
+
+    async function start() {
+      try {
+        const response = await fetch(`${dataBase}/index.json`);
+        if (!response.ok) throw new Error(`${response.status} – ${dataBase}/index.json`);
+        state.data = await response.json();
+      } catch (error) {
+        els.status.textContent = 'Az adatok betöltése nem sikerült.';
+        els.detail.textContent = '';
+        els.detail.append(el('p', 'dso-calc__hint', `Hiba: ${error.message}`));
+        return;
+      }
+      state.entries = buildEntries(state.data);
+      els.search.disabled = false;
+      update();
+    }
+
+    function update() {
+      const terms = normalize(els.search.value).split(/\s+/).filter(Boolean);
+      const matched = terms.length
+        ? state.entries.filter((entry) => terms.every((term) => entry.search.includes(term)))
+        : state.entries;
+      const shown = matched.slice(0, LIMIT);
+      renderList(shown);
+      if (!terms.length) {
+        els.status.textContent =
+          `${state.entries.length} tétel – írj be nevet vagy azonosítót a szűkítéshez ` +
+          `(az első ${shown.length} látszik).`;
+      } else if (!matched.length) {
+        els.status.textContent = 'Nincs találat.';
+      } else if (matched.length > shown.length) {
+        els.status.textContent = `${matched.length} találat – az első ${shown.length} látszik, pontosítsd a keresést.`;
+      } else {
+        els.status.textContent = `${matched.length} találat.`;
+      }
+    }
+
+    function renderList(entries) {
+      els.list.textContent = '';
+      for (const entry of entries) {
+        const button = el('button', 'dso-calc__row');
+        button.type = 'button';
+        if (entry.id === state.selected) button.classList.add('is-selected');
+        button.append(icon(entry, 'dso-calc__row-icon', 30));
+        button.append(el('span', `dso-calc__row-name dso-rarity-text--${entry.rarity}`, entry.name));
+        button.append(
+          el(
+            'span',
+            'dso-calc__row-meta',
+            entry.kind === 'combo'
+              ? 'kombinált'
+              : entry.combo
+                ? `${entry.label} · kombinált`
+                : entry.label,
+          ),
+        );
+        button.addEventListener('click', () => select(entry));
+        const item = document.createElement('li');
+        item.append(button);
+        els.list.append(item);
+      }
+    }
+
+    function select(entry) {
+      if (state.selected === entry.id) return;
+      state.selected = entry.id;
+      state.qty = 1;
+      update();
+      renderDetail(entry);
+    }
+
+    function renderDetail(entry) {
+      els.detail.textContent = '';
+      const data = state.data;
+      const head = el('div', 'dso-calc__detail-head');
+      head.append(icon(entry, 'dso-calc__detail-icon', 64));
+      const titles = el('div', 'dso-calc__detail-titles');
+      titles.append(el('h2', `dso-calc__detail-title dso-rarity-text--${entry.rarity}`, entry.name));
+      const sub =
+        entry.kind === 'combo'
+          ? `${data.kind} · kombinált recept`
+          : `${data.kind} · ${entry.label}. szint · ${entry.chain.tiers.length} szintű lánc`;
+      titles.append(el('p', 'dso-calc__detail-sub', sub));
+      head.append(titles);
+      els.detail.append(head);
+
+      const link = el('a', 'dso-calc__itemlink', 'Tárgyadatbázis →');
+      link.href = `${itemBase}/#item=${encodeURIComponent(entry.id)}`;
+      els.detail.append(link);
+
+      if (entry.kind === 'combo') renderComboDetail(entry);
+      else renderTierDetail(entry);
+    }
+
+    function renderTierDetail(entry) {
+      const data = state.data;
+      const tiers = entry.chain.tiers;
+      if (entry.index === 0) {
+        els.detail.append(
+          el(
+            'p',
+            'dso-calc__note',
+            entry.combo
+              ? 'Ez a lánc alap szintje, amely kombinált (több darabból készülő) receptből készül – lásd alább.'
+              : 'Ez a fejlesztési lánc alapdarabja – nem készül receptből: a játékban szerezhető be ' +
+                  '(zsákmányból, eseményből vagy kereskedőtől).',
+          ),
+        );
+        if (entry.combo) renderComboDetail(entry);
+        return;
+      }
+
+      // A lánc lépései és az összesített költség
+      const steps = tiers.slice(1, entry.index + 1).map((tier, i) => ({
+        to: tier,
+        from: tiers[i],
+        dust: tier.dust || 0,
+        ticket: tier.ticket || 0,
+        sumDust: 0,
+      }));
+      let dust = 0;
+      let ticket = 0;
+      for (const step of steps) {
+        dust += step.dust;
+        ticket += step.ticket;
+        step.sumDust = dust;
+      }
+      const qty = state.qty;
+
+      const summary = el('div', 'dso-calc__summary');
+      summary.append(
+        el('p', 'dso-calc__summary-title', `${entry.name} elkészítéséhez (${numberFormat.format(qty)} db):`),
+      );
+      const needs = el('ul', 'dso-calc__needs');
+      const baseNeed = el('li', 'dso-calc__need');
+      baseNeed.append(icon(tiers[0], 'dso-calc__need-icon', 24));
+      baseNeed.append(el('span', 'dso-calc__need-qty', `${numberFormat.format(qty)}×`));
+      baseNeed.append(
+        el('span', `dso-calc__need-name dso-rarity-text--${tiers[0].rarity || 'common'}`, tiers[0].name),
+      );
+      needs.append(baseNeed);
+      if (dust) {
+        const dustNeed = el('li', 'dso-calc__need');
+        dustNeed.append(icon(data.material, 'dso-calc__need-icon', 24));
+        dustNeed.append(el('span', 'dso-calc__need-qty', `${numberFormat.format(dust * qty)}×`));
+        dustNeed.append(el('span', 'dso-calc__need-name', data.material.name));
+        needs.append(dustNeed);
+      }
+      summary.append(needs);
+      if (ticket) {
+        summary.append(
+          el(
+            'p',
+            'dso-calc__alt',
+            `vagy lépésenként 1 ${data.ticket.name}: összesen ${numberFormat.format(ticket * qty)}× ${data.ticket.name}`,
+          ),
+        );
+      }
+      summary.append(
+        el(
+          'p',
+          'dso-calc__small',
+          'A por és az érték-tárgy lépésenként szabadon választható – a táblázat az egyes lépések por-értékét mutatja.',
+        ),
+      );
+      els.detail.append(summary);
+
+      const qtyBox = el('label', 'dso-calc__qty');
+      qtyBox.append(el('span', null, 'Darabszám'));
+      const qtyInput = document.createElement('input');
+      qtyInput.type = 'number';
+      qtyInput.min = '1';
+      qtyInput.max = '999';
+      qtyInput.step = '1';
+      qtyInput.value = String(qty);
+      qtyInput.addEventListener('change', () => {
+        const parsed = Math.max(1, Math.min(999, Math.round(Number(qtyInput.value) || 1)));
+        state.qty = parsed;
+        renderDetail(entry);
+      });
+      qtyBox.append(qtyInput);
+      els.detail.append(qtyBox);
+
+      const wrap = el('div', 'dso-calc__table-wrap');
+      const table = el('table', 'dso-calc__table');
+      table.append(el('caption', 'dso-calc__caption', 'Fejlesztési lépések az alapdarabtól'));
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const label of [
+        '#',
+        'Eredmény',
+        'Alapanyag',
+        data.material.name,
+        data.ticket.name,
+        `Σ ${data.material.name}`,
+      ]) {
+        headRow.append(el('th', null, label));
+      }
+      thead.append(headRow);
+      table.append(thead);
+      const tbody = document.createElement('tbody');
+      steps.forEach((step, i) => {
+        const row = document.createElement('tr');
+        row.append(el('td', 'dso-calc__num', String(i + 1)));
+        row.append(el('td', `dso-rarity-text--${step.to.rarity || 'common'}`, step.to.name));
+        row.append(el('td', null, `${step.from.name} ×1`));
+        row.append(el('td', 'dso-calc__num', step.dust ? numberFormat.format(step.dust) : '–'));
+        row.append(el('td', 'dso-calc__num', step.ticket ? numberFormat.format(step.ticket) : '–'));
+        row.append(el('td', 'dso-calc__num', step.sumDust ? numberFormat.format(step.sumDust) : '–'));
+        tbody.append(row);
+      });
+      table.append(tbody);
+      wrap.append(table);
+      els.detail.append(wrap);
+
+      if (entry.combo) renderComboDetail(entry);
+    }
+
+    function renderComboDetail(entry) {
+      const combo = entry.combo;
+      const data = state.data;
+      els.detail.append(
+        el(
+          'p',
+          'dso-calc__note',
+          'Több darabból készülő (kombinált) recept – a bemenő darabok és az alapanyagok alább.',
+        ),
+      );
+
+      const groups = [
+        ['Bemenő darabok', combo.inputs || []],
+        ['Alapanyagok', combo.mats || []],
+      ];
+      for (const [title, items] of groups) {
+        if (!items.length) continue;
+        els.detail.append(el('h3', 'dso-calc__subtitle', title));
+        const list = el('ul', 'dso-calc__needs');
+        for (const item of items) {
+          const li = el('li', 'dso-calc__need');
+          li.append(icon(item, 'dso-calc__need-icon', 24));
+          li.append(el('span', 'dso-calc__need-qty', `${numberFormat.format(item.qty)}×`));
+          li.append(
+            el('span', `dso-calc__need-name dso-rarity-text--${item.rarity || 'common'}`, item.name),
+          );
+          list.append(li);
+        }
+        els.detail.append(list);
+      }
+
+      if (combo.dust || combo.ticket) {
+        const summary = el('div', 'dso-calc__summary');
+        summary.append(el('p', 'dso-calc__summary-title', 'Az alap szintekig visszabontva:'));
+        const list = el('ul', 'dso-calc__needs');
+        for (const item of combo.base || []) {
+          const li = el('li', 'dso-calc__need');
+          li.append(el('span', 'dso-calc__need-qty', `${numberFormat.format(item.qty)}×`));
+          li.append(el('span', 'dso-calc__need-name', item.name));
+          list.append(li);
+        }
+        if (combo.dust) {
+          const li = el('li', 'dso-calc__need');
+          li.append(icon(data.material, 'dso-calc__need-icon', 24));
+          li.append(el('span', 'dso-calc__need-qty', `${numberFormat.format(combo.dust)}×`));
+          li.append(el('span', 'dso-calc__need-name', data.material.name));
+          list.append(li);
+        }
+        summary.append(list);
+        if (combo.ticket) {
+          summary.append(
+            el(
+              'p',
+              'dso-calc__alt',
+              `vagy ${numberFormat.format(combo.steps)} lépésenként 1 ${data.ticket.name}: ` +
+                `összesen ${numberFormat.format(combo.ticket)}× ${data.ticket.name}`,
+            ),
+          );
+        }
+        els.detail.append(summary);
+      } else {
+        els.detail.append(
+          el(
+            'p',
+            'dso-calc__small',
+            'A bemenő darabok alap szintűek – nincs további fejlesztési lépés.',
+          ),
+        );
+      }
+    }
+
+    els.search.addEventListener('input', update);
+    els.search.disabled = true;
+    start();
+  }
+
+  function initCalculators() {
+    for (const root of document.querySelectorAll('[data-dso-calc]')) initCalculator(root);
+  }
+
+  initCalculators();
+  document.addEventListener('astro:page-load', initCalculators);
+</script>

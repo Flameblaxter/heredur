@@ -23,6 +23,13 @@ asztali gépen és mobilon is.
 - [Kasztok](https://flameblaxter.github.io/heredur/kasztok/) – az öt játszható kaszt
   képességei és talentjei.
 
+**Eszközök**
+
+- [Drágakő-kalkulátor](https://flameblaxter.github.io/heredur/dragako-kalkulator/) és
+  [Rúna-fejlesztés kalkulátor](https://flameblaxter.github.io/heredur/runa-kalkulator/) –
+  mennyi Fényes por / Rúnapor (vagy Érték ékköve / Az érték rúnája) kell egy adott
+  drágakőhöz vagy rúnához, lépésekre bontva, darabszámra is.
+
 **Aktuális dolgok**
 
 - [Eventek](https://flameblaxter.github.io/heredur/eventek/) – események leírással,

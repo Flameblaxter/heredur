@@ -1,0 +1,18 @@
+---
+title: Rúna-fejlesztés kalkulátor
+description: Mennyi Rúnapor (vagy Az érték rúnája) kell egy rúna szintjéhez? Rúnafejlesztési láncok és kombinált (egyesített) rúna-receptek a kliens adataiból.
+sidebar:
+  hidden: true
+---
+
+import UpgradeCalculator from '../../../components/UpgradeCalculator.astro';
+
+A rúnák fejlesztése a kliens receptjeiből származik: egy rúna a következő szintre az előző
+szintű darabból és **Rúnapor**ból fejleszthető (vagy 1 **Az érték rúnája** tárggyal). Válassz
+egy rúna szintet, és a kalkulátor kilistázza a lépéseket az alap szinttől az összesített
+Rúnapor-szükséglettel. A listában a **kombinált** (több rúnából egyesített) rúnák is
+szerepelnek, a receptjükkel és az alapokig visszabontott szükséglettel.
+
+<UpgradeCalculator dataset="runa" searchPlaceholder="Pl. életkedv, kritikus, gyorsaság…" />
+
+Kapcsolódó: [[Drágakő-kalkulátor]] · [[Kézműves receptek]] · [[Tárgyadatbázis]]
