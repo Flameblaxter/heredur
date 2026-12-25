@@ -34,7 +34,7 @@
    "ui_event/banner_glyph_sewerevent",
    "ui_event/banner_glyph_undefeatable"
   ],
-  "bundles_optional_bundle154.nb._de5b0c80f246f9ec9b52da7d7f792887": [
+  "bundles_optional_bundle154.nb._139fe1a81ffd3808f8cddbb8a6fc3272": [
    "icons/item_ingredient_alloy_of_winter_guardian",
    "icons/item_mercenary_ember_knight_kain",
    "icons_gems/jewel_pve_event_new_uncommon",
@@ -511,7 +511,7 @@
    "icons_travelitems/travel_boss_cherbim",
    "icons_travelitems/travel_boss_tanlan"
   ],
-  "bundles_optional_bundle23.nb._962da9120266a04f93bcc8c01641d275": [
+  "bundles_optional_bundle23.nb._2b4ecbcecc8be667786858f2de407f67": [
    "icons/champion_potion_l",
    "icons/champion_potion_m",
    "icons/champion_potion_s",
@@ -824,7 +824,7 @@
    "icons/vanity_trail_35",
    "icons/vanity_trail_36"
   ],
-  "bundles_optional_bundle257.nb._56768f362872d4d7a513d3f9a31ecf88": [
+  "bundles_optional_bundle257.nb._afae607c44f0143623f14f9b98c3bc6d": [
    "icons/pet_squirrel_01",
    "icons/vanity_groundmarker_38",
    "icons/warrior_skill04a_green",
@@ -1825,7 +1825,7 @@
   "bundles_optional_bundle428.nb._58655d76fee61745b98394164067f4a3": [
    "ui/tabicon_crafting"
   ],
-  "bundles_optional_bundle436.nb._96550606f6f953229b00419209a7ccda": [
+  "bundles_optional_bundle436.nb._4a65af6368513e6a9bebb9c4d12bc278": [
    "icons/ce2026_banner",
    "icons/ce2026_boots",
    "icons/ce2026_cape",
@@ -2086,7 +2086,7 @@
    "icons_armor_mage/unique_mage_gloves_mortis_set_01",
    "icons_armor_mage/unique_mage_gloves_sargonscastle_set_01"
   ],
-  "bundles_optional_bundle455.nb._1c1d338648c8528f84f112482fad1bcd": [
+  "bundles_optional_bundle455.nb._5b2f6dfe43892e127086c9bf2b47d3ae": [
    "icons/currency_return_points",
    "icons_ingredients/item_ingredient_eye_of_avarice",
    "icons_ingredients/item_ingredient_eye_of_demon"
@@ -4275,7 +4275,7 @@
    "icons_weapons_ranger/ranger_unique_2h_bow_anniversary",
    "icons_weapons_warrior/warrior_unique_2h_mace_anniversary"
   ],
-  "bundles_optional_bundle576.nb._dcfdf3f99d273092d27541b904d86d1e": [
+  "bundles_optional_bundle576.nb._ff3eb19f54c66354e4a44daba2098284": [
    "ui_event/banner_thanksgiving_2023",
    "ui_event/tabicon_thanksgiving_2023"
   ],
@@ -4478,18 +4478,20 @@
    "icons_skills/necro_skill_soulcall",
    "icons_skills/necro_skill_wraithdecoy"
   ],
-  "bundles_optional_bundle615.nb._4e2f6964485e31c3cfef5f13adf73332": [
-   "icons/costume_effect_winter2026",
-   "icons/small_winter_jewel_chest",
-   "icons/vanity_groundmarker_44",
-   "icons/vanity_trail_37",
-   "icons/winter_lucky_bag",
+  "bundles_optional_bundle612.nb._c047aa190a2453641cb92025611e73fa": [
    "icons_gems/jewel_chillingly_cold_2026",
    "icons_ingredients/item_ingredient_midwinter_ice_soul",
    "icons_ingredients/item_ingredient_midwinter_shard_01",
    "icons_ingredients/item_ingredient_midwinter_shard_02",
    "icons_ingredients/item_ingredient_midwinter_shard_03",
-   "icons_mounts/epicmount_winter2026",
+   "icons_mounts/epicmount_winter2026"
+  ],
+  "bundles_optional_bundle615.nb._fc861695dfee3c960317ca2966dde14c": [
+   "icons/costume_effect_winter2026",
+   "icons/small_winter_jewel_chest",
+   "icons/vanity_groundmarker_44",
+   "icons/vanity_trail_37",
+   "icons/winter_lucky_bag",
    "icons_pets/pet_winter2026_santaclaus"
   ],
   "bundles_optional_bundle620.nb._e11921f813210d886146475cbee92809": [
@@ -4536,7 +4538,7 @@
    "icons_weapons_ranger/ranger_unique_2h_bow_anniversary_2026",
    "icons_weapons_warrior/warrior_unique_2h_mace_anniversary_2026"
   ],
-  "bundles_optional_bundle652.nb._40a4428b610ba118ef43a60930b24472": [
+  "bundles_optional_bundle652.nb._3be1b6934df4180c91ca85db9a60ad8b": [
    "icons/item_lootbox_lucky_bag_2026",
    "icons/karkinos_reward_chest_key",
    "icons/lava_essence_l",
@@ -4591,7 +4593,7 @@
    "icons/xp_up_instant_c",
    "icons/xp_up_instant_e"
   ],
-  "bundles_required_bundle9.nb._fabc7632beb89590dff8c980e13de4fd": [
+  "bundles_required_bundle9.nb._2adad7d60261c87445fc23e3e8fd2763": [
    "ui/icon_dummy"
   ]
  },

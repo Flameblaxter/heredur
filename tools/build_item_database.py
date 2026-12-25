@@ -528,7 +528,11 @@ def build() -> int:
             stats["rows"] += 1
 
             name, name_en, name_lang = resolve_name(iden, row.get("LoIT", ""), row.get("NAME", ""), hu, en)
-            if not name or PLACEHOLDER_RE.search(name):
+            if (
+                not name
+                or PLACEHOLDER_RE.search(name)
+                or PLACEHOLDER_RE.search(name_en or "")
+            ):
                 stats["skipped_no_name"] += 1
                 continue
 

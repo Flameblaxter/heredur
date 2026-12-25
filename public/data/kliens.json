@@ -1,10 +1,10 @@
 {
  "version": "131",
  "label": "1.131",
- "release": "release261.240",
- "build": "2026-12-16 12:33",
+ "release": "release261.243",
+ "build": "2026-12-23 12:48",
  "arch": "64-bit",
- "root": "4312d8db90714fa2bd44744fb9670af9",
- "extracted": "2026-12-24",
+ "root": "ff5d05f61836e459c876958fdc2ad9cc",
+ "extracted": "2026-12-25",
  "source": "Drakensang Online kliens"
 }
