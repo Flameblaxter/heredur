@@ -200,8 +200,9 @@ asztali nézetben (≤ 92rem) a csukott gomb csak a könyv ikont és a nyilat mu
 takarja a tartalmat.
 
 További mappák: `src/components/` (SiteTitle, Hero, Footer, Head, Infobox, YouTube, LinkCard,
-CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ClassTemplate,
-MarkdownContent, TableOfContents), `src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
+CollectionList, HomePage, EventList, EventTemplate, EventTiming, ItemCard, ItemDatabase,
+EntityDatabase, UpgradeCalculator, ClassTemplate, MarkdownContent, TableOfContents),
+`src/lib/` (`event-calendar.mjs`, `game-text.mjs`, `page-toc.mjs`),
 `src/plugins/` (`remark-wikilink.mjs`, `remark-dso-links.mjs`), `src/styles/custom.css`
 (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
 scriptek a kliens assetjeihez).
