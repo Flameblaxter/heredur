@@ -79,6 +79,10 @@ jobs:
         continue-on-error: true
         run: python3 tools/build_feed.py
 
+      - name: Eseménynaptár (esemenyek.ics)
+        continue-on-error: true
+        run: python3 tools/build_ics.py
+
       - name: Build with Astro (Starlight + Pagefind)
         uses: withastro/action@v3
         with:

@@ -273,6 +273,16 @@ scriptek a kliens assetjeihez).
   `src/content/docs/frissitesek/*.md` frontmatteréből állítja elő a `public/feed.xml`-t
   (40 legutóbbi bejegyzés, `datum:` szerint); a `<head>`-ben `rel="alternate"
   type="application/atom+xml"`. A workflow a build előtt futtatja.
+- **Eseménynaptár (iCalendar)** – a `tools/build_ics.py` a `calendar.json`-ból írja a
+  `public/esemenyek.ics`-t (max. 400 időpont, a legfrissebbek), `rel="alternate"
+  type="text/calendar"` a `<head>`-ben; az Eventek lap hivatkozza.
+- **Tárgy-források („Hol szerezhető”)** – a `tools/build_item_sources.py` a bolt-, esemény-,
+  recept- és gyűjtőalbum-adatokból `public/data/forrasok/index.json`-t ír (`{ tárgy-id: [{k, n,
+  d, u}] }`); az `ItemDatabase` a részletpanel megnyitásakor lustán tölti be és szakaszként
+  jeleníti meg.
+- **Adatbázis-böngésző (URL-állapot)** – az `EntityDatabase` a szűrőket és a rendezést az
+  URL-be írja (`?q=…&g=…&k=…&lmin=…&lmax=…&s=…&sale=1`), megnyitáskor visszaolvassa, és
+  „Link másolása” gombbal másolható a megosztandó cím.
 - **Ismert korlátok** – a kliens-oldali adatbázisok (EntityDatabase / ItemDatabase) csak
   JavaScripttel töltődnek be, így a keresők az adatbázis-rekordokat nem indexelik (csak a
   velük körülvett szöveget); az egyedi elemek `#<azonosító>` horgonnyal érhetők el, külön

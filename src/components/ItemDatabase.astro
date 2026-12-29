@@ -23,6 +23,8 @@ const iconBase = `${base}/media/icons`;
   data-dso-itemdb
   data-data-base={dataBase}
   data-icon-base={iconBase}
+  data-sources-base={`${base}/data/forrasok`}
+  data-base={base}
   data-page-size={pageSize}
 >
   <div class="dso-itemdb__toolbar">
@@ -120,6 +122,8 @@ const iconBase = `${base}/media/icons`;
 
     const dataBase = root.dataset.dataBase;
     const iconBase = root.dataset.iconBase;
+    const sourcesBase = root.dataset.sourcesBase || '';
+    const baseUrl = root.dataset.base || '';
     const pageSize = Number(root.dataset.pageSize) || 50;
     const $ = (selector) => root.querySelector(selector);
     const els = {
@@ -147,6 +151,8 @@ const iconBase = `${base}/media/icons`;
       page: 1,
       selectedId: '',
       autoSwitched: false,
+      sources: null,
+      sourcesLoading: false,
     };
     const groupPromises = new Map();
     const groupLists = new Map();
@@ -512,6 +518,41 @@ const iconBase = `${base}/media/icons`;
       return box;
     }
 
+    /** A tárgy-források („hol szerezhető”) lusta betöltése egyszer, megnyitáskor. */
+    async function ensureSources() {
+      if (state.sources || state.sourcesLoading || !sourcesBase) return;
+      state.sourcesLoading = true;
+      try {
+        const data = await fetchJson(`${sourcesBase}/index.json`);
+        state.sources = data.items ?? {};
+      } catch {
+        state.sources = {};
+      }
+      if (state.selectedId) {
+        const current = state.byId.get(state.selectedId);
+        if (current) renderDetail(current);
+      }
+    }
+
+    /** „Hol szerezhető” szakasz a részletes panelre (bolt, esemény, recept, gyűjtőalbum). */
+    function sourceSection(itemId) {
+      const entries = state.sources?.[itemId];
+      if (!Array.isArray(entries) || entries.length === 0) return null;
+      const box = el('div', 'dso-itemdb__sources');
+      box.append(el('h4', 'dso-itemdb__stats-title', 'Hol szerezhető'));
+      const list = el('ul', 'dso-itemdb__sources-list');
+      for (const entry of entries) {
+        const li = el('li', 'dso-itemdb__sources-row');
+        const link = el('a', 'dso-itemdb__sources-link', entry.n);
+        link.href = `${baseUrl}/${entry.u}`;
+        li.append(link);
+        if (entry.d) li.append(el('span', 'dso-itemdb__sources-detail', ` — ${entry.d}`));
+        list.append(li);
+      }
+      box.append(list);
+      return box;
+    }
+
     function renderDetail(item) {
       if (!item) {
         els.detail.replaceChildren(el('p', 'dso-itemdb__hint', 'Válassz egy tárgyat a listából a részletekhez.'));
@@ -606,6 +647,9 @@ const iconBase = `${base}/media/icons`;
         nodes.push(desc);
       }
 
+      const sourceBox = sourceSection(item.id);
+      if (sourceBox) nodes.push(sourceBox);
+
       const idLine = el('p', 'dso-itemdb__id');
       idLine.append(
         el('span', 'dso-itemdb__detail-label', 'Játék-ID: '),
@@ -638,6 +682,7 @@ const iconBase = `${base}/media/icons`;
 
       state.selectedId = id;
       renderDetail(item);
+      ensureSources();
       for (const row of els.list.querySelectorAll('.dso-itemdb__row')) {
         row.classList.toggle('is-selected', row.dataset.itemId === id);
       }

@@ -41,6 +41,8 @@ import build_event_pages  # noqa: E402
 import build_extra_data  # noqa: E402
 import build_feed  # noqa: E402
 import build_game_data  # noqa: E402
+import build_ics  # noqa: E402
+import build_item_sources  # noqa: E402
 import build_item_database  # noqa: E402
 import build_item_icons  # noqa: E402
 import build_world_data  # noqa: E402
@@ -226,6 +228,8 @@ def main() -> int:
             print(f"  figyelem: az esemény-naptár frissítése nem sikerült ({exc})")
     build_event_pages.main()
     build_feed.main()
+    build_ics.main()
+    build_item_sources.main()
     print(f"  kész ({time.time() - step:.1f} s)")
 
     after = load_dataset()

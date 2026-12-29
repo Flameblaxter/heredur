@@ -19,6 +19,17 @@ Ez a lap csak az oldal saját fejlesztéseit naplózza.
 
 ## 2026. december 29.
 
+**„Hol szerezhető”, naptár-ICS, megosztható szűrők**
+
+- **Hol szerezhető**: a tárgy részletpanelén új szakasz – bolt-ajánlat (ár), esemény-jutalom,
+  kézműves recept és gyűjtőalbum-forrás, linkkel a megfelelő adatbázisba (9 415 tárgy,
+  11 154 forrás; csak a részletpanel megnyitásakor töltődik be).
+- **Eseménynaptár**: új `/esemenyek.ics` (iCalendar) – a fórum-naptár 400 időpontja
+  naptárba feliratkoztatható (Google Naptár, Apple Naptár, Outlook); hivatkozás az Eventek
+  lapon, `rel="alternate" type="text/calendar"` a fejlécben.
+- **Adatbázis-böngésző**: a szűrők és a rendezés bekerülnek az URL-be (megosztható link,
+  pl. `/bolt/?g=gyogyszeresz&sale=1`), és új **„Link másolása”** gomb.
+
 **Adattisztítás, foglalat-költségek, hírfolyam, bolt-szűrők**
 
 - **Adattisztítás**: a kliens 14 helyőrző („Teendő”/„ToDo”) küldetése és a QA-NPC

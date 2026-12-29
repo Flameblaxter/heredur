@@ -877,6 +877,34 @@ footer .meta {
   font-size: var(--sl-text-xs);
   font-style: italic;
 }
+/* „Hol szerezhető” – tárgy-források (bolt, esemény, recept, gyűjtőalbum) */
+.dso-itemdb__sources {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--dso-border-soft);
+}
+.dso-itemdb__sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.dso-itemdb__sources-row {
+  font-size: var(--sl-text-xs);
+  line-height: 1.45;
+}
+.dso-itemdb__sources-link {
+  color: var(--dso-gold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.dso-itemdb__sources-link:hover {
+  color: var(--dso-gold-soft);
+}
+.dso-itemdb__sources-detail {
+  color: var(--dso-text-dim);
+}
 
 @media (max-width: 56rem) {
   .dso-itemdb__layout {
@@ -1187,6 +1215,32 @@ footer .meta {
   font-size: var(--sl-text-xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+/* „Csak akciós” négyzet és „Link másolása” gomb a szűrősorban */
+.dso-entitydb__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0;
+  color: var(--dso-text) !important;
+  font-size: var(--sl-text-sm) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  cursor: pointer;
+}
+.dso-entitydb__copy {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--dso-border);
+  border-radius: 0.2rem;
+  background: var(--dso-panel);
+  color: var(--dso-text);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+.dso-entitydb__copy:hover {
+  border-color: var(--dso-gold-soft);
+  color: var(--dso-gold);
 }
 .dso-entitydb__field input,
 .dso-entitydb__field select {

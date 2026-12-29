@@ -95,6 +95,10 @@ const idPrefix = `dso-${dataset}`;
         <span>Csak akciós</span>
       </label>
     </div>
+    <div class="dso-entitydb__field dso-entitydb__field--copy">
+      <label>&nbsp;</label>
+      <button type="button" class="dso-entitydb__copy" data-dso-copy>Link másolása</button>
+    </div>
   </div>
 
   <p class="dso-entitydb__status" aria-live="polite" data-dso-entitydb-status>
@@ -150,6 +154,7 @@ const idPrefix = `dso-${dataset}`;
       lvlMax: $('[id$="-lvlmax"]'),
       sort: $('[id$="-sort"]'),
       sale: $('[id$="-sale"]'),
+      copy: $('[data-dso-copy]'),
       status: $('[data-dso-entitydb-status]'),
       list: $('[data-dso-entitydb-list]'),
       page: $('[data-dso-entitydb-page]'),
@@ -257,7 +262,25 @@ const idPrefix = `dso-${dataset}`;
 
       state.filtered = filtered;
       state.page = 1;
+      syncUrl();
       renderPage();
+    }
+
+    /** A szűrők és a rendezés felírása az URL-be (megosztható link). */
+    function syncUrl() {
+      const params = new URLSearchParams();
+      if (els.search.value.trim()) params.set('q', els.search.value.trim());
+      if (els.group.value) params.set('g', els.group.value);
+      if (els.kind.value) params.set('k', els.kind.value);
+      if (els.lvlMin.value) params.set('lmin', els.lvlMin.value);
+      if (els.lvlMax.value) params.set('lmax', els.lvlMax.value);
+      if (els.sort.value && els.sort.value !== 'name') params.set('s', els.sort.value);
+      if (els.sale?.checked) params.set('sale', '1');
+      const query = params.toString();
+      const next = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
+      if (`${location.pathname}${location.search}${location.hash}` !== next) {
+        history.replaceState(null, '', next);
+      }
     }
 
 
@@ -400,6 +423,19 @@ const idPrefix = `dso-${dataset}`;
     els.sort.addEventListener('change', () => applyFilters());
     els.sale?.addEventListener('change', () => applyFilters());
 
+    els.copy?.addEventListener('click', async () => {
+      const label = els.copy.textContent;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        els.copy.textContent = 'Másolva!';
+      } catch {
+        els.copy.textContent = 'Nem sikerült';
+      }
+      setTimeout(() => {
+        els.copy.textContent = label;
+      }, 1500);
+    });
+
     let levelTimer = 0;
     const onLevelInput = () => {
       clearTimeout(levelTimer);
@@ -474,6 +510,16 @@ const idPrefix = `dso-${dataset}`;
           const field = els.sale?.closest('.dso-entitydb__field');
           if (field) field.hidden = false;
         }
+
+        // A megosztott linkből (URL) visszaállított szűrők.
+        const params = new URLSearchParams(location.search);
+        if (params.get('q')) els.search.value = params.get('q');
+        if (params.get('g')) els.group.value = params.get('g');
+        if (params.get('k')) els.kind.value = params.get('k');
+        if (params.get('lmin')) els.lvlMin.value = params.get('lmin');
+        if (params.get('lmax')) els.lvlMax.value = params.get('lmax');
+        if (params.get('s')) els.sort.value = params.get('s');
+        if (params.get('sale') === '1' && els.sale) els.sale.checked = true;
 
         applyFilters();
 

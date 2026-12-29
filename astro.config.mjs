@@ -116,6 +116,16 @@ export default defineConfig({
             href: '/feed.xml',
           },
         },
+        // iCalendar export (események).
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'text/calendar',
+            title: 'Heredúr – Drakensang Online események (naptár)',
+            href: '/esemenyek.ics',
+          },
+        },
       ],
       // Saját komponensek (Starlight "overrides"): fejléc-logó, hero háttér, jogi lábléc.
       components: {
