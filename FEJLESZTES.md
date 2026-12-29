@@ -487,10 +487,10 @@ Ugyanazzal a böngészővel, a kliens adataiból (`tools/build_extra_data.py`):
 
 | Adatbázis | Oldal | Tartalom |
 | --- | --- | --- |
-| Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok; **jelvény** (`ICCO`), **jutalom-tárgyak** (`ITMT`/`ITAM`), előfeltétel (`PREQ`), esemény (`EvId`) |
+| Teljesítmények | `/teljesitmenyek/` | kategóriák és alkategóriák, teljesítménypont, cél, leírás, jutalom-titulusok; **jelvény** (`ICCO`) és **jelvény-ikon** (`cIIC` → `public/media/icons/achievements/…`), **jutalom-tárgyak** (`ITMT`/`ITAM`), előfeltétel (`PREQ`), esemény (`EvId`) |
 | Szettek | `/szettek/` | tárgy-szettek kaszt szerint: darabok (a tárgyadatbázisból feloldva) és a darabszámhoz kötött bónuszok (stat-értékek a szintszorzóval, állapothatás-leírások a kliens lokalizációjából); a nem szett ritkaságú, de szett effektes tárgyak (pl. mítikus darabok) külön bejegyzéssel (`Szett effektes tárgy`) |
 | Kézműves receptek | `/receptek/` | drágakő-fejlesztés/-egyesítés, bájitalfőzés, lőszerkészítés, küldetés-receptek, hasadékerő-fejlesztés: összetevők és eredmény; az eljárás (`TaRu`) magyarul (tárgy fejlesztése, speciális tárgy készítése…) |
-| NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, **foglalkozás** (`PRLI` lokalizálva / `PROF`), **bolt** (`SHID`), esemény (`EvId`), modell és portré |
+| NPC-k | `/npck/` | név, szerep (kereskedő, kovács, képző, küldetésadó…), helyszín, **foglalkozás** (`PRLI` lokalizálva / `PROF`), **bolt** (`SHID`), esemény (`EvId`), modell és **portré** (`PORT` → `public/media/icons/npc_portraits/…`, a `wip` helyőrző kihagyva) |
 
 A böngésző kliens oldalon keres, szűr (csoport, típus, szint), rendez és lapoz; a kiválasztott
 elem részletei az oldalsó panelen jelennek meg, és `#<azonosító>` horgonnyal linkelhető.
@@ -534,7 +534,7 @@ Három további adatkészlet (`EntityDatabase`-böngészővel, illetve generált
 
 | Adatbázis | Oldal | Script | Tartalom |
 | --- | --- | --- | --- |
-| Állapothatások | `/hatasok/` | `tools/build_status_effects.py` | a kliens `statuseffect.ert` sorai, amelyeknek van lokalizált neve (1005): név (`LcID` vagy `IDEN`+„Title”), leírás (`IDEN` / `…Desc`), ikon (ha van a `public/media/icons`-ban), **Jelleg** a `GROU` jelzőkből (negatív: Debuff/DebuffUI/CrowdControl/DamageOverTime; pozitív: Buff/BuffUI/Heal; kinézet: Costume/Skin/Vanity; kedvenc: Pet; aura; egyéb), **Csoport** (`DisabledMatchPvP` → PvP-ben tiltott / általános). `[[hatas:<ID>]]` hivatkozás rá. |
+| Állapothatások | `/hatasok/` | `tools/build_status_effects.py` | 15 hatás-tábla (`statuseffect`, `_player`, `_events`, `_newclass`, `_mounts`, `_stickerbook`, `_talents`, `_buff`, `_pvp`, `_quest`, `_shrines`, `_talents_group`, `_talents_wisdom`, `_newclass_talents`, `_asia`) sorai, amelyeknek van lokalizált neve (2 326): név (`LcID` vagy `IDEN`+„Title”), leírás (`IDEN` / `…Desc`), ikon (ha van a `public/media/icons`-ban), **Jelleg** a `GROU` jelzőkből (negatív: Debuff/DebuffUI/CrowdControl/DamageOverTime; pozitív: Buff/BuffUI/Heal; kinézet: Costume/Skin/Vanity; kedvenc: Pet; aura; egyéb), **Csoport** (`DisabledMatchPvP` → PvP-ben tiltott / általános). `[[hatas:<ID>]]` hivatkozás rá. |
 | Bossok | `/bossok/` | `tools/build_bosses.py` | a `szornyek` adatbázis boss-rangú rekordjai (Boss, Főboss, Torony-boss; 164), a részletekkel és a „Képességek” szakasszal. `[[boss:<ID>]]` hivatkozás. |
 | Akciók és esemény-boltok | `/akciok/` | `tools/build_sale_pages.py` | generált `.md`: kedvezmények az `events_sales` `SALE` soraiból (cél a `sale_event_<cél>_all_<NN>` azonosítóból), kereskedő-ajánlatok (Gnób ajánlatai, limitált ajánlatok, különleges kereskedő, napi akciók) a `public/data/esemenyek/` jutalom-referenciáival (`[[targy:ID]]`, ha van a tárgyadatbázisban, különben `ID` kódként). |
 
@@ -655,7 +655,9 @@ tábláiból, valamint a `db.event.xml` szövegeiből a `tools/build_event_data.
   szövege a játék színkódjaival), kategória (`EVCA`), szinttartomány, banner/ikon,
   haladási sávok (gyűjthető tárgy + küszöbök és jutalmak, oldalakra bontva), jutalom-tárgyak
   (`AVIT`, leírással és szettnévvel a hover-kártyához), belépési helyszín (`TETA`), térképek
-  (`EXMP`), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`) és szörnyek (`CMET`).
+  (`EXMP`; a nevük a `teruletek` adatbázisból, ha ott nincs, a `language/hu/maps.xml`
+  `maps.names` szövegeiből – és ha a térkép a területek között sincs, a név link nélkül
+  jelenik meg), valamint a kapcsolódó küldetések, teljesítmények (`ACCA`) és szörnyek (`CMET`).
 
 **Mely események kapnak oldalt?** Csak a kliens aktuális eseménytáblájából (`events.ert`)
 származó, látható események: a `SILENT` (rejtett/technikai) sorok és a régi események

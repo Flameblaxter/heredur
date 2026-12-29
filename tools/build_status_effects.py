@@ -27,7 +27,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_class_data import parse_table  # noqa: E402
+from build_class_data import TABLES_DIR, parse_table  # noqa: E402
 from build_world_data import OUT_ROOT, strip_markup, write_dataset  # noqa: E402
 import set_effects as se  # noqa: E402
 
@@ -57,6 +57,34 @@ COSMETIC_FLAGS = {
 }
 
 SUMMARY_LIMIT = 160
+
+# A hatás-táblák (a `statuseffect` az alap, a többi kiegészítő csoport: játékos-
+# képességek, események, új kasztok, hátasok, gyűjtőalbum, talentek, buffok, PvP…).
+STATUS_TABLES = [
+    "statuseffect",
+    "statuseffect_player",
+    "statuseffect_events",
+    "statuseffect_newclass",
+    "statuseffect_mounts",
+    "statuseffect_stickerbook",
+    "statuseffect_talents",
+    "statuseffect_buff",
+    "statuseffect_pvp",
+    "statuseffect_quest",
+    "statuseffect_shrines",
+    "statuseffect_talents_group",
+    "statuseffect_talents_wisdom",
+    "statuseffect_newclass_talents",
+    "statuseffect_asia",
+]
+
+
+def read_table(name: str) -> list[dict]:
+    """Egy hatás-tábla sorai (ha a fájl nincs kinyerve, üres lista)."""
+    path = os.path.join(TABLES_DIR, f"{name}.ert")
+    if not os.path.exists(path):
+        return []
+    return parse_table(name)
 
 
 def flags_of(row: dict) -> set[str]:
@@ -150,7 +178,9 @@ def icon_of(row: dict) -> str:
 def build() -> int:
     hu = se.strings("hu")
     en = se.strings("en")
-    rows = parse_table("statuseffect")
+    rows: list[dict] = []
+    for table in STATUS_TABLES:
+        rows.extend(read_table(table))
     kind_names = {key: meta[0] for key, meta in KIND_META.items()}
     records: list[dict] = []
     seen: set[str] = set()

@@ -32,9 +32,11 @@ import os
 import re
 import sys
 import unicodedata
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_class_data import (  # noqa: E402
+    LANG_DIR,
     clean_text,
     load_language,
     normalize_game_text,
@@ -122,6 +124,25 @@ SEASON_PATTERNS = [
     (r"aprilis|april|kobold", 4),
 ]
 
+
+
+def load_map_names(lang: str = "hu") -> dict[str, str]:
+    """A `language/<lang>/maps.xml` (maps.names) térképnevei: {azonosító vagy név: név}."""
+    path = os.path.join(LANG_DIR, lang, "maps.xml")
+    if not os.path.exists(path):
+        return {}
+    out: dict[str, str] = {}
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return {}
+    for category in root.findall("category"):
+        for item in category.findall("item"):
+            key = (item.get("name") or "").strip()
+            text = (item.text or "").strip()
+            if key and text:
+                out.setdefault(key, text)
+    return out
 
 
 def load_dataset_index(name: str) -> dict:
@@ -426,7 +447,13 @@ def resolve_event(row, keys, hu, en, items, meta, ctx) -> dict | None:
         if not token or token.lower() in seen_maps:
             continue
         seen_maps.add(token.lower())
-        maps.append({"id": token, "name": ctx["map_names"].get(token.lower(), token)})
+        maps.append(
+            {
+                "id": token,
+                "name": ctx["map_names"].get(token.lower(), token),
+                "known": token.lower() in ctx["territory_ids"],
+            }
+        )
 
     # Kapcsolódó tartalmak: teljesítmények (ACCA kategória), szörnyek és küldetések (CMET előtag)
     acca = (row.get("ACCA") or "").strip()
@@ -728,10 +755,16 @@ def build_context(hu: dict[str, str], en: dict[str, str], event_rows: list) -> d
             }
         )
 
+    territory_records = load_dataset_index("teruletek").get("records", [])
     map_names = {
         str(record.get("id", "")).lower(): record.get("name") or record.get("id", "")
-        for record in load_dataset_index("teruletek").get("records", [])
+        for record in territory_records
     }
+    # A területek-adatbázison kívüli térképnevek (pl. esemény- és torony-térképek) a
+    # `maps.xml`-ből (maps.names) – csak a hiányzó kulcsokra.
+    territory_ids = set(map_names)
+    for key, value in load_map_names("hu").items():
+        map_names.setdefault(key.lower(), value)
 
     cmet_values = {(row.get("CMET") or "").strip().lower() for row, _table, _source in event_rows}
     cmet_values.discard("")
@@ -761,6 +794,7 @@ def build_context(hu: dict[str, str], en: dict[str, str], event_rows: list) -> d
         "monsters": monsters_by_cmet,
         "quests": quests_by_cmet,
         "map_names": map_names,
+        "territory_ids": territory_ids,
     }
 
 

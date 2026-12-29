@@ -529,7 +529,11 @@ const hasClassVariants = progressBars.some((bar: any) =>
             <ul class="dso-event__links dso-event__links--grid">
               {data.maps.map((map: any) => (
                 <li>
-                  <a href={entityUrl('terkep-kazamata', map.id)}>{map.name}</a>
+                  {map.known === false ? (
+                    <span>{map.name}</span>
+                  ) : (
+                    <a href={entityUrl('terkep-kazamata', map.id)}>{map.name}</a>
+                  )}
                 </li>
               ))}
             </ul>

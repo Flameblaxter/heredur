@@ -49,6 +49,12 @@ EXTRA_TABLES = (
     # Tárgy-alapértékekhez és szett-effektekhez: varázslat-sablonok, szintfüggő
     # szorzók (progressions), állapothatások, tárgy-globálisok.
     "enchantment[^/]*|progressions|globals_item|statuseffect|statuseffect_player[^/]*|statuseffectlevelmodifier|"
+    # Állapothatás-táblák: a player/events/newclass/mounts/stickerbook/talents mellett a
+    # buff/pvp/quest/shrines/talents_*/newclass_talents/asia táblák is kellenek a hatásokhoz.
+    "statuseffect_mounts|statuseffect_newclass|statuseffect_stickerbook|statuseffect_talents|"
+    "statuseffect_buff|statuseffect_pvp|statuseffect_quest|statuseffect_shrines|"
+    "statuseffect_talents_group|statuseffect_talents_wisdom|statuseffect_newclass_talents|"
+    "statuseffect_asia|"
     # Bolt és árak: ajánlatok (offer*) és a boltok kínálata, valamint az andermant-csomagok.
     "offer[^/]*|shop[^/]*|presalediscount|paymentpackages|paymentpackageshowlist|paymentitem|"
     # Játékrendszerek: szezonbérlet, gyűjtőalbum, napi kihívások, végtelen torony.

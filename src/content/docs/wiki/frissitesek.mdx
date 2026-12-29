@@ -45,6 +45,18 @@ Ez a lap csak az oldal saját fejlesztéseit naplózza.
   leírása). A fejlemények: `rel="license"` hivatkozás és `license` / `isAccessibleForFree`
   a strukturált adatban.
 
+**Adatbővítés (hatások, térképnevek, ikonok)**
+
+- **Állapothatások duplázva**: a `statuseffect` mellett 14 további hatás-tábla
+  (`_player`, `_events`, `_newclass`, `_mounts`, `_stickerbook`, `_talents`, `_buff`,
+  `_pvp`, `_quest`, `_shrines`, `_talents_group`, `_talents_wisdom`, `_newclass_talents`,
+  `_asia`) → **2 326 hatás** (eddig 1 005).
+- **Esemény-térképnevek**: a `maps.xml` magyar térképneveivel (*Zarándokút*, *Grimmagstone*,
+  *Repülő sziget* …) – eddig 8 térkép azonosítója jelent meg nyersen az eseményoldalakon; ha a
+  térkép nincs a területek adatbázisában, a név már nem linkel üres horgonyra.
+- **Teljesítmény-jelvények**: mind a 933 teljesítmény megkapta a kliens jelvény-ikonját.
+- **NPC-portrék**: 764 NPC-nél megjelenik a portré (a `PORT` mezőből, 406 portré-kép).
+
 **Új adatbázisok és oldalak a kliens adataiból**
 
 - **Bolt és árak** (Eventek menü): a kliens `offer*`, `shop` és `itemcurrency`

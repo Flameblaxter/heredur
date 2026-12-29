@@ -309,6 +309,7 @@ def build_achievements(hu: dict[str, str], en: dict[str, str]) -> int:
         if not summary:
             summary = sub_name if sub_name == top_name else f"{top_name} · {sub_name}"
 
+        icon = (row.get("cIIC") or "").strip()
         records.append(
             {
                 "id": iden,
@@ -321,6 +322,7 @@ def build_achievements(hu: dict[str, str], en: dict[str, str]) -> int:
                 "summary": summary,
                 "details": details,
                 "sections": sections,
+                **({"icon": icon} if icon else {}),
             }
         )
 
@@ -810,6 +812,9 @@ def build_npcs(hu: dict[str, str], en: dict[str, str]) -> int:
             details.append(["Esemény", event])
         details.append(["Azonosító", iden])
 
+        portrait = (row.get("PORT") or "").strip()
+        if portrait.startswith("npc_portraits/wip"):
+            portrait = ""
         records.append(
             {
                 "id": iden,
@@ -822,6 +827,7 @@ def build_npcs(hu: dict[str, str], en: dict[str, str]) -> int:
                 "summary": f"{role} · {place}",
                 "details": details,
                 "sections": [],
+                **({"icon": portrait} if portrait else {}),
             }
         )
 

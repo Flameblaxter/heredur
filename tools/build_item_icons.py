@@ -46,6 +46,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "public", "data", "targyadatbazis")
 CLASS_DATA_DIR = os.path.join(ROOT, "public", "data", "kasztok")
 EVENT_DATA_DIR = os.path.join(ROOT, "public", "data", "esemenyek")
+ACHIEVEMENT_DIR = os.path.join(ROOT, "public", "data", "teljesitmenyek")
+NPC_DIR = os.path.join(ROOT, "public", "data", "npck")
 OUT_DIR = os.path.join(ROOT, "public", "media", "icons")
 ICON_PREFIX = "export_win32/textures/"
 ICON_SIZE = 64
@@ -68,7 +70,7 @@ def collect_icons() -> list[str]:
             for value in node:
                 walk(value)
 
-    for data_dir in (DATA_DIR, CLASS_DATA_DIR, EVENT_DATA_DIR):
+    for data_dir in (DATA_DIR, CLASS_DATA_DIR, EVENT_DATA_DIR, ACHIEVEMENT_DIR, NPC_DIR):
         for path in sorted(glob.glob(os.path.join(data_dir, "*.json"))):
             if os.path.basename(path) == "index.json":
                 continue
