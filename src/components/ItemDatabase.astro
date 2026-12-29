@@ -757,6 +757,8 @@ try {
       );
 
       els.detail.replaceChildren(...nodes);
+      // Új elem kiválasztásakor a panel tetejéről induljon (ne az előző scrollpozícióból).
+      els.detail.scrollTop = 0;
     }
 
     async function selectItem(id) {

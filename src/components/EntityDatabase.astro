@@ -446,6 +446,8 @@ try {
       nodes.push(idLine);
 
       els.detail.replaceChildren(...nodes);
+      // Új elem kiválasztásakor a panel tetejéről induljon (ne az előző scrollpozícióból).
+      els.detail.scrollTop = 0;
     }
 
     function selectItem(id) {
