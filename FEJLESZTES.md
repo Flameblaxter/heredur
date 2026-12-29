@@ -50,33 +50,55 @@ Az oldal adatai, szövegei és képei a következő forrásokból származnak:
 
 ```powershell
 npm install
-npm run dev      # http://localhost:4321/heredur/
+npm run dev      # http://localhost:4321/
 npm run build    # statikus oldal a dist/ mappába
 npm run preview  # a build eredményének előnézete
 ```
 
-## GitHub Pages beállítás
+## GitHub Pages beállítás és saját domain
 
 A repó: **[Flameblaxter/heredur](https://github.com/Flameblaxter/heredur)** – az oldal címe:
-`https://flameblaxter.github.io/heredur/`.
+**`https://dsowiki.hu/`** (saját domain, a `.hu`-t a Forpsi kezeli; a régi
+`https://flameblaxter.github.io/heredur/` cím ide irányít át).
 
 1. A repó **publikus**, a `main` ágra pusholt kód automatikusan buildel és publikál
    (`.github/workflows/deploy.yml`).
 2. A repóban: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Az `astro.config.mjs`-ben az oldal címe és a `base`:
+3. A repóban: **Settings → Pages → Custom domain: `dsowiki.hu` → Save**. (Actions-es
+   publikálásnál a GitHub nem hoz létre `CNAME` fájlt, és a meglévőt is figyelmen kívül
+   hagyja – a domain a beállításban él.)
+4. A DNS-nél (a domain szolgáltatójánál) a GitHub Pages rekordjai:
+
+| Név | Típus | Érték |
+| --- | --- | --- |
+| `@` (gyökérdomain) | **A** | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| `@` (gyökérdomain) | **AAAA** | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+| `www` | **CNAME** | `flameblaxter.github.io` |
+
+   (Ha a szolgáltatónál van ALIAS/ANAME a gyökérre, az is jó: `@ → flameblaxter.github.io`.
+   A `www` **ne** a `dsowiki.hu`-ra mutasson CNAME-nel – a GitHub szerint így a HTTPS
+   kényszerítése nem működik.)
+5. Ha a DNS átvált (akár 24 óra), a **Settings → Pages → Enforce HTTPS** bekapcsolható
+   (a tanúsítvány kiadása után, ami szintén igénybe vehet néhány órát).
+6. Ajánlott a `dsowiki.hu` **igazolása** is (Settings → Pages → Verified domains), hogy
+   más ne használhassa a domaint: ehhez a DNS-ben egy `_github-pages-challenge-Flameblaxter`
+   **TXT** rekord kell, amit a GitHub ad meg.
+
+Az `astro.config.mjs`-ben az oldal címe és a `base`:
 
 ```js
-export const SITE = 'https://flameblaxter.github.io';
-export const BASE = '/heredur'; // projekt-oldal; user-oldalnál vagy saját domainnél: '/'
+export const SITE = 'https://dsowiki.hu';
+export const BASE = '/'; // saját domain (gyökér) vagy user-oldal; projekt-oldalnál: '/<repo>'
 ```
 
 A `BASE` értékét a Markdown-linkeket átíró remark plugin is megkapja, így a tartalomban
 bátran írhatsz `/wiki/...` vagy `/media/...` útvonalat – a build automatikusan a helyes
-előtaggal látja el őket. Saját domain később: `public/CNAME` + `BASE = '/'`.
+előtaggal látja el őket. Ha később mégis projekt-oldal (github.io/&lt;repo&gt;) alá kerül:
+`SITE = 'https://<felhasznalo>.github.io'` és `BASE = '/<repo>'`.
 
 ## Tartalom szerkesztése (Sveltia CMS)
 
-- Az admin felület: `https://flameblaxter.github.io/heredur/admin/`
+- Az admin felület: `https://dsowiki.hu/admin/`
 - A beállítások: `public/admin/config.yml` – a `repo:` és a `site_url:` már a repóra van
   állítva; más fiókra másolásnál ezeket kell átírni.
 - **Bejelentkezés GitHub Pages-en: „Sign In with Token” gombbal.** A Sveltia alapértelmezett

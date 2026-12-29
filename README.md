@@ -1,6 +1,6 @@
 # Heredúr – Drakensang Online magyar rajongói wiki
 
-**[Az oldal megnyitása →](https://flameblaxter.github.io/heredur/)**
+**[Az oldal megnyitása →](https://dsowiki.hu/)**
 
 Nem hivatalos magyar rajongói oldal a **Drakensang Online** játékhoz: wiki, útmutatók és
 adatbázisok a játék klienséből származó adatokból. Minden magyarul, kereshetően –
@@ -10,65 +10,65 @@ asztali gépen és mobilon is.
 
 **Adatbázisok a játék klienséből**
 
-- [Tárgyadatbázis](https://flameblaxter.github.io/heredur/targyadatbazis/) – több mint
+- [Tárgyadatbázis](https://dsowiki.hu/targyadatbazis/) – több mint
   13 000 tárgy ikonnal: alapértékek, szett-bónuszok, leírások, kereséssel és szűrőkkel.
-- [Szettek](https://flameblaxter.github.io/heredur/szettek/) – közel 300 tárgy-szett a
+- [Szettek](https://dsowiki.hu/szettek/) – közel 300 tárgy-szett a
   darabjaival és a darabszámhoz kötött bónuszaival.
-- [Szörnyek](https://flameblaxter.github.io/heredur/szornyek/),
-  [Bossok](https://flameblaxter.github.io/heredur/bossok/),
-  [NPC-k](https://flameblaxter.github.io/heredur/npck/),
-  [Kézműves receptek](https://flameblaxter.github.io/heredur/receptek/),
-  [Teljesítmények](https://flameblaxter.github.io/heredur/teljesitmenyek/),
-  [Térképek és kazamaták](https://flameblaxter.github.io/heredur/terkep-kazamata/),
-  [Küldetések](https://flameblaxter.github.io/heredur/kuldetesek/).
-- [Állapothatások](https://flameblaxter.github.io/heredur/hatasok/) – buffok, debuffok és
+- [Szörnyek](https://dsowiki.hu/szornyek/),
+  [Bossok](https://dsowiki.hu/bossok/),
+  [NPC-k](https://dsowiki.hu/npck/),
+  [Kézműves receptek](https://dsowiki.hu/receptek/),
+  [Teljesítmények](https://dsowiki.hu/teljesitmenyek/),
+  [Térképek és kazamaták](https://dsowiki.hu/terkep-kazamata/),
+  [Küldetések](https://dsowiki.hu/kuldetesek/).
+- [Állapothatások](https://dsowiki.hu/hatasok/) – buffok, debuffok és
   kozmetikai hatások leírással, ikonnal, jelleg és PvP szerint szűrve.
-- [Bolt és árak](https://flameblaxter.github.io/heredur/bolt/) – mennyibe kerül egy tárgy,
+- [Bolt és árak](https://dsowiki.hu/bolt/) – mennyibe kerül egy tárgy,
   melyik boltban és mekkora kiszerelésben, kedvezménnyel.
-- [Napi kihívások](https://flameblaxter.github.io/heredur/napi-kihivasok/) és
-  [Gyűjtőalbum](https://flameblaxter.github.io/heredur/gyujtoalbum/) – célok, jutalmak,
+- [Napi kihívások](https://dsowiki.hu/napi-kihivasok/) és
+  [Gyűjtőalbum](https://dsowiki.hu/gyujtoalbum/) – célok, jutalmak,
   illetve a gyűjtőalbum szettjei és jutalom-létrái.
-- [Kasztok](https://flameblaxter.github.io/heredur/kasztok/) – az öt játszható kaszt
+- [Kasztok](https://dsowiki.hu/kasztok/) – az öt játszható kaszt
   képességei és talentjei.
 
 **Játékrendszerek**
 
-- [Szezonbérlet](https://flameblaxter.github.io/heredur/szezonberlet/) – küldetések és a
+- [Szezonbérlet](https://dsowiki.hu/szezonberlet/) – küldetések és a
   60 szint jutalom-sávjai (ingyenes, arany, vörös bérlet).
-- [A végtelen torony szintjei](https://flameblaxter.github.io/heredur/veg-telen-torony/) –
+- [A végtelen torony szintjei](https://dsowiki.hu/veg-telen-torony/) –
   az Ősi romok 100 szintje a szintenkénti jutalmakkal.
-- [Becsület-szintek és PvP rangok](https://flameblaxter.github.io/heredur/becsulet-szintek/) –
+- [Becsület-szintek és PvP rangok](https://dsowiki.hu/becsulet-szintek/) –
   rangok, ranglista-jutalmak és csatatér-módok.
-- [VIP- és veteránszintek](https://flameblaxter.github.io/heredur/vip-szintek/) és
-  [Foglalatbővítés költségei](https://flameblaxter.github.io/heredur/foglalat-bovites/).
+- [VIP- és veteránszintek](https://dsowiki.hu/vip-szintek/) és
+  [Foglalatbővítés költségei](https://dsowiki.hu/foglalat-bovites/).
 
 **Eszközök**
 
-- [Drágakő-kalkulátor](https://flameblaxter.github.io/heredur/dragako-kalkulator/) és
-  [Rúna-fejlesztés kalkulátor](https://flameblaxter.github.io/heredur/runa-kalkulator/) –
+- [Drágakő-kalkulátor](https://dsowiki.hu/dragako-kalkulator/) és
+  [Rúna-fejlesztés kalkulátor](https://dsowiki.hu/runa-kalkulator/) –
   mennyi Fényes por / Rúnapor (vagy Érték ékköve / Az érték rúnája) kell egy adott
   drágakőhöz vagy rúnához, lépésekre bontva, darabszámra is.
-- [Hasadékerő-kalkulátor](https://flameblaxter.github.io/heredur/hasadekero-kalkulator/) –
+- [Hasadékerő-kalkulátor](https://dsowiki.hu/hasadekero-kalkulator/) –
   a Hasadékerő 1–100. szintjének értékei (végső sebzés csökkentése, hasadékvisszhang), és
   mennyi arany, Hasadékesszencia, Megtört mag (vagy andermant) kell a fejlesztéséhez.
 
 **Aktuális dolgok**
 
-- [Eventek](https://flameblaxter.github.io/heredur/eventek/) – események leírással,
+- [Eventek](https://dsowiki.hu/eventek/) – események leírással,
   haladási sávval és jutalmakkal, valamint eseménynaptár a hivatalos fórum bejelentései
   alapján (mi fut most, mi következik).
-- [Akciók és esemény-boltok](https://flameblaxter.github.io/heredur/akciok/) – a kliens
+- [Akciók és esemény-boltok](https://dsowiki.hu/akciok/) – a kliens
   kedvezményei, valamint Gnób és a különleges kereskedő ajánlatai a tárgyakkal.
-- [Bónuszkódok](https://flameblaxter.github.io/heredur/bonuszkodok/) – a teljes kódlista
+- [Bónuszkódok](https://dsowiki.hu/bonuszkodok/) – a teljes kódlista
   magyar jutalomnevekkel, aktív és lejárt kódok szerint.
-- [Játék frissítései](https://flameblaxter.github.io/heredur/frissitesek/) – a hivatalos
+- [Játék frissítései](https://dsowiki.hu/frissitesek/) – a hivatalos
   Patch Notes és karbantartási bejegyzések magyarul.
-- [Hírek](https://flameblaxter.github.io/heredur/hirek/).
+- [Hírek](https://dsowiki.hu/hirek/).
 
 **Olvasnivaló**
 
-- [Wiki](https://flameblaxter.github.io/heredur/wiki/) szócikkek, fogalmak, szereplők.
-- [Hasznos információk](https://flameblaxter.github.io/heredur/hasznos-informaciok/) –
+- [Wiki](https://dsowiki.hu/wiki/) szócikkek, fogalmak, szereplők.
+- [Hasznos információk](https://dsowiki.hu/hasznos-informaciok/) –
   útmutatók, tippek, GYIK.
 
 ## Honnan származnak az adatok?
@@ -91,7 +91,7 @@ Részletes forrás- és jóváíráslista: [FEJLESZTES.md → Források](FEJLESZ
 - **Kód, adat, javítás:** pull requesttel a
   [repóba](https://github.com/Flameblaxter/heredur); minden, ami a buildeléshez és az
   adatok generálásához kell, a [FEJLESZTES.md](FEJLESZTES.md) fájlban van.
-- **Mi változott az oldalon?** [Wiki → Frissítések](https://flameblaxter.github.io/heredur/wiki/frissitesek/).
+- **Mi változott az oldalon?** [Wiki → Frissítések](https://dsowiki.hu/wiki/frissitesek/).
 
 ## Jogi tudnivalók és licenc
 

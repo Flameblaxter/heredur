@@ -12,16 +12,16 @@ import { formatRange, getLiveFamilies } from './src/lib/event-calendar.mjs';
 /**
  * GitHub Pages beállítások.
  *
- * - Projekt-oldal (`https://<felhasznalo>.github.io/<repo>`):
- *     SITE = 'https://<felhasznalo>.github.io', BASE = '/<repo>'
- * - User-oldal (`https://<felhasznalo>.github.io`) vagy saját domain:
- *     SITE = 'https://<felhasznalo>.github.io' (vagy a domain), BASE = '/'
+ * - Saját domain (dsowiki.hu), gyökérútvonal: SITE = 'https://dsowiki.hu', BASE = '/'
+ * - Projekt-oldal (`https://<felhasznalo>.github.io/<repo>`): SITE = 'https://<felhasznalo>.github.io',
+ *   BASE = '/<repo>'
+ * - User-oldal (`https://<felhasznalo>.github.io`) vagy saját domain alkönyvtárban: BASE = '/'
  *
  * A BASE-t a remark pluginnok is megkapják, így a `/wiki/...` és `/media/...` linkek
  * automatikusan a helyes előtaggal jelennek meg.
  */
-export const SITE = 'https://flameblaxter.github.io';
-export const BASE = '/heredur';
+export const SITE = 'https://dsowiki.hu';
+export const BASE = '/';
 
 /**
  * Az éppen futó események oldalsáv-elemei (a fórum havi bejelentésein alapuló
@@ -98,8 +98,9 @@ export default defineConfig({
           errorOnInvalidHashes: false,
           // A frontmatterből (hero actions) származó, base nélküli útvonalakat a Hero
           // komponensünk látja el base előtaggal, ezért ezeket itt kihagyjuk az ellenőrzésből.
+          // Gyökérútvonalas (BASE = '/') telepítésnél ilyen eltérés nincs.
           exclude: ({ link }) =>
-            link.startsWith('/') && !link.startsWith('//') && !link.startsWith(`${BASE}/`),
+            BASE !== '/' && link.startsWith('/') && !link.startsWith('//') && !link.startsWith(`${BASE}/`),
         }),
       ],
       social: [

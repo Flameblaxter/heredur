@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 #
 # Sveltia CMS beállítások a Heredúr oldalhoz.
-# A szerkesztő a https://flameblaxter.github.io/heredur/admin/ címen érhető el.
+# A szerkesztő a https://dsowiki.hu/admin/ címen érhető el.
 
 backend:
   name: github
@@ -20,12 +20,12 @@ backend:
   # majd tedd vissza: auth_methods: [oauth, token]
   auth_methods: [token]
 
-site_url: https://flameblaxter.github.io/heredur
+site_url: https://dsowiki.hu
 
 # A szerkesztő felülete a DSO színeivel (a weboldal palettája: src/styles/custom.css).
 app_title: Heredúr – tartalomszerkesztő
 logo:
-  src: https://flameblaxter.github.io/heredur/media/dso-dragon.webp
+  src: https://dsowiki.hu/media/dso-dragon.webp
   show_in_header: true
 theme:
   colors:
