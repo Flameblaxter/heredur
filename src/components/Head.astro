@@ -13,6 +13,7 @@
  */
 import Default from '@astrojs/starlight/components/Head.astro';
 import { templateTocEntries } from '../lib/page-toc.mjs';
+import { buildJsonLd, isoDate } from '../lib/seo.mjs';
 
 const route = Astro.locals.starlightRoute;
 const toc = route?.toc;
@@ -31,6 +32,23 @@ if (toc && Array.isArray(toc.items)) {
     items.splice(insertAt, 0, ...fresh);
   }
 }
+
+// --- SEO: Twitter-kártya szövegek és strukturált adat (JSON-LD) -------------
+const data = route?.entry?.data ?? {};
+const pageTitle = String(data.title ?? '').trim();
+const pageDescription = String(data.description ?? '').trim();
+const siteUrl = (Astro.site ?? new URL('https://dsowiki.hu')).href;
+const jsonLd = buildJsonLd({
+  siteUrl,
+  pathName: Astro.url.pathname,
+  title: pageTitle,
+  description: pageDescription,
+  modified: isoDate(data.frissitve ?? data.datum),
+  published: isoDate(data.datum),
+});
 ---
 
 <Default><slot /></Default>
+{pageTitle && <meta name="twitter:title" content={pageTitle} />}
+{pageDescription && <meta name="twitter:description" content={pageDescription} />}
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

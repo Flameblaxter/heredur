@@ -25,6 +25,20 @@ Ez a lap csak az oldal saját fejlesztéseit naplózza.
   a régi `flameblaxter.github.io/heredur/` cím ide irányít át. Az oldal gyökérútvonalról
   fut (a belső linkek, az adatfájlok és a kereső is ennek megfelelően működnek).
 
+**SEO (keresőoptimalizálás)**
+
+- **`robots.txt`** (`public/robots.txt`): a keresők mindent indexelhetnek, kivéve a
+  szerkesztőt (`/admin/`) és a kereső indexét (`/pagefind/`); a `Sitemap:` a
+  `https://dsowiki.hu/sitemap-index.xml` címre mutat (a sitemap a build során készül).
+- **Közösségi megosztás (Open Graph / Twitter)**: minden oldalra bekerül a **1200×630-as
+  OG-kép** (`public/media/dso-og.png`, a `tools/build_site_media.py` állítja elő), valamint
+  a `twitter:title` / `twitter:description`, `theme-color` és `apple-touch-icon`.
+- **Strukturált adat (JSON-LD, schema.org)**: minden oldalon Szervezet + Webhely + az adott
+  lap (`WebPage`, a dátumozott cikkeknél `Article` megjelenési/módosítási dátummal) és
+  **morzsamenü** (`BreadcrumbList`).
+- A kezdőlap címe a keresőknek „Drakensang Online wiki | Heredúr” lett (a nagy címsor
+  változatlanul a márkanevet viseli).
+
 **Új adatbázisok és oldalak a kliens adataiból**
 
 - **Bolt és árak** (Eventek menü): a kliens `offer*`, `shop` és `itemcurrency`

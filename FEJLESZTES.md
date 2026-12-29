@@ -239,6 +239,31 @@ MarkdownContent, TableOfContents),
 (DSO-téma), `public/admin/` (Sveltia CMS), `public/media/` (képek), `tools/` (Python
 scriptek a kliens assetjeihez).
 
+## SEO (keresőoptimalizálás)
+
+- **`public/robots.txt`** – mindent enged, kivéve a szerkesztőt (`/admin/`) és a kereső
+  indexét (`/pagefind/`); a `Sitemap:` sor a `https://dsowiki.hu/sitemap-index.xml`-re mutat
+  (a sitemapot a Starlight `@astrojs/sitemap` integrációja generálja a build során).
+- **Open Graph / Twitter** – a Starlight adja az `og:title` / `og:description` / `og:url` /
+  `og:locale` / `og:site_name` és a `twitter:card` címkét; az `astro.config.mjs`
+  `starlight({ head: [...] })` blokkja teszi be az **OG-képet** (`/media/dso-og.png`,
+  1200×630), a `theme-color`-t és az `apple-touch-icon`-t. Az OG-képet a
+  `tools/build_site_media.py` állítja elő (`build_og_image`: sötét gradiens, sárkány-logó,
+  felirat; a betűtípus a rendszerből, ha nincs, a felirat kimarad).
+- **Strukturált adat (JSON-LD)** – a `src/components/Head.astro` override teszi be
+  (`src/lib/seo.mjs` `buildJsonLd`): `@graph` a Szervezettel, a Webhellyel, az oldallal
+  (`WebPage`, illetve a `datum:` mezővel rendelkező cikkeknél `Article` `datePublished` /
+  `dateModified` értékkel) és a **morzsamenüvel** (`BreadcrumbList`; a szakasznevek a
+  `src/content/docs/<szakasz>/index.*` `title` mezőjéből jönnek). A `frissitve:` / `datum:`
+  frontmatter-dátumok a `dateModified`-be kerülnek.
+- **Címszerkezet** – minden oldalon pontosan egy `<h1>` van (a Starlight címe); a
+  dokumentum `<title>` alakja „<oldal címe> | Heredúr”. A kezdőlap `title:` mezője ezért
+  „Drakensang Online wiki”, a nagy címsor a `hero.title`-ből jön (márkanév).
+- **Ismert korlátok** – a kliens-oldali adatbázisok (EntityDatabase / ItemDatabase) csak
+  JavaScripttel töltődnek be, így a keresők az adatbázis-rekordokat nem indexelik (csak a
+  velük körülvett szöveget); az egyedi elemek `#<azonosító>` horgonnyal érhetők el, külön
+  URL nélkül. Ezek tartalmi döntések, nem build-hibák.
+
 ## Wiki-hivatkozások
 
 A Markdown/MDX tartalomban a következő szintaxis működik:

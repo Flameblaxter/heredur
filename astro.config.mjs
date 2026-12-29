@@ -79,6 +79,25 @@ export default defineConfig({
       locales: { root: { label: 'Magyar', lang: 'hu' } },
       favicon: '/favicon.png',
       customCss: ['./src/styles/custom.css'],
+      // SEO: minden oldalra bekerülő <head> elemek (a Starlight az og:title/description/
+      // url/locale/site_name és a twitter:card címkét maga adja; itt a kép és a téma-szín).
+      head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: `${SITE}/media/dso-og.png` } },
+        { tag: 'meta', attrs: { property: 'og:image:type', content: 'image/png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:alt',
+            content: 'Heredúr – Drakensang Online magyar wiki és adatbázis',
+          },
+        },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: `${SITE}/media/dso-og.png` } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#120e09' } },
+        { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/favicon.png' } },
+      ],
       // Saját komponensek (Starlight "overrides"): fejléc-logó, hero háttér, jogi lábléc.
       components: {
         SiteTitle: './src/components/SiteTitle.astro',

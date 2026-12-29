@@ -1,0 +1,9 @@
+# Heredúr – robots.txt
+# Az oldal: https://dsowiki.hu/
+User-agent: *
+Allow: /
+# A tartalomszerkesztő (Sveltia CMS) és a kereső (Pagefind) indexe nem publikus tartalom.
+Disallow: /admin/
+Disallow: /pagefind/
+
+Sitemap: https://dsowiki.hu/sitemap-index.xml
