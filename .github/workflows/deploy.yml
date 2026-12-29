@@ -74,6 +74,11 @@ jobs:
             echo "A fórum-adatok nem változtak." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Atom hírfolyam (feed.xml)
+        # A Hírek és a Játék frissítései bejegyzéseiből; a build előtt kell, hogy a dist-be kerüljön.
+        continue-on-error: true
+        run: python3 tools/build_feed.py
+
       - name: Build with Astro (Starlight + Pagefind)
         uses: withastro/action@v3
         with:

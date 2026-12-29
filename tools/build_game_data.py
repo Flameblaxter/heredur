@@ -382,6 +382,16 @@ def build_shop() -> int:
         details.append(["Azonosító", item_id])
 
         lvl = record.get("lvl") or [0, 0]
+        # Legkisebb kérhető ár (andermant, ha van; különben bármelyik pénznem) és akció-jelző.
+        prices: list[int] = []
+        on_sale = False
+        for oid in offer_ids:
+            row = offers[oid]
+            amount = to_int(row.get("PRRC")) or to_int(row.get("PRIC")) or to_int(row.get("PREC")) or to_int(row.get("PRVC"))
+            if amount:
+                prices.append(amount)
+            if (row.get("DISC") or row.get("CSTO") or "").strip():
+                on_sale = True
         entry: dict = {
             "id": item_id,
             "name": record.get("name") or item_id,
@@ -395,6 +405,10 @@ def build_shop() -> int:
             "details": details,
             "sections": [{"title": f"Ajánlatok ({len(entries)})", "items": entries}],
         }
+        if prices:
+            entry["price"] = min(prices)
+        if on_sale:
+            entry["sale"] = True
         if record.get("nameEn"):
             entry["nameEn"] = record["nameEn"]
         if record.get("icon"):
@@ -1010,6 +1024,25 @@ def page_socket() -> bool:
         "",
     ]
     lines += md_table(["Foglalat", *[label for _, label in SOCKET_COLUMNS]], rows)
+
+    # Kumulált költség: az 1..N foglalat-szint költségeinek összege ritkaságonként.
+    cumulative: list[list[str]] = []
+    running = {column: 0 for column, _ in SOCKET_COLUMNS}
+    for row in sorted(parse_table("socketextensioncosts"), key=lambda r: to_int(r.get("Amou"))):
+        cells: list[str] = [str(to_int(row.get("Amou")))]
+        for column, _ in SOCKET_COLUMNS:
+            running[column] += to_int(row.get(column))
+            cells.append(fmt_num(running[column]))
+        cumulative.append(cells)
+    lines += [
+        "",
+        "## Kumulált költség (1. foglalattól)",
+        "",
+        "Az alábbi táblázat a fenti költségek összegét mutatja: mennyibe kerül a foglalatok",
+        "bővítése az elsőtől a megadott szintig (a kliens táblájának soronkénti összege).",
+        "",
+    ]
+    lines += md_table(["Foglalat", *[label for _, label in SOCKET_COLUMNS]], cumulative)
     lines += [
         "",
         ":::note[A pénznemről]",

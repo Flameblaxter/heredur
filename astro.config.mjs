@@ -106,6 +106,16 @@ export default defineConfig({
           },
         },
         { tag: 'link', attrs: { rel: 'describedby', type: 'text/markdown', href: '/llms.txt' } },
+        // Atom hírfolyam (Hírek + Játék frissítései).
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'application/atom+xml',
+            title: 'Heredúr – hírek és frissítések',
+            href: '/feed.xml',
+          },
+        },
       ],
       // Saját komponensek (Starlight "overrides"): fejléc-logó, hero háttér, jogi lábléc.
       components: {

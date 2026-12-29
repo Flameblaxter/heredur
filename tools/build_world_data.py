@@ -233,6 +233,9 @@ def write_dataset(
                 "summary": r.get("summary", ""),
                 "color": r.get("color", "common"),
                 **({"icon": r["icon"]} if r.get("icon") else {}),
+                # Opcionális, csak bizonyos adatbázisoknál (pl. bolt): ár és akció-jelző.
+                **({"price": r["price"]} if r.get("price") else {}),
+                **({"sale": True} if r.get("sale") else {}),
             }
             for r in sorted(records, key=lambda r: (r["name"].lower(), r["id"]))
         ],
@@ -672,6 +675,9 @@ def build_quests(hu: dict[str, str], en: dict[str, str], hu_gui: dict[str, str],
         en_items = load_quest_file(en_files[quest_id]) if quest_id in en_files else {}
         title = clean_text(hu_items.get("title")) or clean_text(en_items.get("title"))
         if not title:
+            continue
+        # A kliens teszt-/helyőrző küldetései („Teendő”, „ToDo”) nem kerülnek be.
+        if title.strip().lower() in {"teendő", "teendo", "todo"}:
             continue
         name_en = clean_text(en_items.get("title"))
 

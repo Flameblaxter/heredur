@@ -768,6 +768,9 @@ def build_npcs(hu: dict[str, str], en: dict[str, str]) -> int:
         iden = row.get("IDEN", "")
         if not iden or iden in seen:
             continue
+        # A kliens QA-/teszt-NPC-i (pl. `qa_trader_npc`) nem kerülnek be.
+        if iden.lower().startswith("qa_"):
+            continue
         name = clean_text(hu.get(f"{iden}Title")) or clean_text(en.get(f"{iden}Title"))
         if not name:
             continue

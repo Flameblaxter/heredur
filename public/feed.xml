@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Heredúr – Drakensang Online magyar wiki</title>
+  <subtitle>Hírek, játékfrissítések és útmutatók a Drakensang Online magyar közösségének.</subtitle>
+  <link href="https://dsowiki.hu/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://dsowiki.hu/" rel="alternate" type="text/html"/>
+  <id>https://dsowiki.hu/</id>
+  <updated>2026-12-21T00:00:00Z</updated>
+  <author><name>Heredúr szerkesztői</name></author>
+  <language>hu</language>
+  <entry>
+    <title>Elindult a Heredúr oldal</title>
+    <link href="https://dsowiki.hu/hirek/elindult-a-heredur-oldal/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/hirek/elindult-a-heredur-oldal/</id>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <category term="Hírek"/>
+    <summary>Elkészült a magyar Drakensang Online wiki első változata – gyűjteményekkel, útmutatókkal és tárgyadatbázissal.</summary>
+  </entry>
+  <entry>
+    <title>2026.11.27. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/27-11-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/27-11-2026-maintenance/</id>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 11. 27-én karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.11.24. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/24-11-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/24-11-2026-maintenance/</id>
+    <updated>2026-11-24T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>A mai napon a szerverek karbantartás kaptak, amely kijavította a Nebula Error-t okozó problémát a PvP-meccshez való csatlakozáskor.</summary>
+  </entry>
+  <entry>
+    <title>2026.11.19. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/19-11-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/19-11-2026-maintenance/</id>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 19.11-én karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.11.05. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/05-11-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/05-11-2026-maintenance/</id>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 05.11-én a szerverek karbantartás kapnak.</summary>
+  </entry>
+  <entry>
+    <title>2026.11.02. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/02-11-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/02-11-2026-maintenance/</id>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 02.11-én a szerverek karbantartás kaptak a következő módosításokkal:</summary>
+  </entry>
+  <entry>
+    <title>2026.10.30. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/30-10-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/30-10-2026-maintenance/</id>
+    <updated>2026-10-29T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 30.10-én karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.10.22. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/22-10-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/22-10-2026-maintenance/</id>
+    <updated>2026-10-25T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 22.10-én karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.10.12. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/12-10-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/12-10-2026-maintenance/</id>
+    <updated>2026-10-12T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 12.10-én a szerverek megkapták a karbantartás a következő frissítésekkel a Dragan Esemény kapcsolatban:</summary>
+  </entry>
+  <entry>
+    <title>2026.09.30. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/30-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/30-09-2026-maintenance/</id>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 09. 30-án a szerverek karbantartás kaptak, és egy új visszatérő játékos, Esemény került hozzáadásra. Erről többet [itt] találhat (https://www.drakensang.…</summary>
+  </entry>
+  <entry>
+    <title>2026.09.23. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/23-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/23-09-2026-maintenance/</id>
+    <updated>2026-09-22T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 09.23-án a szerverek karbantartás kapnak.</summary>
+  </entry>
+  <entry>
+    <title>2026.09.18. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/18-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/18-09-2026-maintenance/</id>
+    <updated>2026-09-17T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 09.18-án újabb karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.09.17. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/17-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/17-09-2026-maintenance/</id>
+    <updated>2026-09-16T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 09. 17-én újabb karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.09.14. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/14-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/14-09-2026-maintenance/</id>
+    <updated>2026-09-16T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 09. 14-én a szerverek karbantartás kaptak a következő módosításokkal:</summary>
+  </entry>
+  <entry>
+    <title>2026.09.10. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/10-09-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/10-09-2026-maintenance/</id>
+    <updated>2026-09-09T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 10.09-én a szerverek karbantartás kapnak.</summary>
+  </entry>
+  <entry>
+    <title>2026.08.20. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/20-08-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/20-08-2026-maintenance/</id>
+    <updated>2026-08-21T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 20.08-án karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.08.13. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/13-08-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/13-08-2026-maintenance/</id>
+    <updated>2026-08-14T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 08.13-án frissítést kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.08.01. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/01-08-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/01-08-2026-maintenance/</id>
+    <updated>2026-08-01T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 01.08-án újabb frissítést kapnak a szerverek:</summary>
+  </entry>
+  <entry>
+    <title>2026.07.30. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/30-07-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/30-07-2026-maintenance/</id>
+    <updated>2026-07-30T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 07. 30-án frissítést kapnak a szerverek:</summary>
+  </entry>
+  <entry>
+    <title>2026.07.24. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/24-07-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/24-07-2026-maintenance/</id>
+    <updated>2026-07-25T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 07. 24-én frissítést kaptak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.07.09. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/09-07-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/09-07-2026-maintenance/</id>
+    <updated>2026-07-09T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 09.07-én frissítést kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.07.02. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/02-07-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/02-07-2026-maintenance/</id>
+    <updated>2026-07-02T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 02.07-én a szerver karbantartás kapott.</summary>
+  </entry>
+  <entry>
+    <title>2026.06.25. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/25-06-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/25-06-2026-maintenance/</id>
+    <updated>2026-06-26T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 06.25-én frissítést kap a szerver.</summary>
+  </entry>
+  <entry>
+    <title>2026.06.17/22. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/17-22-06-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/17-22-06-2026-maintenance/</id>
+    <updated>2026-06-17T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 06. 17-én karbantartás kaptak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.06.12. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/12-06-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/12-06-2026-maintenance/</id>
+    <updated>2026-06-11T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 06. 12-én a szerverek karbantartás kapnak:</summary>
+  </entry>
+  <entry>
+    <title>2026.06.02. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/02-06-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/02-06-2026-maintenance/</id>
+    <updated>2026-06-01T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 02.06-án karbantartás kerül megrendezésre.</summary>
+  </entry>
+  <entry>
+    <title>2026.05.21. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/21-05-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/21-05-2026-maintenance/</id>
+    <updated>2026-05-26T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 21.05-én karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.04.29. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/29-04-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/29-04-2026-maintenance/</id>
+    <updated>2026-04-28T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 04. 29-én a szerverek karbantartás kapnak:</summary>
+  </entry>
+  <entry>
+    <title>2026.03.26. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/26-03-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/26-03-2026-maintenance/</id>
+    <updated>2026-04-01T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 03. 25-én frissítést kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.03.13. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/13-03-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/13-03-2026-maintenance/</id>
+    <updated>2026-03-12T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 03. 13-án frissítést kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026. 11. 12. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/11-12-02-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/11-12-02-2026-maintenance/</id>
+    <updated>2026-02-12T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 2026.02.11-én a szerverek frissítést kapnak új tartalommal a közelgő Kínai újév.</summary>
+  </entry>
+  <entry>
+    <title>2026.02.05. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/05-02-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/05-02-2026-maintenance/</id>
+    <updated>2026-02-05T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Ma, 05.02-án egy karbantartás kerül megrendezésre.</summary>
+  </entry>
+  <entry>
+    <title>2026.01.29. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/29-01-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/29-01-2026-maintenance/</id>
+    <updated>2026-01-28T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 01. 29-én újabb karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.01.22. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/22-01-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/22-01-2026-maintenance/</id>
+    <updated>2026-01-22T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 22.01-én újabb karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.01.14. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/14-01-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/14-01-2026-maintenance/</id>
+    <updated>2026-01-13T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 14.01-én újabb karbantartás kapnak a szerverek.</summary>
+  </entry>
+  <entry>
+    <title>2026.01.08. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/08-01-2026-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/08-01-2026-maintenance/</id>
+    <updated>2026-01-07T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 08.01-én frissítést kapnak a szerverek:</summary>
+  </entry>
+  <entry>
+    <title>2025.12.09. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/09-12-2025-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/09-12-2025-maintenance/</id>
+    <updated>2025-12-08T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 2025.12.09-én frissülnek a szerverek:</summary>
+  </entry>
+  <entry>
+    <title>2025.12.04. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/04-12-2025-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/04-12-2025-maintenance/</id>
+    <updated>2025-12-03T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>holnap, 04.12-én frissítést kap a játék.</summary>
+  </entry>
+  <entry>
+    <title>2025.11.20. Karbantartás</title>
+    <link href="https://dsowiki.hu/frissitesek/20-11-2025-maintenance/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/20-11-2025-maintenance/</id>
+    <updated>2025-11-19T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Holnap, 11. 20-án a szerverek karbantartás kapnak:</summary>
+  </entry>
+  <entry>
+    <title>A Fekete lovagok átka (2025)</title>
+    <link href="https://dsowiki.hu/frissitesek/curse-of-the-black-knights-2025/" rel="alternate" type="text/html"/>
+    <id>https://dsowiki.hu/frissitesek/curse-of-the-black-knights-2025/</id>
+    <updated>2025-11-05T00:00:00Z</updated>
+    <category term="Játék frissítései"/>
+    <summary>Itt megtalálod az eseménnyel kapcsolatos összes új tartalmat.</summary>
+  </entry>
+</feed>

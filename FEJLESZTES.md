@@ -269,6 +269,10 @@ scriptek a kliens assetjeihez).
   a játékadatok © Bigpoint). Gépi belépők: `public/llms.txt` (az oldal térképe, a
   `/data/*.json` végpontokkal), `<link rel="license">` és `<link rel="describedby">` a
   `<head>`-ben, valamint `license` + `isAccessibleForFree` a JSON-LD-ben.
+- **Hírfolyam (Atom)** – a `tools/build_feed.py` a `src/content/docs/hirek/*.md` és
+  `src/content/docs/frissitesek/*.md` frontmatteréből állítja elő a `public/feed.xml`-t
+  (40 legutóbbi bejegyzés, `datum:` szerint); a `<head>`-ben `rel="alternate"
+  type="application/atom+xml"`. A workflow a build előtt futtatja.
 - **Ismert korlátok** – a kliens-oldali adatbázisok (EntityDatabase / ItemDatabase) csak
   JavaScripttel töltődnek be, így a keresők az adatbázis-rekordokat nem indexelik (csak a
   velük körülvett szöveget); az egyedi elemek `#<azonosító>` horgonnyal érhetők el, külön
