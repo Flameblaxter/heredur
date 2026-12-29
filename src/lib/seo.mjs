@@ -136,6 +136,9 @@ export function buildJsonLd({ siteUrl, pathName, title, description, modified, p
     description: description || SITE_DESCRIPTION,
     inLanguage: 'hu-HU',
     isPartOf: { '@id': `${site}/#website` },
+    // Nyílt hozzáférés, forrásmegjelöléssel (CC BY-SA 4.0 – lásd az AI/licenc lapot).
+    isAccessibleForFree: true,
+    license: `${site}/hasznos-informaciok/ai-felhasznalas/`,
   };
   if (modified) page.dateModified = modified;
   if (published) {

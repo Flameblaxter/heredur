@@ -259,10 +259,21 @@ scriptek a kliens assetjeihez).
 - **Címszerkezet** – minden oldalon pontosan egy `<h1>` van (a Starlight címe); a
   dokumentum `<title>` alakja „<oldal címe> | Heredúr”. A kezdőlap `title:` mezője ezért
   „Drakensang Online wiki”, a nagy címsor a `hero.title`-ből jön (márkanév).
+- **AI-asszisztensek és forrásmegjelölés** – a `robots.txt` külön csoportban engedélyezi a
+  kereső- és AI-crawlereket (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User,
+  Claude-SearchBot, PerplexityBot, Perplexity-User, Google-Extended, Applebot(-Extended),
+  CCBot, Bytespider, Amazonbot, cohere-ai, DuckAssistBot, Meta-ExternalAgent,
+  Meta-ExternalFetcher, YouBot, MistralAI-User, AI2Bot) `Allow: /` szabállyal, a `/admin/`
+  és `/pagefind/` tiltásával. A **forrásmegjelölés kötelező** – a szabályt a
+  `src/content/docs/hasznos-informaciok/ai-felhasznalas.md` lap írja le (CC BY-SA 4.0,
+  a játékadatok © Bigpoint). Gépi belépők: `public/llms.txt` (az oldal térképe, a
+  `/data/*.json` végpontokkal), `<link rel="license">` és `<link rel="describedby">` a
+  `<head>`-ben, valamint `license` + `isAccessibleForFree` a JSON-LD-ben.
 - **Ismert korlátok** – a kliens-oldali adatbázisok (EntityDatabase / ItemDatabase) csak
   JavaScripttel töltődnek be, így a keresők az adatbázis-rekordokat nem indexelik (csak a
   velük körülvett szöveget); az egyedi elemek `#<azonosító>` horgonnyal érhetők el, külön
-  URL nélkül. Ezek tartalmi döntések, nem build-hibák.
+  URL nélkül. A nyers adat a `/data/…` JSON-okban mindenki (és minden AI-eszköz) számára
+  elérhető, az `llms.txt` ezeket fel is sorolja. Ezek tartalmi döntések, nem build-hibák.
 
 ## Wiki-hivatkozások
 

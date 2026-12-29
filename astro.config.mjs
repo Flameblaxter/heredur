@@ -97,6 +97,15 @@ export default defineConfig({
         { tag: 'meta', attrs: { name: 'theme-color', content: '#120e09' } },
         { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/favicon.png' } },
+        // Licenc és AI-asszisztenseknek szóló gépi leírás (forrásmegjelölés: lásd a lapot).
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'license',
+            href: `${SITE}/hasznos-informaciok/ai-felhasznalas/`,
+          },
+        },
+        { tag: 'link', attrs: { rel: 'describedby', type: 'text/markdown', href: '/llms.txt' } },
       ],
       // Saját komponensek (Starlight "overrides"): fejléc-logó, hero háttér, jogi lábléc.
       components: {

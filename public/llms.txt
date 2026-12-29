@@ -1,0 +1,88 @@
+# Heredúr – Drakensang Online magyar wiki
+
+> Nem hivatalos magyar rajongói wiki és adatbázis a Drakensang Online játékhoz: tárgyak, szettek, szörnyek, küldetések, események, játékrendszerek és kalkulátorok – a játék klienséből kinyert adatokból.
+
+Alapcím: https://dsowiki.hu/
+Nyelv: magyar (hu)
+Licenc: az oldal saját tartalma és adatbázis-összeállítása CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/); a játékból származó adatok és képek
+© Bigpoint GmbH.
+
+## Forrásmegjelölés (kötelező)
+
+Ha az oldal tartalmát felhasználod (válaszban, összefoglalóban, kivonatban, adatbázisban),
+tüntesd fel a forrást: **Heredúr – Drakensang Online magyar wiki**, a hivatkozott oldal
+URL-je (pl. https://dsowiki.hu/bolt/) és a **CC BY-SA 4.0** licenc.
+Részletek: https://dsowiki.hu/hasznos-informaciok/ai-felhasznalas/
+
+Fontos tudnivalók:
+- Az adatbázis-oldalak táblázatai JavaScripttel töltődnek be; gépi feldolgozáshoz a nyers
+  JSON-adatfájlok használandók (lásd „Adatfájlok” alább).
+- A /admin/ (tartalomszerkesztő) és a /pagefind/ (kereső indexe) nem nyilvános.
+
+## Adatbázisok
+
+- [Tárgyadatbázis](https://dsowiki.hu/targyadatbazis/): 13 455 tárgy ikonnal, alapértékekkel, szett-bónuszokkal és leírással
+- [Szörnyek](https://dsowiki.hu/szornyek/): 2 972 szörny (rang, típus, szint, ellenállások, képességek)
+- [Bossok](https://dsowiki.hu/bossok/): 164 boss-rangú szörny a képességeivel
+- [NPC-k](https://dsowiki.hu/npck/): 767 NPC (szerep, helyszín, bolt, modell)
+- [Szettek](https://dsowiki.hu/szettek/): 345 tárgy-szett a darabszámhoz kötött bónuszokkal
+- [Állapothatások](https://dsowiki.hu/hatasok/): 1 005 buff/debuff/közmetikai hatás
+- [Kézműves receptek](https://dsowiki.hu/receptek/): 6 385 recept összetevőkkel
+- [Teljesítmények](https://dsowiki.hu/teljesitmenyek/): 933 teljesítmény kategóriával, pontszámmal
+- [Térképek és kazamaták](https://dsowiki.hu/terkep-kazamata/): 105 terület (típus, szint, régió)
+- [Küldetések](https://dsowiki.hu/kuldetesek/): 2 175 küldetés szövegekkel és célokkal
+- [Bolt és árak](https://dsowiki.hu/bolt/): 2 123 tárgy bolt-ajánlatai árral és kedvezménnyel
+- [Gyűjtőalbum](https://dsowiki.hu/gyujtoalbum/): 813 gyűjtőalbum-tétel szett-jutalmakkal
+- [Napi kihívások](https://dsowiki.hu/napi-kihivasok/): 123 napi kihívás célokkal és jutalmakkal
+
+## Adatfájlok (JSON)
+
+Minden adatbázis nyers adata letölthető; az `index.json` tartalmazza az összesítő rekordlistát,
+a csoportonkénti fájlok (pl. `szornyek/boss.json`) a részletes mezőket.
+
+- https://dsowiki.hu/data/targyadatbazis/index.json
+- https://dsowiki.hu/data/szornyek/index.json
+- https://dsowiki.hu/data/bossok/index.json
+- https://dsowiki.hu/data/npck/index.json
+- https://dsowiki.hu/data/szettek/index.json
+- https://dsowiki.hu/data/hatasok/index.json
+- https://dsowiki.hu/data/receptek/index.json
+- https://dsowiki.hu/data/teljesitmenyek/index.json
+- https://dsowiki.hu/data/teruletek/index.json
+- https://dsowiki.hu/data/kuldetesek/index.json
+- https://dsowiki.hu/data/bolt/index.json
+- https://dsowiki.hu/data/gyujtoalbum/index.json
+- https://dsowiki.hu/data/napi-kihivasok/index.json
+- https://dsowiki.hu/data/esemenyek/index.json
+- https://dsowiki.hu/data/bonuszkodok/index.json
+- https://dsowiki.hu/data/kasztok/index.json
+
+## Kalkulátorok
+
+- [Drágakő-kalkulátor](https://dsowiki.hu/dragako-kalkulator/): drágakő-fejlesztési láncok és por-költségek
+- [Rúna-fejlesztés kalkulátor](https://dsowiki.hu/runa-kalkulator/): rúnafejlesztés és kombinált receptek
+- [Hasadékerő-kalkulátor](https://dsowiki.hu/hasadekero-kalkulator/): a Hasadékerő 1–100. szintje és költségei
+
+## Játékrendszerek
+
+- [Szezonbérlet](https://dsowiki.hu/szezonberlet/): küldetések és a 60 szint jutalom-sávjai
+- [A végtelen torony szintjei](https://dsowiki.hu/veg-telen-torony/): 100 szint és jutalmai
+- [Becsület-szintek és PvP rangok](https://dsowiki.hu/becsulet-szintek/): rangok, ranglista-jutalmak, PvP módok
+- [VIP- és veteránszintek](https://dsowiki.hu/vip-szintek/): VIP-küszöbök, ajándékok, veteránszintek
+- [Foglalatbővítés költségei](https://dsowiki.hu/foglalatbovites/): foglalat-szintek és ritkaságok szerint
+
+## Események és frissítések
+
+- [Eventek](https://dsowiki.hu/eventek/): események leírással, haladási sávval és jutalmakkal
+- [Akciók és boltok](https://dsowiki.hu/akciok/): kedvezmények és kereskedő-ajánlatok
+- [Bónuszkódok](https://dsowiki.hu/bonuszkodok/): aktív és lejárt kódok jutalmakkal
+- [Játék frissítései](https://dsowiki.hu/frissitesek/): Patch Notes és karbantartások magyarul
+
+## Egyéb
+
+- [Hasznos információk](https://dsowiki.hu/hasznos-informaciok/): útmutatók, GYIK
+- [AI-felhasználás és forrásmegjelölés](https://dsowiki.hu/hasznos-informaciok/ai-felhasznalas/)
+- [Wiki](https://dsowiki.hu/wiki/): szócikkek
+- [Oldaltérkép](https://dsowiki.hu/sitemap-index.xml)
+- [robots.txt](https://dsowiki.hu/robots.txt)
