@@ -256,6 +256,14 @@ header.header {
   background: rgba(33, 26, 16, 0.6);
   font-size: var(--sl-text-sm);
 }
+/* A tartalom táblázatai ne tapadjanak a szélre: behúzás + vízszintes görgetés */
+.sl-markdown-content > table {
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 1.1rem 1rem;
+  overflow-x: auto;
+}
 .sl-markdown-content th {
   background: linear-gradient(180deg, #3d2b16 0%, #2a1f10 100%);
   color: var(--dso-gold);
@@ -435,6 +443,46 @@ footer .meta {
 .dso-itemdb {
   margin: 1.5rem 0 2.5rem;
   font-size: var(--sl-text-sm);
+}
+/* Kategória-áttekintő a tárgyadatbázis tetején (csoportonkénti darabszámok) */
+.dso-itemdb__overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+.dso-itemdb__overview-label {
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-inline-end: 0.25rem;
+}
+.dso-itemdb__overview-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.25rem;
+  background: var(--dso-panel);
+  color: var(--dso-text);
+  font-size: var(--sl-text-xs);
+  cursor: pointer;
+}
+.dso-itemdb__overview-chip:hover {
+  border-color: var(--dso-gold-soft);
+  color: var(--dso-gold);
+}
+.dso-itemdb__overview-chip.is-active {
+  border-color: var(--dso-gold);
+  color: var(--dso-gold);
+  background: rgba(236, 214, 115, 0.08);
+}
+.dso-itemdb__overview-count {
+  color: var(--dso-text-dim);
+  font-variant-numeric: tabular-nums;
 }
 .dso-itemdb__toolbar {
   display: grid;

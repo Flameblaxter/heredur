@@ -102,7 +102,7 @@ export default defineConfig({
           tag: 'link',
           attrs: {
             rel: 'license',
-            href: `${SITE}/hasznos-informaciok/ai-felhasznalas/`,
+            href: `${SITE}/wiki/ai-felhasznalas/`,
           },
         },
         { tag: 'link', attrs: { rel: 'describedby', type: 'text/markdown', href: '/llms.txt' } },

@@ -1,7 +1,7 @@
 # Heredúr – robots.txt
 # Az oldal: https://dsowiki.hu/
 # A tartalom felhasználásakor kötelező a forrásmegjelölés (Heredúr, https://dsowiki.hu/)
-# és a CC BY-SA 4.0 licenc betartása: https://dsowiki.hu/hasznos-informaciok/ai-felhasznalas/
+# és a CC BY-SA 4.0 licenc betartása: https://dsowiki.hu/wiki/ai-felhasznalas/
 # Gépi összefoglaló az AI-asszisztenseknek: https://dsowiki.hu/llms.txt
 
 User-agent: *

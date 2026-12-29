@@ -57,6 +57,7 @@ try {
   data-base={base}
   data-page-size={pageSize}
 >
+  <div class="dso-itemdb__overview" data-dso-itemdb-overview hidden></div>
   <div class="dso-itemdb__toolbar">
     <div class="dso-itemdb__field dso-itemdb__field--search">
       <label for="dso-itemdb-search">Keresés</label>
@@ -196,6 +197,7 @@ try {
       prev: $('[data-dso-page="prev"]'),
       next: $('[data-dso-page="next"]'),
       detail: $('[data-dso-itemdb-detail]'),
+      overview: $('[data-dso-itemdb-overview]'),
     };
 
     const state = {
@@ -440,6 +442,19 @@ try {
       return Number(column[index]) || 1;
     }
 
+    // A szinttől függő értékek három referencia-szinten: 100. (hivatkozási szint),
+    // 145. (a játék jelenlegi maximális tárgyszintje) és 200. (a kliens felső határa).
+    const REFERENCE_LEVELS = [100, 145, 200];
+    const REFERENCE_NOTE = '100. / 145. / 200. szint';
+    const REFERENCE_FOOT =
+      'A kliens 1–200. szintig skáláz; a játékban a jelenlegi maximális tárgyszint 145. ' +
+      'Az értékek 100. (hivatkozási), 145. (max. tárgyszint) és 200. (kliens-felső határ) szinten.';
+
+    /** Egy szinttől függő érték a három referencia-szinten: [100, 145, 200]. */
+    function referenceValues(entry) {
+      return REFERENCE_LEVELS.map((level) => formatEntryValue(entry, level));
+    }
+
     /** Egy alapérték-tartomány az adott szinten (a szintszorzóval). */
     function entryRange(entry, level) {
       const raw = Array.isArray(entry.v) ? entry.v : [entry.v, entry.v];
@@ -467,8 +482,9 @@ try {
       const scaled = highLevel !== lowLevel;
       const title = el('div', 'dso-itemdb__stats-title');
       title.append(el('span', '', 'Alapértékek'));
-      if (scaled && entries.some((entry) => entry.f)) {
-        title.append(el('span', 'dso-itemdb__stats-note', `${lowLevel}. → ${highLevel}. szint`));
+      const hasScaling = entries.some((entry) => entry.f);
+      if (scaled && hasScaling) {
+        title.append(el('span', 'dso-itemdb__stats-note', REFERENCE_NOTE));
       }
       box.append(title);
 
@@ -478,8 +494,11 @@ try {
         const name = el('span', 'dso-itemdb__stat-name', statLabel(entry));
         const value = el('span', 'dso-itemdb__stat-value');
         if (entry.f && scaled) {
-          value.textContent = `${formatEntryValue(entry, lowLevel)} → ${formatEntryValue(entry, highLevel)}`;
-          value.title = `${lowLevel}. szint: ${formatEntryValue(entry, lowLevel)} · ${highLevel}. szint: ${formatEntryValue(entry, highLevel)}`;
+          const parts = referenceValues(entry);
+          value.textContent = parts.join(' / ');
+          value.title = REFERENCE_LEVELS.map(
+            (level, index) => `${level}. szint: ${parts[index]}`,
+          ).join(' · ');
         } else {
           value.textContent = formatEntryValue(entry, lowLevel);
         }
@@ -510,6 +529,9 @@ try {
           box.append(el('p', 'dso-itemdb__stats-foot', `* Az életerőpont osztályfüggő: ${parts.join(', ')}.`));
         }
       }
+      if (scaled && hasScaling) {
+        box.append(el('p', 'dso-itemdb__stats-foot', REFERENCE_FOOT));
+      }
       return box;
     }
 
@@ -523,8 +545,9 @@ try {
       const box = el('div', 'dso-itemdb__stats dso-itemdb__stats--extra');
       const title = el('div', 'dso-itemdb__stats-title');
       title.append(el('span', '', 'További tulajdonságok'));
-      if (scaled) {
-        title.append(el('span', 'dso-itemdb__stats-note', `${lowLevel}. → ${highLevel}. szint`));
+      const hasScaling = entries.some((entry) => entry.f);
+      if (scaled && hasScaling) {
+        title.append(el('span', 'dso-itemdb__stats-note', REFERENCE_NOTE));
       }
       box.append(title);
       const list = el('ul', 'dso-itemdb__stats-list');
@@ -538,10 +561,15 @@ try {
           ),
         );
         const value = el('span', 'dso-itemdb__stat-value');
-        value.textContent =
-          entry.f && scaled
-            ? `${formatEntryValue(entry, lowLevel)} → ${formatEntryValue(entry, highLevel)}`
-            : formatEntryValue(entry, lowLevel);
+        if (entry.f && scaled) {
+          const parts = referenceValues(entry);
+          value.textContent = parts.join(' / ');
+          value.title = REFERENCE_LEVELS.map(
+            (level, index) => `${level}. szint: ${parts[index]}`,
+          ).join(' · ');
+        } else {
+          value.textContent = formatEntryValue(entry, lowLevel);
+        }
         li.append(value);
         list.append(li);
       }
@@ -567,7 +595,11 @@ try {
       box.append(list);
       if (effects.some((tier) => tier.scaled)) {
         box.append(
-          el('p', 'dso-itemdb__stats-foot', 'A szinttől függő értékek a 100. szinten értendők.'),
+          el(
+            'p',
+            'dso-itemdb__stats-foot',
+            'A szinttől függő értékek a 100. szinten értendők (a játék jelenlegi maximális tárgyszintje 145, a kliens 200. szintig skáláz).',
+          ),
         );
       }
       return box;
@@ -757,7 +789,43 @@ try {
         state.items = [...groupLists.values()].flat();
       }
       rebuildFacets();
+      markOverview();
       applyFilters();
+    }
+
+    /** Kategória-áttekintő: csoportonkénti darabszámok, kattintásra szűrés. */
+    function renderOverview() {
+      if (!els.overview || !state.meta?.groups?.length) return;
+      els.overview.replaceChildren(
+        el('span', 'dso-itemdb__overview-label', 'Kategóriák'),
+      );
+      const entries = [
+        { id: '', name: 'Összes', count: state.meta.total },
+        ...state.meta.groups.map((group) => ({ id: group.id, name: group.name, count: group.count })),
+      ];
+      for (const entry of entries) {
+        const chip = el('button', 'dso-itemdb__overview-chip');
+        chip.type = 'button';
+        chip.dataset.group = entry.id;
+        chip.append(
+          el('span', 'dso-itemdb__overview-name', entry.name),
+          el('span', 'dso-itemdb__overview-count', String(entry.count)),
+        );
+        chip.addEventListener('click', () => {
+          state.autoSwitched = false;
+          els.group.value = entry.id;
+          setGroup(entry.id);
+        });
+        els.overview.append(chip);
+      }
+      els.overview.hidden = false;
+    }
+
+    function markOverview() {
+      if (!els.overview) return;
+      for (const chip of els.overview.querySelectorAll('.dso-itemdb__overview-chip')) {
+        chip.classList.toggle('is-active', chip.dataset.group === els.group.value);
+      }
     }
 
 
@@ -843,6 +911,7 @@ try {
         ['', 'Minden ritkaság'],
         ...state.meta.rarities.map((rarity) => [rarity.id, rarity.name]),
       ]);
+      renderOverview();
 
       const initialGroup = state.meta.groups.some((group) => group.id === 'felszereles') ? 'felszereles' : '';
       els.group.value = initialGroup;

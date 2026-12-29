@@ -13,7 +13,7 @@ Licenc: az oldal saját tartalma és adatbázis-összeállítása CC BY-SA 4.0
 Ha az oldal tartalmát felhasználod (válaszban, összefoglalóban, kivonatban, adatbázisban),
 tüntesd fel a forrást: **Heredúr – Drakensang Online magyar wiki**, a hivatkozott oldal
 URL-je (pl. https://dsowiki.hu/bolt/) és a **CC BY-SA 4.0** licenc.
-Részletek: https://dsowiki.hu/hasznos-informaciok/ai-felhasznalas/
+Részletek: https://dsowiki.hu/wiki/ai-felhasznalas/
 
 Fontos tudnivalók:
 - Az adatbázis-oldalak táblázatai JavaScripttel töltődnek be; gépi feldolgozáshoz a nyers
@@ -82,7 +82,8 @@ a csoportonkénti fájlok (pl. `szornyek/boss.json`) a részletes mezőket.
 ## Egyéb
 
 - [Hasznos információk](https://dsowiki.hu/hasznos-informaciok/): útmutatók, GYIK
-- [AI-felhasználás és forrásmegjelölés](https://dsowiki.hu/hasznos-informaciok/ai-felhasznalas/)
 - [Wiki](https://dsowiki.hu/wiki/): szócikkek
+- [AI-felhasználás és forrásmegjelölés](https://dsowiki.hu/wiki/ai-felhasznalas/): a tartalom felhasználása, forrásmegjelölés, licenc
+- [Az adatbázisok használata](https://dsowiki.hu/wiki/adatbazis-utmutato/): keresés, szűrők, megosztható linkek
 - [Oldaltérkép](https://dsowiki.hu/sitemap-index.xml)
 - [robots.txt](https://dsowiki.hu/robots.txt)

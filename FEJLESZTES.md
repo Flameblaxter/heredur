@@ -181,7 +181,7 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
 | `terkep-kazamata/` | **Térképek és Kazamaták** – típus, szint, helyszín | `.md` |
 | `kuldetesek/` | **Küldetések** – szint, fejezet, térkép, jutalom | `.md` |
-| `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők; a **Frissítések** lap az oldal saját változásainak naplója | `.md` |
+| `wiki/` | **Wiki** – szócikkek, fogalmak, szereplők, valamint az útmutatók (*Az adatbázisok használata*, *AI-felhasználás és forrásmegjelölés*); a **Frissítések** lap az oldal saját változásainak naplója | `.mdx` |
 | `index.mdx` | kezdőlap (hero + `HomePage.astro`: futó események, adatbázisok, kasztok, hírek) | – |
 
 **Változásnapló (Wiki → Frissítések).** Az oldal saját fejlesztéseit a
@@ -265,7 +265,7 @@ scriptek a kliens assetjeihez).
   CCBot, Bytespider, Amazonbot, cohere-ai, DuckAssistBot, Meta-ExternalAgent,
   Meta-ExternalFetcher, YouBot, MistralAI-User, AI2Bot) `Allow: /` szabállyal, a `/admin/`
   és `/pagefind/` tiltásával. A **forrásmegjelölés kötelező** – a szabályt a
-  `src/content/docs/hasznos-informaciok/ai-felhasznalas.md` lap írja le (CC BY-SA 4.0,
+  `src/content/docs/wiki/ai-felhasznalas.mdx` lap írja le (CC BY-SA 4.0,
   a játékadatok © Bigpoint). Gépi belépők: `public/llms.txt` (az oldal térképe, a
   `/data/*.json` végpontokkal), `<link rel="license">` és `<link rel="describedby">` a
   `<head>`-ben, valamint `license` + `isAccessibleForFree` a JSON-LD-ben.
@@ -380,15 +380,18 @@ python tools/build_item_icons.py       # -> public/media/icons/*.webp (inventory
 - A böngésző (`src/components/ItemDatabase.astro`) ezeket tölti be és kliens oldalon
   keres, szűr (csoport, típus, ritkaság, hely, szint), rendez és lapoz; a kiválasztott
   tárgy részletei az oldalsó panelen jelennek meg (`#item=<IDEN>` horgonnyal linkelhető).
-  Az ikonok a listában, a részletpanelben és a szett tagjainál is látszanak.
+  Az ikonok a listában, a részletpanelben és a szett tagjainál is látszanak. A lap tetején
+  **kategória-áttekintő** (csoportonkénti darabszám, kattintásra szűrés), alján a statikus
+  tételes lista (lásd az SEO szakaszt).
 - **Alapértékek** (`base`) és **további tulajdonságok** (`ench`): a felszerelések
   (és a drágakövek) `BAES`/`ENCH` mezőjében az `enchantment*.ert` varázslat-sablonok
   azonosítói állnak (pl. `item_base_damage_boots`, `gem_healthpoints_a`). A builder
   ezeket a `MODI` mezőjükből oldja fel: a stat-összetevőt, az abszolút/relatív műveletet,
   a hatókört és a szintszorzó faktort (`damage_abs`, `health_abs`, `armor_abs`…).
   A **szinttől függő** abszolút értékek a kliens `progressions.ert` szorzótáblájából
-  számolódnak a játékos szintjén (a kiválasztott tárgynál a panel a szinttartomány két
-  végére egyaránt megmutatja, pl. `1. → 200. szint: +0,48–0,81 → +1240–2068`); az
+  számolódnak; a panel három referencia-szinten mutatja őket: **100. (hivatkozási), 145.
+  (a játék jelenlegi maximális tárgyszintje) és 200. (a kliens felső határa)** – pl.
+  `+48–81 / +93–158 / +124–207`. Az
   `UseClassHitpoints` életerő-értékek a `player.ert` kaszt-szorzójával (sárkányharcos ×3,
   kalandvadász ×2,3, törpemester ×1,75, körmágus/lélekmágus ×1). A szükséges táblák
   (`enchantment*`, `progressions`, `player`, `itemset`) a `extract_client_data.py`
