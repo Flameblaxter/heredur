@@ -283,11 +283,16 @@ scriptek a kliens assetjeihez).
 - **Adatbázis-böngésző (URL-állapot)** – az `EntityDatabase` a szűrőket és a rendezést az
   URL-be írja (`?q=…&g=…&k=…&lmin=…&lmax=…&s=…&sale=1`), megnyitáskor visszaolvassa, és
   „Link másolása” gombbal másolható a megosztandó cím.
-- **Ismert korlátok** – a kliens-oldali adatbázisok (EntityDatabase / ItemDatabase) csak
-  JavaScripttel töltődnek be, így a keresők az adatbázis-rekordokat nem indexelik (csak a
-  velük körülvett szöveget); az egyedi elemek `#<azonosító>` horgonnyal érhetők el, külön
-  URL nélkül. A nyers adat a `/data/…` JSON-okban mindenki (és minden AI-eszköz) számára
-  elérhető, az `llms.txt` ezeket fel is sorolja. Ezek tartalmi döntések, nem build-hibák.
+- **Statikus listák az adatbázis-oldalakon** – az `EntityDatabase` (12 oldal) és az
+  `ItemDatabase` a build során, szerver-oldalon renderel egy becsukható **tételes listát**
+  (`details.dso-dbstatic`): 300, illetve 400 tétel névvel, típussal/csoporttal és a rekordra
+  mutató horgonnyal (`#<id>`, illetve `#item=<id>`), valamint a csoportok darabszámával. Így a
+  keresők és az AI-crawlerek is látják az adatbázis tartalmát (a HTML szövege 1,3–1,8 ezer
+  karakterről 11–18 ezerre nő oldalanként). A lista a teljes adatbázis egy szelete.
+- **Korlát** – a teljes rekordkészlet (13 455 tárgy, 2 972 szörny…) továbbra sem kerül a
+  HTML-be: a böngésző JavaScripttel tölti be, az egyedi elemek `#<azonosító>` horgonnyal
+  érhetők el (nincs külön URL). A nyers adat a `/data/…` JSON-okban mindenki (és minden
+  AI-eszköz) számára elérhető, az `llms.txt` ezeket fel is sorolja.
 
 ## Wiki-hivatkozások
 

@@ -7,15 +7,45 @@
  * majd kliens oldalon szűr, keres, rendez és lapoz – így a 13 000+ tárgy nem
  * generál külön oldalt. A megjelenés a DSO-téma változóit használja (custom.css).
  */
+import fs from 'node:fs';
+import path from 'node:path';
+
 interface Props {
   /** Egy oldalon megjelenő tárgyak száma */
   pageSize?: number;
+  /** A statikus (keresőknek szánt) lista elemszáma */
+  staticLimit?: number;
 }
 
-const { pageSize = 50 } = Astro.props;
+const { pageSize = 50, staticLimit = 400 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const dataBase = `${base}/data/targyadatbazis`;
 const iconBase = `${base}/media/icons`;
+
+// Statikus, szerver-oldalon renderelt lista a keresőknek és AI-asszisztenseknek
+// (a böngésző a JavaScripttel tölti be a teljes adatbázist; ez a blokk a HTML-ben van).
+let staticGroups: Array<{ name: string; count: number }> = [];
+let staticItems: Array<{ id: string; name: string }> = [];
+let staticTotal = 0;
+try {
+  const dir = path.join(process.cwd(), 'public', 'data', 'targyadatbazis');
+  const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+  staticTotal = Number(index.total ?? 0);
+  staticGroups = (index.groups ?? []).map((group: any) => ({
+    name: String(group.name ?? group.id ?? ''),
+    count: Number(group.count ?? 0),
+  }));
+  const firstGroup = index.groups?.[0]?.id;
+  if (firstGroup) {
+    const records = JSON.parse(fs.readFileSync(path.join(dir, `${firstGroup}.json`), 'utf8'));
+    staticItems = records.slice(0, staticLimit).map((record: any) => ({
+      id: String(record.id),
+      name: String(record.name ?? record.id),
+    }));
+  }
+} catch {
+  staticItems = [];
+}
 ---
 
 <div
@@ -97,6 +127,31 @@ const iconBase = `${base}/media/icons`;
       <p class="dso-itemdb__hint">Válassz egy tárgyat a listából a részletekhez.</p>
     </aside>
   </div>
+
+  {staticItems.length > 0 && (
+    <details class="dso-dbstatic">
+      <summary>
+        Tételes lista keresőknek és AI-asszisztenseknek ({staticTotal} tárgy)
+      </summary>
+      {staticGroups.length > 0 && (
+        <p class="dso-dbstatic__note">
+          Csoportok: {staticGroups.map((group) => `${group.name} (${group.count})`).join(' · ')}
+        </p>
+      )}
+      <ul class="dso-dbstatic__list">
+        {staticItems.map((item) => (
+          <li>
+            <a href={`#item=${encodeURIComponent(item.id)}`}>{item.name}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="dso-dbstatic__note">
+        A fenti lista az adatbázis egy szelete ({staticItems.length} tárgy); a teljes
+        adatbázis a fenti keresővel és szűrőkkel böngészhető, a nyers adat pedig a
+        <a href="/data/targyadatbazis/index.json">JSON-fájlokban</a> érhető el.
+      </p>
+    </details>
+  )}
 
   <noscript>
     <p class="dso-itemdb__hint">A tárgyadatbázis böngészéséhez engedélyezd a JavaScriptet.</p>

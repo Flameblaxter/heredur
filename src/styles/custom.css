@@ -905,6 +905,45 @@ footer .meta {
 .dso-itemdb__sources-detail {
   color: var(--dso-text-dim);
 }
+/* Statikus, keresőknek szánt tételes lista (EntityDatabase / ItemDatabase) */
+.dso-dbstatic {
+  margin-top: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--dso-border-soft);
+  border-radius: 0.2rem;
+  background: var(--dso-panel);
+}
+.dso-dbstatic > summary {
+  cursor: pointer;
+  color: var(--dso-gold-soft);
+  font-size: var(--sl-text-sm);
+}
+.dso-dbstatic__list {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  columns: 2;
+  column-gap: 1.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  font-size: var(--sl-text-xs);
+  line-height: 1.55;
+}
+.dso-dbstatic__list a {
+  color: var(--dso-text);
+}
+.dso-dbstatic__list a:hover {
+  color: var(--dso-gold);
+}
+.dso-dbstatic__note {
+  margin: 0.5rem 0 0;
+  color: var(--dso-text-dim);
+  font-size: var(--sl-text-xs);
+}
+@media (max-width: 40rem) {
+  .dso-dbstatic__list {
+    columns: 1;
+  }
+}
 
 @media (max-width: 56rem) {
   .dso-itemdb__layout {

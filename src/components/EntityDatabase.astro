@@ -11,17 +11,47 @@ interface Props {
   dataset: string;
   pageSize?: number;
   searchPlaceholder?: string;
+  /** A statikus (keresőknek szánt) lista elemszáma */
+  staticLimit?: number;
 }
+
+import fs from 'node:fs';
+import path from 'node:path';
 
 const {
   dataset,
   pageSize = 50,
   searchPlaceholder = 'Név vagy azonosító…',
+  staticLimit = 300,
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const dataBase = `${base}/data/${dataset}`;
 const iconBase = `${base}/media/icons`;
 const idPrefix = `dso-${dataset}`;
+
+// Statikus, szerver-oldalon renderelt lista a keresőknek és AI-asszisztenseknek
+// (a böngésző JavaScripttel tölti be az adatbázist; ez a blokk a HTML-ben van).
+let staticEntries: Array<{ id: string; name: string; kind: string; group: string }> = [];
+let staticTotal = 0;
+try {
+  const indexPath = path.join(process.cwd(), 'public', 'data', dataset, 'index.json');
+  const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  staticTotal = Number(index.total ?? 0);
+  const kindNames = new Map<string, string>(
+    (index.kinds ?? []).map((kind: any) => [String(kind.id), String(kind.name ?? kind.id)]),
+  );
+  const groupNames = new Map<string, string>(
+    (index.groups ?? []).map((group: any) => [String(group.id), String(group.name ?? group.id)]),
+  );
+  staticEntries = (index.records ?? []).slice(0, staticLimit).map((record: any) => ({
+    id: String(record.id),
+    name: String(record.name ?? record.id),
+    kind: kindNames.get(String(record.kind)) ?? '',
+    group: groupNames.get(String(record.group)) ?? '',
+  }));
+} catch {
+  staticEntries = [];
+}
 ---
 
 <div
@@ -119,6 +149,28 @@ const idPrefix = `dso-${dataset}`;
       <p class="dso-entitydb__hint">Válassz egy elemet a listából a részletekhez.</p>
     </aside>
   </div>
+
+  {staticEntries.length > 0 && (
+    <details class="dso-dbstatic">
+      <summary>
+        Tételes lista keresőknek és AI-asszisztenseknek ({staticTotal} elem)
+      </summary>
+      <ul class="dso-dbstatic__list">
+        {staticEntries.map((entry) => (
+          <li>
+            <a href={`#${encodeURIComponent(entry.id)}`}>{entry.name}</a>
+            {entry.kind && <span> — {entry.kind}</span>}
+            {entry.group && <span> · {entry.group}</span>}
+          </li>
+        ))}
+      </ul>
+      <p class="dso-dbstatic__note">
+        A fenti lista az adatbázis egy szelete ({staticEntries.length} elem); a teljes
+        adatbázis a fenti keresővel és szűrőkkel böngészhető, a nyers adat pedig a
+        <a href={`${dataBase}/index.json`}>JSON-fájlokban</a> érhető el.
+      </p>
+    </details>
+  )}
 
   <noscript>
     <p class="dso-entitydb__hint">A böngészéshez engedélyezd a JavaScriptet.</p>
