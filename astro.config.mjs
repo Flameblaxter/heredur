@@ -131,7 +131,21 @@ export default defineConfig({
           items: [
             { label: 'Áttekintés', slug: 'eventek' },
             { label: 'Akciók és boltok', slug: 'akciok' },
+            { label: 'Bolt és árak', slug: 'bolt' },
             ...liveEventSidebarItems(),
+          ],
+        },
+        {
+          // Játékrendszerek: napi kihívások, gyűjtőalbum, szezonbérlet, torony, PvP, VIP.
+          label: 'Játékrendszerek',
+          items: [
+            { label: 'Napi kihívások', slug: 'napi-kihivasok' },
+            { label: 'Gyűjtőalbum', slug: 'gyujtoalbum' },
+            { label: 'Szezonbérlet', slug: 'szezonberlet' },
+            { label: 'A végtelen torony szintjei', slug: 'veg-telen-torony' },
+            { label: 'Becsület-szintek és PvP rangok', slug: 'becsulet-szintek' },
+            { label: 'VIP- és veteránszintek', slug: 'vip-szintek' },
+            { label: 'Foglalatbővítés költségei', slug: 'foglalat-bovites' },
           ],
         },
         {

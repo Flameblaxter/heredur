@@ -39,6 +39,7 @@ import build_sale_pages  # noqa: E402
 import build_status_effects  # noqa: E402
 import build_event_pages  # noqa: E402
 import build_extra_data  # noqa: E402
+import build_game_data  # noqa: E402
 import build_item_database  # noqa: E402
 import build_item_icons  # noqa: E402
 import build_world_data  # noqa: E402
@@ -212,6 +213,7 @@ def main() -> int:
     build_calculators.main()
     build_riftforce.main()
     build_status_effects.main()
+    build_game_data.main()
     build_event_data.main()
     build_sale_pages.main()
     if args.skip_calendar:

@@ -1,0 +1,19 @@
+---
+title: Gyűjtőalbum
+description: A gyűjtőalbum fejezetei, szettjei és tételes listája – pontokkal és a szett-jutalmakkal a játék klienséből.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A játék **gyűjtőalbumának** (stickerbook) teljes tétellistája: fejezetenként és szettenként,
+tételenként a pontokkal (ritkaság szerint) és a **szett jutalmaival** (hány ponttól mit ad).
+Az adat a `stickerbook` és `stickerbookitem` táblákból, a tárgyak neve és ikonja a
+[[Tárgyadatbázis]]ból, a fejezet- és szettnevek a `db.stickerbookcategory` szövegeiből.
+
+A **Csoport** a szettet (pl. *Sárkányporontyok*), a **Típus** a fejezetet (kosztümök, emote-ok,
+hátasok, kedvencek, díszítők, zsoldosok) jelöli. A részletek panelen a tétel pontjai és a
+szett jutalom-létrája látszik.
+
+<EntityDatabase dataset="gyujtoalbum" searchPlaceholder="Tétel neve vagy azonosítója…" />

@@ -150,6 +150,10 @@ saját nyitóoldala (`index.mdx`), amely automatikusan listázza a bejegyzéseke
 | `hatasok/` | **Állapothatások** – buffok/debuffok/közmetikai hatások (EntityDatabase, `public/data/hatasok`) | – |
 | `bossok/` | **Bossok** – boss-rangú szörnyek (EntityDatabase, `public/data/bossok`) | – |
 | `akciok/` | **Akciók és esemény-boltok** – generált `.md` (`tools/build_sale_pages.py`) | – |
+| `bolt/` | **Bolt és árak** – tárgyak bolt-ajánlatai árral (EntityDatabase, `public/data/bolt`) | – |
+| `gyujtoalbum/` | **Gyűjtőalbum** – a gyűjtőalbum szettjei és tételei, szett-jutalmakkal (EntityDatabase, `public/data/gyujtoalbum`) | – |
+| `napi-kihivasok/` | **Napi kihívások** – célok, szinttartomány, nehézségenkénti jutalmak (EntityDatabase, `public/data/napi-kihivasok`) | – |
+| `szezonberlet/`, `veg-telen-torony/`, `becsulet-szintek/`, `vip-szintek/`, `foglalat-bovites/` | **Játékrendszerek** – generált `.md` tábla-oldalak (`tools/build_game_data.py`) | – |
 | `receptek/` | **Kézműves receptek** – kliensből generált adatbázis | – |
 | `dragako-kalkulator/`, `runa-kalkulator/`, `hasadekero-kalkulator/` | **Kalkulátorok** – drágakő- és rúnafejlesztés (`UpgradeCalculator.astro`, `public/data/dragako`, `public/data/runa`), valamint a Hasadékerő szintjei és fejlesztési költsége (`RiftForceCalculator.astro`, `public/data/hasadekero`) | – |
 | `teljesitmenyek/` | **Teljesítmények** – kliensből generált adatbázis | – |
@@ -479,6 +483,50 @@ Három további adatkészlet (`EntityDatabase`-böngészővel, illetve generált
 Az `EntityDatabase` az opcionális `icon` mezőt a listában és a részletes fejlécben is
 megjeleníti, és elrejti a Szint szűrőt, ha egyik rekordnak sincs szinttartománya
 (pl. állapothatások).
+
+## Játékrendszerek (bolt, gyűjtőalbum, napi kihívások, szezonbérlet, torony, PvP, VIP)
+
+A `tools/build_game_data.py` a kliens játékrendszer-tábláiból állít elő három
+`EntityDatabase`-adatbázist és öt generált tábla-oldalt. A táblákat az
+`extract_client_data.py` `EXTRA_TABLES` listája nyeri ki (`offer*`, `shop*`, `itemcurrency`,
+`stickerbook*`, `dailychallenges`, `seasonpass*`, `endlesstower*`, `honorlevels.xml`,
+`highscorerankrewards`, `overall*rankingrewards`, `battlegroundsettings`, `viplevels`,
+`privileges`, `veteranlevels`, `xplevels`, `xpfactors`, `talentxplevel*`, `stacksize`,
+`socketextensioncosts`, `difficultyfactors`, `travelcosts`, `equipmentskin`,
+`ingredient_bag`, `wishingwell`, `hatcheggs`, `craftingcakes`, `equipmentcolor`), valamint a
+`language/{hu,en}/maps.xml` (térképnevek).
+
+- `public/data/bolt/` – bolt-ajánlatok **tárgyak szerint** (2123): `kind` = ajánlat-típus
+  (`OfCt`, pl. páncél, bájital, hátas, esemény-ajánlat), `group` = bolt-család
+  (`alchemist_hub*` → gyógyszerész, `crafting_hub*` → kézműves, `equip_hub`/`smith_hub` →
+  felszerelés, `gambler_trader`/`jewelry_hub` → ékszerész, `monger_*` → esemény-kereskedő,
+  `global_rc_trader`/`privileged_trader_hub_all` → andermant-bolt …). A `sections` az ajánlatokat
+  sorolja (ár, darabszám, bolt, kedvezmény). Ár: `PRRC` = andermant, `PRVC` = érme,
+  `PRGP` = arany, `PRIC`/`PREC` = a bolt pénzneme (az `itemcurrency` `CURI` tárgya) vagy
+  „tárgy-pénznem” / „esemény-pénznem”, `PRAR` = különleges pénznem; a kedvezmény a
+  `DISC`/`CSTO` `esemény:0.x` párjaiból (%). Kihagyva: `offer_legacy`, `offer_QA`,
+  `offer_packagecontent` (kivéve ha bolt hivatkozik rá), a `HIDE = True` ajánlatok és azok,
+  amelyeknek a tárgya nincs a tárgyadatbázisban.
+- `public/data/gyujtoalbum/` – a `stickerbookitem` 813 tétele: `kind` = fejezet
+  (`sb_costume`, `sb_emotes` … a `SBCI`/`SBSI` szerint), `group` = szett (`SIDS`), a részletekben
+  a `RUIT` ritkaság szerinti pontjai, a `sections`-ben a szett jutalom-létrája (`SRWD`
+  `pont:tárgy:darab`). A nevek a tárgyadatbázisból (`ITMS`), a fejezet-/szettnevek a
+  `db.stickerbookcategory` `…Title` kulcsaiból.
+- `public/data/napi-kihivasok/` – a `dailychallenges` 1541 sora `(LcID, Tier, AObV)` szerint
+  összevonva (123 kihívás): `kind` = `cICT` (boss/általános/PvP/főzős/visszatérő), `group` =
+  tier, `level` = `MNPL`–`MXPL`; a `sections` „Változatok” a nehézségenkénti (`CHDI`) jutalmakat
+  sorolja (`VC` = érme, `RC` = andermant, `HC` = dicsőségérme, `Loot:` = tárgy; a
+  `,CharacterLevel` = karakterszinttel skálázódó). A leírás a `gui.window` `…_desc` kulcsaiból, a
+  célok szörnyei a `szornyek` adatbázisból.
+- Generált `.md` oldalak (`write_if_changed`, `generated: true`): `szezonberlet/` (küldetések a
+  `seasonpassmissions` + a 60 szint három jutalom-sávja: `SPAF`/`SPAI`/`SPAS` = ingyenes/arany/
+  vörös bérlet), `veg-telen-torony/` (az `endlesstower` 100 szintje, a név a `maps.xml`-ből, a
+  jutalom az `FCRD` `Loot:`/`RC:` tokenjeiből), `becsulet-szintek/` (`honorlevels.xml` szintek és
+  `pvptitleXX` rangok, `highscorerankrewards`/`overallrankingrewards`/`overallpvprankingrewards`
+  helyezés-jutalmak `ROPF`–`RKPO`, `battlegroundsettings` PvP módok), `vip-szintek/`
+  (`viplevels` `UNLE`/`Gift` + `privileges` `XPBo`, `veteranlevels`), `foglalat-bovites/`
+  (`socketextensioncosts` foglalat-szintenként, `Racm`…`Ramy` ritkaság-oszlopokkal).
+- A `update_item_database.py` a pipeline részeként futtatja (`build_game_data.main()`).
 
 ## Fejlesztés-kalkulátorok (drágakő, rúna)
 

@@ -23,8 +23,24 @@ asztali gépen és mobilon is.
   [Küldetések](https://flameblaxter.github.io/heredur/kuldetesek/).
 - [Állapothatások](https://flameblaxter.github.io/heredur/hatasok/) – buffok, debuffok és
   kozmetikai hatások leírással, ikonnal, jelleg és PvP szerint szűrve.
+- [Bolt és árak](https://flameblaxter.github.io/heredur/bolt/) – mennyibe kerül egy tárgy,
+  melyik boltban és mekkora kiszerelésben, kedvezménnyel.
+- [Napi kihívások](https://flameblaxter.github.io/heredur/napi-kihivasok/) és
+  [Gyűjtőalbum](https://flameblaxter.github.io/heredur/gyujtoalbum/) – célok, jutalmak,
+  illetve a gyűjtőalbum szettjei és jutalom-létrái.
 - [Kasztok](https://flameblaxter.github.io/heredur/kasztok/) – az öt játszható kaszt
   képességei és talentjei.
+
+**Játékrendszerek**
+
+- [Szezonbérlet](https://flameblaxter.github.io/heredur/szezonberlet/) – küldetések és a
+  60 szint jutalom-sávjai (ingyenes, arany, vörös bérlet).
+- [A végtelen torony szintjei](https://flameblaxter.github.io/heredur/veg-telen-torony/) –
+  az Ősi romok 100 szintje a szintenkénti jutalmakkal.
+- [Becsület-szintek és PvP rangok](https://flameblaxter.github.io/heredur/becsulet-szintek/) –
+  rangok, ranglista-jutalmak és csatatér-módok.
+- [VIP- és veteránszintek](https://flameblaxter.github.io/heredur/vip-szintek/) és
+  [Foglalatbővítés költségei](https://flameblaxter.github.io/heredur/foglalat-bovites/).
 
 **Eszközök**
 

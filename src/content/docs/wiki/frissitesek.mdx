@@ -4,7 +4,7 @@ description: A Heredúr oldal saját változásai – mi került be, mi módosul
 cimkek: [frissítések, változások, napló]
 tipus: wiki
 aliasok: [Oldal frissítései, Változásnapló]
-frissitve: 2026-12-25
+frissitve: 2026-12-29
 ---
 
 Ezen a lapon a **Heredúr oldal saját változásai** követhetők nyomon: mi került be,
@@ -16,6 +16,28 @@ A Drakensang Online hivatalos frissítései (Patch Notes és karbantartások) ma
 fordítással külön lapon olvashatók: [[Játék frissítései]].
 Ez a lap csak az oldal saját fejlesztéseit naplózza.
 :::
+
+## 2026. december 29.
+
+**Új adatbázisok és oldalak a kliens adataiból**
+
+- **Bolt és árak** (Eventek menü): a kliens `offer*`, `shop` és `itemcurrency`
+  tábláiból – tárgyak szerint csoportosítva, hogy mennyibe kerül (andermant, érme,
+  arany, tárgy- vagy esemény-pénz), melyik boltban és mekkora kiszerelésben, milyen
+  kedvezménnyel. Bolt-család (csoport) és ajánlat-típus (típus) szerint szűrhető.
+- **Napi kihívások**, **Gyűjtőalbum** (EntityDatabase-adatbázisok, *Játékrendszerek*
+  menü): a napi kihívások céljai, szinttartománya és nehézségenkénti jutalmai, illetve
+  a gyűjtőalbum fejezetei, szettjei és a szett-jutalmak.
+- **Szezonbérlet** oldal: a küldetések és a 60 szint három jutalom-sávja (ingyenes,
+  arany, vörös bérlet).
+- **A végtelen torony szintjei**: az *Ancestral Ruins* 100 szintje a magyar térképnevekkel
+  és a szintenkénti jutalmakkal.
+- **Becsület-szintek és PvP rangok**: a becsület-szintek rangnevekkel, a ranglista-jutalmak
+  és a PvP módok szabályai.
+- **VIP- és veteránszintek**, valamint **Foglalatbővítés költségei** (drágakőfoglalat
+  bővítése foglalat-szintenként és ritkaságonként).
+- A kinyerés a `maps.xml` magyar térképneveivel és a játékrendszerek tábláival bővült
+  (`extract_client_data.py`), az új adatokat a `tools/build_game_data.py` állítja elő.
 
 ## 2026. december 25.
 

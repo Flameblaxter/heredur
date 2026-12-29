@@ -1,0 +1,19 @@
+---
+title: Napi kihívások
+description: A napi kihívások típusai, céljai, szinttartományai és jutalmai nehézségenként a játék klienséből.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A játék **napi kihívásai** (boss-, általános, PvP-, főzős kihívások, visszatérő napi sorozatok)
+céljaikkal, szinttartományaikkal és **nehézségenkénti jutalmaikkal**. Az adat a
+`dailychallenges` táblából, a kihívások leírása a `gui.window` szövegeiből, a célban szereplő
+szörnyek neve a [[Szörnyek]] adatbázisából származik.
+
+A **Csoport** a kihívás szintjét (tier), a **Típus** a kihívás fajtáját jelöli. A részletek
+panelen a cél, a szinttartomány és a változatok (nehézség + jutalom) látszanak; a jutalom
+`VC`/`RC`/`HC` pénzneme és a `Loot:` tárgyak.
+
+<EntityDatabase dataset="napi-kihivasok" searchPlaceholder="Kihívás szövege vagy azonosítója…" />

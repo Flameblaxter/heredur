@@ -1,0 +1,21 @@
+---
+title: Bolt és árak
+description: A játék kliensének bolt-ajánlatai tárgyak szerint – ár, bolt, darabszám és kedvezmény, bolt-család és ajánlat-típus szerint szűrve.
+sidebar:
+  hidden: true
+---
+
+import EntityDatabase from '../../../components/EntityDatabase.astro';
+
+A játék kliensének **bolt-ajánlatai** tárgyak szerint: mennyibe kerül (andermant, érme,
+arany, tárgy- vagy esemény-pénz), melyik boltban és mekkora kiszerelésben (darabszám),
+és milyen kedvezmény tartozik hozzá. Az adat az `offer*`, `shop` és `itemcurrency`
+táblákból, a tárgyak neve és ikonja a [[Tárgyadatbázis]]ból származik.
+
+A **Csoport** a bolt-családot jelöli (gyógyszerész, kézműves és receptek, felszerelés-kereskedő,
+ékszerész és szerencsejáték, hátaskereskedő, andermant- és kiváltság-bolt, esemény-kereskedő,
+töredék-kereskedő, esemény-pénz bolt), a **Típus** pedig az ajánlat fajtáját (páncél, bájital,
+hátas, drágakő, esemény-ajánlat …). A részletek panelen az összes ajánlat látszik
+(ár, darabszám, bolt, kedvezmény).
+
+<EntityDatabase dataset="bolt" searchPlaceholder="Tárgy neve vagy azonosítója…" />

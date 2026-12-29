@@ -48,7 +48,16 @@ EXTRA_TABLES = (
     "events|events_legacy|events_sales|events_maplocal|event_progressbar|statuseffect_events|"
     # Tárgy-alapértékekhez és szett-effektekhez: varázslat-sablonok, szintfüggő
     # szorzók (progressions), állapothatások, tárgy-globálisok.
-    "enchantment[^/]*|progressions|globals_item|statuseffect|statuseffect_player[^/]*|statuseffectlevelmodifier"
+    "enchantment[^/]*|progressions|globals_item|statuseffect|statuseffect_player[^/]*|statuseffectlevelmodifier|"
+    # Bolt és árak: ajánlatok (offer*) és a boltok kínálata, valamint az andermant-csomagok.
+    "offer[^/]*|shop[^/]*|presalediscount|paymentpackages|paymentpackageshowlist|paymentitem|"
+    # Játékrendszerek: szezonbérlet, gyűjtőalbum, napi kihívások, végtelen torony.
+    "seasonpassmissions|seasonpassrewards|stickerbook[^/]*|dailychallenges|endlesstower[^/]*|"
+    # Rangok, szintek, tapasztalat, költségek (PvP, VIP, XP, foglalatbővítés).
+    "honorlevels|honorpoints|highscorerankrewards|overallrankingrewards|overallpvprankingrewards|"
+    "leaderboard|battlegroundsettings|viplevels|privileges|veteranlevels|xplevels|xpfactors|"
+    "talentxplevel[^/]*|stacksize|socketextensioncosts|difficultyfactors|travelcosts|equipmentskin|"
+    "ingredient_bag|wishingwell|hatcheggs|craftingcakes|equipmentcolor"
 )
 
 # A tárgy-, kaszt- és világadatokhoz kellett fájlok (a bundle-n belüli útvonalra illesztett regexek).
@@ -57,6 +66,8 @@ DEFAULT_PATTERNS = [
     rf"^export_win32/data/tables/db/({EXTRA_TABLES})\.(ert|xml)$",
     r"^export_win32/language/(hu|en)/(db|gui)\.[^/]*\.xml$",
     r"^export_win32/language/(hu|en)/quest\.[^/]*\.xml$",
+    # Térképnevek (maps.names) – az esemény- és torony-térképek magyar neveihez.
+    r"^export_win32/language/(hu|en)/maps\.xml$",
 ]
 
 
