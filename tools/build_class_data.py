@@ -164,6 +164,28 @@ def pick_description(row: dict[str, str], hu: dict[str, str], en: dict[str, str]
     return ""
 
 
+def pick_extra_descriptions(row: dict[str, str], hu: dict[str, str], en: dict[str, str]) -> dict[str, str]:
+    """A magasabb talentumszintekhez tartozó leírások (`…Description2`, `…Description3`…).
+
+    A kliens nyelvenként több szintet is leír (pl. „Elérhetővé válik a 2. szinten: …”,
+    „Növekedés talentumszintenként: …”) – ezek `description2`, `description3` kulccsal
+    kerülnek az adatba.
+    """
+    for base in (row.get("IDEN", ""), row.get("NAME", "")):
+        if not base:
+            continue
+        extras: dict[str, str] = {}
+        for index in range(2, 5):
+            text = clean_text(hu.get(f"{base}Description{index}")) or clean_text(
+                en.get(f"{base}Description{index}")
+            )
+            if text:
+                extras[f"description{index}"] = normalize_game_text(text)
+        if extras:
+            return extras
+    return {}
+
+
 def to_int(value: str, default: int = 0) -> int:
     try:
         return int(float(value))
@@ -284,6 +306,7 @@ def build() -> int:
                     "unlock": to_int(talent_row.get("UNLE", "")),
                     "maxXp": to_int(talent_row.get("MxXP", "")),
                     "description": pick_description(talent_row, hu, en),
+                    **pick_extra_descriptions(talent_row, hu, en),
                 }
             skills.append(
                 {
@@ -319,6 +342,7 @@ def build() -> int:
                     "unlock": to_int(row.get("UNLE", "")),
                     "maxXp": to_int(row.get("MxXP", "")),
                     "description": desc,
+                    **pick_extra_descriptions(row, hu, en),
                 }
             )
         class_talents.sort(key=lambda t: (t["unlock"], t["name"]))
@@ -342,6 +366,7 @@ def build() -> int:
                     "icon": row.get("cIIC", ""),
                     "unlock": to_int(row.get("UNLE", "")),
                     "description": normalize_game_text(desc),
+                    **pick_extra_descriptions(row, hu, en),
                 }
             )
         fame_traits.sort(key=lambda t: (t["unlock"], t["name"]))
@@ -372,6 +397,7 @@ def build() -> int:
                     "unlock": to_int(row.get("UNLE", "")),
                     "category": category,
                     "description": normalize_game_text(desc),
+                    **pick_extra_descriptions(row, hu, en),
                 }
             )
         wisdom_talents.sort(key=lambda t: (t["unlock"], t["name"]))

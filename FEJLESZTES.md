@@ -485,7 +485,11 @@ python tools/build_item_icons.py       # a képesség-/talentikonok is ide kerü
 
 - `public/data/kasztok/<id>.json` – kasztnév (hu/en), szlogen, szerep, leírás, erőforrás,
   fegyverstílus, kezdő képesség és felszerelés, képességek, kaszt-talentek,
-  hírnév-tulajdonságok, tudás-/csoport-talentek (mind ikon-útvonallal).
+  hírnév-tulajdonságok, tudás-/csoport-talentek (mind ikon-útvonallal). A talenteknél a
+  **magasabb talentumszintek leírása** (`…Description2`, pl. „Elérhetővé válik a 2. szinten: …”,
+  „Növekedés talentumszintenként: …”) `description2` mezőként kerül az adatba, és a
+  képesség-/talentkártyán a fő leírás alatt, elválasztóvonallal jelenik meg (100 talent
+  érintett a magyar szövegekben).
 - A képességleírásokban a kliens `{0:t:…}` értékhelyei `X` jelölést kapnak; a játék
   színkódjait a `src/lib/game-text.mjs` `renderGameText` függvénye alakítja HTML-re
   (a tárgyadatbázis és a kasztoldalak is ezt használják).

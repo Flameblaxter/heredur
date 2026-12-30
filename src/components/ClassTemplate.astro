@@ -160,6 +160,12 @@ const formatNumber = (value: number) =>
                       class="dso-skill__talent-body"
                       set:html={renderGameText(skill.talent.description)}
                     />
+                    {skill.talent.description2 && (
+                      <div
+                        class="dso-skill__talent-body dso-skill__more"
+                        set:html={renderGameText(skill.talent.description2)}
+                      />
+                    )}
                   </details>
                 )}
               </article>
@@ -194,6 +200,9 @@ const formatNumber = (value: number) =>
                   </div>
                 </header>
                 <div class="dso-skill__desc" set:html={renderGameText(item.description)} />
+                {item.description2 && (
+                  <div class="dso-skill__desc dso-skill__more" set:html={renderGameText(item.description2)} />
+                )}
               </article>
             ))}
           </div>

@@ -1272,6 +1272,12 @@ footer .meta {
   color: var(--dso-text-dim);
   line-height: 1.5;
 }
+/* A magasabb talentumszintek leírása (…Description2) a fő leírás alatt */
+.dso-skill__more {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--dso-border-soft);
+}
 
 
 /* Általános adatbázis-böngésző (EntityDatabase.astro: szörnyek, területek, küldetések) */
