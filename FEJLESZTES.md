@@ -530,13 +530,17 @@ python tools/extract_client_data.py    # tárgy-, kaszt-, világ-, kiegészítő
 python tools/build_world_data.py       # -> public/data/szornyek, teruletek, kuldetesek
 python tools/build_bosses.py           # -> public/data/bossok (boss-rangú szörnyek)
 python tools/build_extra_data.py       # -> public/data/teljesitmenyek, szettek, receptek, npck
-python tools/build_status_effects.py   # -> public/data/hatasok (állapothatások)
+python tools/build_status_effects.py   # -> public/data/hatasok (állapothatások, 15 tábla)
 python tools/build_calculators.py      # -> public/data/dragako, runa (fejlesztés-kalkulátorok)
 python tools/build_riftforce.py        # -> public/data/hasadekero (Hasadékerő-kalkulátor)
+python tools/build_game_data.py        # -> public/data/bolt, gyujtoalbum, napi-kihivasok + 5 tábla-oldal
 python tools/build_event_data.py       # -> public/data/esemenyek
 python tools/build_sale_pages.py       # -> src/content/docs/akciok/index.md (akciók és boltok)
 python tools/fetch_event_calendar.py   # -> public/data/esemenyek/calendar.json (fórum-naptár)
 python tools/build_event_pages.py      # -> src/content/docs/eventek/*.md (generált eseményoldalak)
+python tools/build_item_sources.py     # -> public/data/forrasok/index.json („hol szerezhető”)
+python tools/build_feed.py             # -> public/feed.xml (Atom hírfolyam)
+python tools/build_ics.py              # -> public/esemenyek.ics (iCalendar naptár)
 ```
 
 A kliens verziója: az `extract_client_data.py` a kliens futtatható fájljából
