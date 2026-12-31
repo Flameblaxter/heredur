@@ -53,15 +53,21 @@ A **malacok** helye térképenként változó (térképenként 5 darab); a fő e
 
 - Az esemény saját **event-sávja** és **jutalomboltja** van (patkányszörnyek és
   Hulladékládák is adhatnak tárgyakat).
-- **Egyedi kisállat: Ratatoxie** – +25% károk, +15% életerő, +20% méreg-ellenállás;
+- **Egyedi kisállat: [[targy:pet_PRK|Ratatoxie]]** – +25% károk, +15% életerő, +20% méreg-ellenállás;
   bónusz: +10% esély egy extra véletlenszerű tárgyledobásra a Hulladékládák ládáiból.
-- **Szennyes sárkány** (mount).
-- **Plagueborn Regalia** – 4 darabból álló egyedi szett (sisak + 2 gyűrű + dísz),
+- **[[targy:mount_CED|Szennyes sárkány]]** (mount).
+- **[[szett:PRset_warrior|Plagueborn Regalia]]** ([Pestisszülöttei díszruha]) – 4 darabból álló egyedi szett (sisak + 2 gyűrű + dísz),
   minden kasztnak elérhető; 500 Miasma drágakővel és 50 egyedi készletanyaggal készül.
   Szettbónuszok minden kasztnál: 2/4 → +20% maximális életerő, 3/4 → +20% sebzés,
   4/4 → 20 másodpercre **mérgező alak**.
 - A **vár alatti csatorna** bossának ládája adhat kulcsot, amelyből a munkapadon
   készül a nagy zöld láda (**Hulladékláda**) kulcsa.
+
+## Videók
+
+[[video:1ZbcWUuapEM – Kingshill férges csatornái és a 2 mini]]
+[[video:5_MKKHpfVWA – Csatorna event malacai – Királyi kripta alatt]]
+[[video:ilmoK6NOnTk – Csatorna event malacai – Kikötő alatt]]
 
 Lásd még: [[Kingshill férges csatornái – Mérges gázok]], [[Szettek]], [[Tárgyadatbázis]],
 [[Küldetések]], [[Bossok]].

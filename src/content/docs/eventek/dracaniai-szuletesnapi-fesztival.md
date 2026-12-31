@@ -61,4 +61,10 @@ változatai), amit eventes térképeken és a mini eventen lehet megszerezni.
   lehet kinyitni – ez adhatja a **sárkány hátast**. A misztikus fegyver receptjéhez
   Kingshillben a **Kiránál** kell megcsinálni a küldetést.
 
+## Videók
+
+[[video:YQa1m9OfRIA – Születésnapi event]]
+[[video:j-i7pXvKia0 – Arany piñata botok beszerzése és felhasználása]]
+[[video:zVuBfZ5m4tM – Születésnapi mini event]]
+
 Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Küldetések]], [[Bossok]].

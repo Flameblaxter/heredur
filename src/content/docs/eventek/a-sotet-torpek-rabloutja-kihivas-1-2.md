@@ -38,10 +38,14 @@ szerzed össze.
 
 ## Villám szett
 
-- A **Villám szett** 4 részből áll (vállvért, köpeny, öv, gyűrű) – minden kasztnak külön
+- A **[[szett:set_blackdwarf2026_warrior|Villámerő]]** szett 4 részből áll (vállvért, köpeny, öv, gyűrű) – minden kasztnak külön
   változata van.
 - Az összetevőket a map1 és map2 őrszemjei, valamint a 10 kulcsos amforák adhatják.
 - Az **egyedi** elkészítéséhez szükséges összetevőt szintén az őrszemek és amforák
   dobhatják (map1 és map2).
+
+## Videók
+
+[[video:NrjirKD_dKg – Sötét törpék rablóútja, Viscanium]]
 
 Lásd még: [[Szettek]], [[Tárgyadatbázis]], [[Bossok]], [[Küldetések]].

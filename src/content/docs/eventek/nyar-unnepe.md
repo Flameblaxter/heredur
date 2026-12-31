@@ -45,5 +45,9 @@ eventhaladást pedig csak azok kapják, akik megveszik az eventes köpenyt.
 - Új küldetés: **Ékszer Jutalom – Nyár** (Kalodoro, Emilia): 100× Nyári Napforduló
   Zseton beváltásáért az **Ander Erő Ékszere** (eseményenként egyszer).
 
+## Videók
+
+[[video:N6aIsTDo7yY – Nyár ünnepe (vásárlás)]]
+
 Lásd még: [[Felkészülés a nyár ünnepére]], [[Tárgyadatbázis]], [[Szettek]],
 [[Küldetések]].

@@ -57,4 +57,8 @@ A munkapadban **az az egyedi lesz az eredmény, amelyiket az első helyre teszed
 - Az ékkő minden kasztnak mást ad.
 - A **vitézség kulcsos ékköve** a csoportos Örök pályán eshet (mágikus rangban).
 
+## Videók
+
+[[video:vaetjTZ1f04 – Nagyvadvadászat]]
+
 Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Bossok]], [[Küldetések]].

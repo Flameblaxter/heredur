@@ -53,4 +53,10 @@ nagyobb kihívásokra.
   tárgyakban, hogyan álljunk neki egy varázslat áthelyezésének, hogyan kell kraftolni.
 - **Fennec** (a kezdő „ingyen kőzúzás”): már csak **egyszer** engedi bezúzni.
 
+## Videók
+
+[[video:7DfUlFt6mzE – Kezdőknek – 100-as szint újdonságai]]
+[[video:_9tY84m-xEk – Drakensang – teszt szerver, hogyan?]]
+[[video:RhyW-uGDzu8 – DSO alapok – varázslat áthelyezés, kraftolás]]
+
 Lásd még: [[Rúnák és drágakövek]], [[GYIK]], [[Tárgyadatbázis]].

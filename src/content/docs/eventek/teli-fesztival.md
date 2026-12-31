@@ -92,4 +92,9 @@ A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szü
   megvenni andermantért; a karácsonyfába lehet összerakni őket. A sütemény sok mindent
   ad. A mézeskalácsember a Kingshill központjában lévő téli fánál készül.
 
+## Videók
+
+[[video:nW5lPqNOs_8 – Téli event és a 3 mini]]
+[[video:oZxDWcpdZaU – Tél ünnepe – Fagyott mező (mini)]]
+
 Lásd még: [[Játék frissítései]], [[Térképek és Kazamaták]].

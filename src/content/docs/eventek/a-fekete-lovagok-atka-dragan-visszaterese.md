@@ -72,5 +72,9 @@ Mystral éjjel, Disztelen Sír). A miniben 2/3 lélek szerezhető be.
 - A „Köpennyel” szóló farm belépő árai: sima szett 200–200 Nagyhatalmú gyöngy,
   fejlesztett szett 400–400 Nagyhatalmú gyöngy; az event öltözék kb. 9k forint.
 
+## Videók
+
+[[video:hDBfvXI86EQ – Dragan és a mini event]]
+
 Lásd még: [[Betekintés a múltba]], [[Szettek]], [[Teljesítmények]], [[Bossok]],
 [[Tárgyadatbázis]].

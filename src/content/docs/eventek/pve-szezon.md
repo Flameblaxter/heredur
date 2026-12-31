@@ -39,9 +39,9 @@ térképein gyűjtöd a ranglista-pontokat. Van **egyéni** és **csoportos** ra
 
 ### Örök Harag Ékköve
 
-- **Örök Harag Ékköve** (Legendáris): +250% magasabb pokoli töredék. A munkapadon
+- **[[targy:jewel_pve_event_uncommon|Örök Harag Ékköve]]** (Legendáris): +250% magasabb pokoli töredék. A munkapadon
   készül: Örök Harag Ékköve (Legendáris) ×1, a düh esszenciája ×1, Fényes por ×36 075.
-- **Örök Harag Ékköve (Lite)**: +100% magasabb pokoli töredék – a PvE szezon
+- **[[targy:jewel_pve_event_new_uncommon|Örök Harag Ékköve (Lite)]]**: +100% magasabb pokoli töredék – a PvE szezon
   ranglista-jutalma.
 - Az új összetevő (**a düh esszenciája**) a PvE szezon ranglista-jutalmaiból származik:
   garantáltan az **egyéni 1. helyezésért**, 3% eséllyel az egyéni 2.–3. helyért és a
@@ -69,5 +69,9 @@ A **Bajnoki főzet** a PvE szezon ranglista-pontjait növeli 1 órán át:
 | Bajnoki főzet (reguláris) | +100% |
 | Bajnoki főzet (erőteljes) | +200% |
 | Bajnoki főzet (hatalmas) | +500% |
+
+## Videók
+
+[[video:eW9pGHlh6tU – DSO új Season Pass – minden, amit tudnod kell]]
 
 Lásd még: [[PvP szezon]], [[Tárgyadatbázis]], [[Teljesítmények]], [[Eventek]].

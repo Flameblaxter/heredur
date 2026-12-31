@@ -29,4 +29,8 @@ laboratóriumából megszökött gépek és a kapzsiság démonai ellen harcolsz
   köpenyt** (kb. 1000 belépő kell hozzá).
 - A **Pengés őrszem** kísérő tárgyait az eventes térképen a **4 láda** adhatja.
 
+## Videók
+
+[[video:NCkRMpIyprg – Rakétások lázadása]]
+
 Lásd még: [[Tárgyadatbázis]], [[Küldetések]], [[Bossok]].

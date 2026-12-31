@@ -61,4 +61,9 @@ töredékek szerezhetők:
   - különbség a többi kaszthoz képest: **herald köpeny** életerővel + **kingshill
     amulett** életerővel (minimum 20 maxos ametiszt kell mágusként).
 
+## Videók
+
+[[video:99IWANz-X8o – PvP alapok]]
+[[video:5ABd-gCgQCY – Erőd támadása, PvP]]
+
 Lásd még: [[Rúna-fejlesztés kalkulátor]], [[Drágakő-kalkulátor]], [[Tárgyadatbázis]].

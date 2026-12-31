@@ -27,4 +27,8 @@ hogy megvédd a tudást. Az esemény saját event-sávval és eventes mapokkal f
   a **Vörös Draco készlet** elkészítéséhez szükségesek a munkaasztalon (a Draco
   tárgyalkatrészekhez illeszkednek).
 
+## Videók
+
+[[video:CdbWL9lSrmM – Új Draco mitikus szett minden kasztnak]]
+
 Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Küldetések]].

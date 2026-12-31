@@ -31,6 +31,8 @@ küldetések, vérfarkasok, valamint a Vérmágus szerelése.
 
 ## Vérmágus szett
 
+A Vérmágus figura (háziállat): [[targy:pet_bloodmage_epic|Vérmágus figura]].
+
 A Vérmágus dropolja vagy craftolódik: 2 kezes fegyver, gyűrű, öv, nyaklánc.
 Szettbónuszok: 1. +22 232 életerő; 2. a gyógyítás-szféra felvételekor 10 másodpercre
 2% életerő regenerálódik; 3. a gyógyítás-szféra felvételekor 20 másodpercre +20% sebzés;

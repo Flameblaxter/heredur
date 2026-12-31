@@ -65,4 +65,10 @@ allapot: kesz
 - A **kéziszerszámos** és a **Ragyogó barlang** küldetés Jarlshofnban a zöld
   küldetéses kereskedőnél vehető fel.
 
+## Videók
+
+[[video:4tQAdfKDweE – Minden Twisted Wood rejtett teljesítmény]]
+[[video:BAUBj92HUQU – Torz erdői küldik és az elveszettek megkeresése]]
+[[video:JvRbDij46U0 – Egy rejtett teljesítmény, amit a fejlesztők elrejtettek?]]
+
 Lásd még: [[Teljesítmények]], [[Küldetések]], [[Térképek és Kazamaták]].

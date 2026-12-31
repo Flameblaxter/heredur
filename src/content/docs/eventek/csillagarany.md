@@ -30,4 +30,8 @@ több sávos kihívás.
 - A **Csillag arany tombola** megszűnt.
 - Az esemény alatt egy effekt **800 közösségi érméért** kapható.
 
+## Videók
+
+[[video:_ln9C7mG4Ro – Csillagarany event]]
+
 Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Bossok]], [[Küldetések]].

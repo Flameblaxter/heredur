@@ -58,5 +58,10 @@ tárgyak és az őszi rúna.
 - A **hátas receptje** Oldfieldben küldetésből szerezhető meg; az első összetevőt
   Gwenfara dobja.
 
+## Videók
+
+[[video:8PMz5TwnUKE – A Szellemek ünnepe]]
+[[video:jU_hJJL0kyQ – Szellemek ünnepe mini event]]
+
 Lásd még: [[Szellemek ünnepe – Visszatérő holtak]], [[Tárgyadatbázis]], [[Szettek]],
 [[Küldetések]], [[Bossok]].

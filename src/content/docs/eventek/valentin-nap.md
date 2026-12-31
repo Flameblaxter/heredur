@@ -25,4 +25,8 @@ csokoládét.
 - A **szívet pénzért** az üzletben lehet venni.
 - A csokoládéból nyíló jutalmak listája a videóban látható.
 
+## Videók
+
+[[video:MppkLFLt24Q – Valentin-nap 2025 – minden, amit tudni kell]]
+
 Lásd még: [[Tárgyadatbázis]], [[Bossok]].

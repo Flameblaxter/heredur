@@ -314,6 +314,7 @@ A Markdown/MDX tartalomban a következő szintaxis működik:
 | `[[teljesitmeny:general_kill_heredur_01]]` | teljesítmény a Teljesítmények adatbázisban |
 | `[[terulet:a0200_kingscity]]` | térkép vagy fejezet a Területek adatbázisban |
 | `[[kuldetes:k0001-power-from-within]]` | küldetés a Küldetések adatbázisban |
+| `[[video:adXg_nm3TfQ]]` | YouTube-videó beágyazása (ID; opcionális felirat: `[[video:ID – cím]]`) |
 | `jatekId` | a frontmatter `jatekId` mezőjére is lehet hivatkozni |
 
 Minden adatbázis-előtaghoz tartoznak magyar és angol változatok is (`szörny`, `monster`,

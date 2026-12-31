@@ -49,7 +49,7 @@ const ENTITY_PREFIX_RE = new RegExp(
 
 /** A `[[prefix` szövegrész, amelyet a remark-directive szétszed (a `:név` részt direktívává alakítja). */
 const WIKILINK_PREFIX_RE = new RegExp(
-  `\\[\\[\\s*(?:targy|tárgy|${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*$`,
+  `\\[\\[\\s*(?:video|targy|tárgy|${ENTITY_DATASETS.flatMap((dataset) => dataset.prefixes).join('|')})\\s*$`,
   'iu',
 );
 
@@ -580,6 +580,24 @@ function splitWikilinks(value, resolve) {
     const target = rawTarget.trim();
     const entry = resolve(target);
 
+    if (entry?.kind === 'video') {
+      // [[video:ID]] – YouTube-videó beágyazása (a YouTube.astro-val azonos HTML).
+      const escaped = String(entry.title || 'YouTube videó')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/"/g, '&quot;');
+      nodes.push({
+        type: 'html',
+        value:
+          `<div class="dso-video">` +
+          `<iframe src="https://www.youtube-nocookie.com/embed/${entry.id}" ` +
+          `title="${escaped}" loading="lazy" allow="accelerometer; clipboard-write; ` +
+          `encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` +
+          `</div>`,
+      });
+      continue;
+    }
+
     if (!entry || entry.error) {
       const label = (rawLabel ?? (rawHeading ? `${target} > ${rawHeading}` : target)).trim();
       const ambiguous = entry?.error === 'ambiguous';
@@ -655,6 +673,13 @@ export default function remarkWikilink(options = {}) {
     const entities = getEntityIndexes(dataDir, base);
 
     const resolve = (target) => {
+      const videoMatch = /^video\s*:\s*(.+)$/i.exec(target);
+      if (videoMatch) {
+        const value = videoMatch[1].trim();
+        const parts = /^([A-Za-z0-9_-]{6,})\s*(?:[–—-]\s*)?(.*)$/.exec(value);
+        if (!parts) return null;
+        return { kind: 'video', id: parts[1], title: (parts[2] ?? '').trim() };
+      }
       const entityMatch = ENTITY_PREFIX_RE.exec(target);
       if (entityMatch) {
         const dataset = entityDatasetFor(entityMatch[1]);

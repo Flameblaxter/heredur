@@ -25,4 +25,8 @@ környékén): a cél, hogy legyen miből vásárolni a nyári eventen.
 - A **hajójegyeket** a sima szörnyek adják, csak ritkán – érdemes az **1. fejezetben (q1)
   a kört** vagy **Brigavikban** szedni.
 
+## Videók
+
+[[video:hShpeotFz2U – Felkészülés a nyár ünnepére]]
+
 Lásd még: [[Nyár ünnepe]], [[Tárgyadatbázis]], [[Küldetések]].

@@ -39,4 +39,8 @@ kereskedője van.
   **80–96k szféra** kegyetlenen.
 - 1 buffal 1 500–2 000 por mennyiséget lehet számolni.
 
+## Videók
+
+[[video:MqIZ3TvXvTI – Győzd le a legyőzhetetlent]]
+
 Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Bossok]], [[Küldetések]].

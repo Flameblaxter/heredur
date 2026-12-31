@@ -3561,6 +3561,24 @@ nav.sidebar a[data-live][aria-current='page'] {
   }
 }
 
+/* YouTube-videó a Markdownba ágyazva (remark-video plugin: `::video[ID]`) –
+   globális, mert a .md tartalomhoz a YouTube.astro scoped stílusa nem érne el. */
+.dso-video {
+  margin: 1.5rem 0;
+  border: 1px solid var(--dso-border, #5f4727);
+  border-radius: 0.25rem;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dso-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
 
 
 

@@ -53,5 +53,9 @@ tojásokat nyitsz, tavaszi port gyűjtesz, a folyamatjelző sáv jutalmait szerz
 - A 100-as szintű előrehaladási sáv jutalmai módosultak; a **Gyilkos tojás (3 nap)**
   a Kingshill-i tavaszi tojásokból is kijöhet.
 
+## Videók
+
+[[video:SFznmK61gns – Tavasz ünnepe (húsvéti) event]]
+
 Lásd még: [[Rúna-fejlesztés kalkulátor]], [[Tárgyadatbázis]], [[Szettek]],
 [[Küldetések]].

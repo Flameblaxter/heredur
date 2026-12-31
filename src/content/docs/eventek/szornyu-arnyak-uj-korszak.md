@@ -42,7 +42,7 @@ gyűjtve a tudáshoz szükséges anyagokat.
 
 ## Tárgyak és szett
 
-- **Árnyuralom szett** – az Árnyerdőben gyűjthető szett; az Árnyerdőben a
+- **[[szett:set_warrior_ce2020_sargon|Árnyuralom]]** szett – az Árnyerdőben gyűjthető szett; az Árnyerdőben a
   mobokból/amforából/ládából eső tárgyak: Hóhér, Kegyetlen rettenet, Kimondhatatlan
   rémület, Kíméletlen ítélőszék, Rettentő rémület, Rémuralom, Halálos rémület,
   Rettentő félelem.

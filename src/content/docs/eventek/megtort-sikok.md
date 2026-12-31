@@ -74,4 +74,10 @@ A Hasadékerő-fejlesztés összköltségét és szintenkénti bontását a
 [[A végtelen torony szintjei]] oldal tartalmazza.
 :::
 
+## Videók
+
+[[video:adXg_nm3TfQ – Megtört síkok]]
+
 Lásd még: [[Hasadékerő-kalkulátor]], [[Küldetések]], [[Teljesítmények]], [[Szörnyek]].
+
+[[video:adXg_nm3TfQ – Megtört síkok]]
