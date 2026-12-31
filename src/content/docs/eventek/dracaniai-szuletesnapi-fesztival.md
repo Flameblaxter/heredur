@@ -49,6 +49,11 @@ változatai), amit eventes térképeken és a mini eventen lehet megszerezni.
 
 ## Egyéb tudnivalók
 
+- **Dracanian Fesztivál / Örök Kristály aréna:** a haladásjelző sáv az Örök Kristály
+  arénában is fut, az aréna fő főnöke **Varnok**. A fegyverfejlesztés receptjét
+  küldetés-sorozat adja; a barkácsoláshoz **Álomselyem** és **Örök Ametiszt** kell
+  (az aréna ládáiból esnek, bolti csomagban is elérhetők). Új jutalmak: sárkány hátas,
+  háziállat, szárnyak és aura.
 - A miniben csak **1 event-sáv** van („a niviben”); a minit könnyű megcsinálni, pár
   órás, kegyetlenen is.
 - **Grimfordban** a hajón van egy ajtó, ahol **Mortis** jelenik meg (csak egyedül

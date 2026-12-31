@@ -17,7 +17,38 @@ allapot: kesz
 - **Twisted Wood** rejtett teljesítményei: nehezen találhatók meg, nem mindig vannak
   ott – videós útmutatóval (lásd a videókat).
 
+## További rejtett/trükkös teljesítmények
+
+- **Tojásvadászat** – a tojásokat mindig egyféle színnél találjuk (a megadott helyen).
+- **Gombák** – addig kell a gombák között állni, amíg ki nem írja, hogy kész a
+  teljesítmény. Várni kell 2 hullám között, és akkor sem szabad kimenni, ha közben
+  meghalunk. Ez teljesen más, mint a többi teljesítmény.
+- **Matériaidomitó bot** – a 4 alkatrész: *feje* a Tüskék völgyében, *villája* az
+  Örökzöld oázisban, *hegye* a Kincsesbarlangban, *nyele* a Kínszenvedés templomában
+  szerezhető meg (őrszemek adják: az őrszem akkor jön elő, ha leverjük az egész
+  térképet – normálon ez nem működik). A 4 alkatrészt a munkapadon össze kell rakni,
+  majd a megadott kőhöz kell menni, rákattintani, és a megjelenő szörnyeket leverni.
+- **Őrszem-teljesítmények** – az Örökzöld Oázisban és a Kínszenvedés Templománál, ha
+  leverünk minden szörnyet, megjelenik az őrszem – ő adja a teljesítményt.
+- Egyes teljesítmények **csak normál nehézségen** szerezhetők meg, és csak a **talpasok**
+  adják.
+- Aki a **gőzmagot** keresi: figyelheti, melyik titkos térképre megy be.
+
 ## Küldetéstippek
+
+- **Torz erdő küldetések:** mindig a **gombás fatörzsre** kell kattintani a jó ajtó
+  megnyílásához, és a gombás ajtón kell átmenni (videós időpontokkal az útmutatóban).
+- Az **őrszem** akkor jelenik meg, ha leverünk minden szörnyet (pl. Anakor).
+- **9999 Árnylény leverése:** Telepolos közepén van **Aristeides** – fel kell venni a
+  küldetését, akkor sok árnylény jelenik meg. **Vigyázz, ne add le a küldetést**, mert
+  naponta csak 1× lehet megcsinálni! Ha nagyjából leverted a szörnyeket, dobjad ki a
+  küldetést, és így újra fel lehet venni.
+- **Aggodalomszilánk készítése:** Annagreth Everly kereskedő küldetését kell megcsinálni
+  Cardhunban (5 fehér, 5 zöld, 5 kék, 5 lila, 5 sárga aggodalomszilánk – a földről
+  felvett nem számít bele). Utána Salvendartól, a matéria töredék kereskedőtől
+  (Cardhun) megvásárolható a recept.
+
+
 
 - **Fénygömb:** érdemes gyűjtögetni, mert különleges eszenciát lehet vele készíteni.
   Az a kő, amely körül kis pöttyök vannak, fénygömböt ad.

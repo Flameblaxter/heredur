@@ -37,6 +37,18 @@ a [[Tűzvölgy]].
 A tartalom a GitHubon tárolt Markdown-fájlokból épül, így javaslatot bárki adhat
 pull requestben, vagy jelezheted a hibát a közösségi csatornákon.
 
+## Honnan tudom biztosan, mi igaz?
+
+- A hivatalos információk a játék **GYIK-jében (FAQ)** és a hivatalos Discord
+  **#unknown-channel** csatornáján jelennek meg.
+- A **tesztszerver** (Stablebuild) tartalma **WIP** (Work in Progress – folyamatban
+  lévő munka): a végleges szerverfrissítéskor **mindig eltérhet** attól, amit a
+  tesztszerveren láttál. Kizárólag a GYIK és a #unknown-channel számít hivatalosnak.
+- A **külső forrásokból vagy a Dev-News csatornáról** származó kiszivárgott
+  információk nem hivatalosak.
+- A tesztszerveren a fizetési rendszer deaktiválása óta **nem lehet többé
+  bónuszkódokat beváltani**.
+
 ## Nem indul a játék / hibát jelzek a supportnak
 
 - **Ha a játék nem enged be:** a Start menü keresőjébe írd be, hogy `%Temp%`, töröld ki

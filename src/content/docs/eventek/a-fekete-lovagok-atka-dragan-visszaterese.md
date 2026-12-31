@@ -48,6 +48,10 @@ gyűjthető.
   levágása után 6 szobor jelenik meg, mindegyik 1 piros gyönggyel nyitható; ezek adhatják
   az egyedi összetevőit (vállas, sisak, köpeny) – pokoli, kegyetlen, véres nehézségen
   is. A „Fekete lovag amulett” az utolsó főnöktől eshet, vagy a munkapadon elkészíthető.
+- **Misztikus Sárkány Esszencia**: megvásárolható Grima boltjából darabonként 1000
+  Sárkányért (eseményenként akár 30 alkalommal); a **Fekete Lovag Csatatér** térképén
+  a Fekete Lovag minden szobrából lehullhat; a **Véres** nehézségű **Ítélet Napja**
+  térkép jutalomládája 100%-os eséllyel dobja.
 
 ## Fénypor-farm
 

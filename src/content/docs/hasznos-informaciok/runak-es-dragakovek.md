@@ -32,4 +32,33 @@ A részletesebb rúnarendszer a [[Rúna-fejlesztés kalkulátor]] oldalon is vé
 - A többi követ bármilyen nagy méretben be kell zúzni pornak. A köveket nagyobb szintre
   az 1-es fülön kell felhúzni.
 
+## További rúnahelyek (végjáték-fejlődés)
+
+A kliensben **két további Rúnacsecsebecse-hely** (rúnahely) van, alapból zárolva. A
+feloldásukhoz **Jóskőre** kell, ami **300 töredékből** készül a munkaasztalon. A
+töredékek szerezhetők:
+
+- **napi küldetés Zumpétől** (Győzd le Varnokot) – 1 töredék naponta,
+- **6000 andermant** töredékenként, naponta legfeljebb 4,
+- **Rúnafeloldó csomag** – 100 € → 100 töredék.
+
+Összesen **600 töredék** kell mindkét hely feloldásához. Lehetséges utak:
+
+1. csak napi küldetés → 600 nap (az egyik hely már 300 nap után megnyílik),
+2. napi küldetés + napi 4 láda andermantért → 120 nap, összesen 2 880 000 andermant,
+3. fizetsz 600 eurót, és rögtön megkapod mindkettőt.
+
+## PvP-tippek
+
+
+- **A zsoldost be lehet rakni a PvP-be**; az a lényeg, hogy olyan **skillsorral** menj
+  be, ahol nincs kirakva zsoldos – akkor nem kell 30 mp-et várnod.
+- **Mágus PvP-felszerelés** (a felállítás a többi kaszthoz hasonló):
+  - *lingering memory* kesztyű és öv – ellenálláshoz,
+  - *dragan eventes* torzó és *q3* gyűrű – védelemhez,
+  - egykezes felállítás; pajzsnak a lila 45k életerős pajzs, fegyvernek a *q2* (maxos
+    cirkonokkal kb. 3,7 támadási sebesség),
+  - különbség a többi kaszthoz képest: **herald köpeny** életerővel + **kingshill
+    amulett** életerővel (minimum 20 maxos ametiszt kell mágusként).
+
 Lásd még: [[Rúna-fejlesztés kalkulátor]], [[Drágakő-kalkulátor]], [[Tárgyadatbázis]].

@@ -31,5 +31,19 @@ eventhaladást pedig csak azok kapják, akik megveszik az eventes köpenyt.
 - A ládák az árnylényhez nem adnak részeket, de ritkán adnak összetevőt a tárgyaihoz; az
   árnylény összetevőjét az üzletben is meg lehet venni andermantért.
 
+## 2025-ös változások (hivatalos)
+
+- A *Nyári Napforduló Előkészületek* és a *Nyári Napforduló Fesztivál* **haladási
+  sávjai módosultak**.
+- Új csomag: **Nyári Napforduló Ünnepi Láda** – nyitásából pl. Hacsi kutya (0,5%),
+  Nyári Napforduló Zseton (10%), napérme, amfora kulcs, pokoljáró töredék,
+  sárkányvér láda.
+- A **Nyári Napforduló Láda** (Kalodoro városi térképén) mostantól +1 Nyári Napforduló
+  Ünnepi Ládát dob jutalomként.
+- Az esemény ideje alatt, aki feltölt (fizetést hajt végre), naponta 1× Nyári
+  Szerencsezsákot igényelhet a Logisztikai Nagykövettől.
+- Új küldetés: **Ékszer Jutalom – Nyár** (Kalodoro, Emilia): 100× Nyári Napforduló
+  Zseton beváltásáért az **Ander Erő Ékszere** (eseményenként egyszer).
+
 Lásd még: [[Felkészülés a nyár ünnepére]], [[Tárgyadatbázis]], [[Szettek]],
 [[Küldetések]].

@@ -8,3 +8,23 @@ cimkek: [kaszt]
 tipus: kaszt
 kasztId: warrior
 ---
+
+## Tippek a közösségből
+
+- A **krit** túl sok is lehet – csoportban és harc közben úgyis felstackelődik, ezért
+  a kritből lehet lefaragni (különösen, ha van **düh ékkő**).
+- Sisaknak a **q5 Khalys sapit** érdemes kipróbálni: abba **életes köveket** lehet
+  tenni (sokáig használható).
+- A **téli (winter) szettel** csak akkor kombinálható az új szett, ha előtte
+  **felnyomod a stacket 29-re**.
+- Az új szettnél a **dühöngő lendület** 7 pontját akárhová át lehet rakni.
+- Ismert bugok: az új skill leveszi a mozgási sebességet 1,5–2 ponttal; a düh ékkövet
+  az új skill kritikus sebzése nem kapcsolja be.
+- Harcossal is megvolt a „köpenyes” kaland nélkül is – nehéz, de tudni kell, milyen
+  képességeket kell nyomkodni.
+- Egy erős mágussal, potival közösen 6–7 véres kört is lehet nyomni – így kevesebben
+  húzzák le Mortist.
+
+Lásd még: [[Tárgyadatbázis]], [[Szettek]], [[Rúna-fejlesztés kalkulátor]],
+[[Állapothatások]].
+
