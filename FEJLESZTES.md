@@ -44,7 +44,8 @@ Az oldal adatai, szövegei és képei a következő forrásokból származnak:
   [Kiegészítő adatbázisok](#kiegészítő-adatbázisok-teljesítmények-szettek-receptek-npc-k)
 - [Események](#események-kliensből-generált-eseményoldalak) ·
   [Frissítés (fórum vagy játék)](#frissítés-fórum-vagy-játék) ·
-  [Bónuszkódok (dsofun.com)](#bónuszkódok-dsofuncom) · [Licenc](#licenc)
+  [Bónuszkódok (dsofun.com)](#bónuszkódok-dsofuncom) ·
+  [Discord-tudásbázis](#discord-tudásbázis-átfogalmazandó-nyersanyag) · [Licenc](#licenc)
 
 ## Gyors indítás
 
@@ -894,6 +895,70 @@ python tools/build_bonus_codes.py      # letöltés -> public/data/bonuszkodok/i
   visszacommitolja (`public/data/bonuszkodok/`, `src/content/docs/bonuszkodok/index.mdx`).
   Helyben: `python tools/refresh_site.py --bonuscodes` (a `--forum` és az alapértelmezett
   futás is tartalmazza; `--skip-bonuscodes` kihagyja).
+
+## Discord-tudásbázis (átfogalmazandó nyersanyag)
+
+A Heredúr Discord szerver csatornáin összegyűlt tudás (esemény-mechanikák, tippek,
+számítások) a wikire kerül – **átfogalmazva**, saját megfogalmazásban. A nyers üzeneteket
+egy bot tokenjével letöltő és kivonatoló két szkript segíti; a letöltött szöveg **nem**
+verziózott és nem publikálódik.
+
+```powershell
+python tools/fetch_discord.py --whoami          # token és bot ellenőrzése
+python tools/fetch_discord.py --list-guilds     # a bot szerverei (itt látszik a szerver-azonosító)
+python tools/fetch_discord.py --list-channels   # csatornák, fórum-témák, szálak
+python tools/fetch_discord.py                   # mindent letölt (inkrementális)
+python tools/discord_digest.py --list           # a cache csatornái, méretekkel
+python tools/discord_digest.py --channel event  # Markdown-kivonat a találó csatornákból
+```
+
+### Bot beállítása (egyszeri)
+
+1. <https://discord.com/developers/applications> → **New Application** → **Bot**.
+2. **Privileged Gateway Intents** → **Message Content Intent** bekapcsolása (enélkül a REST
+   API üres `content`-et ad).
+3. **OAuth2 → URL Generator** → scope `bot`, permissions *View Channels* + *Read Message
+   History* (`66560`) → a bot meghívása a szerverre.
+4. A token a repó gyökerében lévő `.env` fájlba kerül (`DISCORD_BOT_TOKEN=...`,
+   `DISCORD_GUILD_ID=...`), vagy a `tools/.discord-token` fájlba, vagy környezeti
+   változóba. Mindhárom helyi és nem verziózott (`.gitignore`).
+
+### Letöltés (`tools/fetch_discord.py`)
+
+- Csak **olvas** (bot token + `View Channels` / `Read Message History`); kérések között
+  alapból 0,25 s szünet, a `429`-et és a rate limit fejléceket (`X-RateLimit-Remaining`,
+  `Reset-After`) is kezeli, `5xx`-nél újrapróbál.
+- Sorban végigmegy a szerver szöveges csatornáin (text, announcement, forum, media) és a
+  szálakon/fórum-témákon (aktív + archivált nyilvános); az üzeneteket **inkrementálisan**
+  tölti (`after=<legutóbbi id>`), a `.discord-cache/<szerver-id>/` mappába.
+- Kapcsolók: `--channel <név-töredék...>`, `--exclude <...>`, `--no-threads`, `--limit N`,
+  `--since ÉÉÉÉ-HH-NN`, `--full` (elölről), `--delay`, `--guild <id>`.
+- Tárolt rekord: `id`, `ts`, `author`, `author_id`, `bot`, `content`, `attachment`,
+  `embeds`, `reactions`, `reply_to`, `pinned`; a mellettük lévő `index.json` a
+  csatorna-jegyzék (darabszám, első/utolsó időpont). **A `.discord-cache/` bármikor
+  törölhető** – a következő futás újratölti.
+
+### Kivonat (`tools/discord_digest.py`)
+
+- A nyers JSON-ból csatornánként olvasható Markdown a `.discord-cache/digest/` mappába
+  (`<sorszám>-<slug>.md`), fejlécben a téma, az időszak és az üzenetszám; minden üzenet
+  időponttal és szerzővel, a mellékletek URL-jével, a reakciók számával.
+- A kivonat tetején emlékeztető: **munkaanyag, nem publikálható**, a lényeget a wiki
+  stílusában kell átfogalmazni.
+- Kapcsolók: `--channel`, `--exclude`, `--since`, `--max-chars`, `--min-chars`, `--list`,
+  `--print`.
+
+### A tudás felhasználása
+
+- A kivonatból kikerülő **tények** (mechanika, időpont, jutalom, számok) a megfelelő
+  gyűjteménybe kerülnek: események (`src/content/docs/eventek/`), hasznos információk
+  (`hasznos-informaciok/`), gyakori kérdések, kaszt-útmutatók stb.
+- A szöveg **saját megfogalmazás** (CC BY-SA 4.0) legyen; a játékadatok a kliensből
+  származnak, a hivatkozások `[[targy:ID]]` wikilinkek.
+- Az új lapok a `src/content.config.ts` frontmatter-ét követik (`title`, `description`,
+  `tipus`, `frissitve`, `cimkek`); az `index.mdx` a mappában `sidebar.hidden: true`.
+- A publikált oldal óta lezajlott változás az oldal saját naplójába (`wiki/frissitesek.mdx`)
+  kerül.
 
 ## Licenc
 

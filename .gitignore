@@ -28,3 +28,7 @@ __pycache__/
 # helyi build-/előnézeti naplók és ellenőrzési bizonyítékok
 *.log
 .ux-verify/
+
+# Discord-tudásbázis: a bot tokennel letöltött nyers üzenetek és a bot token
+.discord-cache/
+.discord-token
