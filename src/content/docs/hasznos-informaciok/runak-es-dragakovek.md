@@ -11,6 +11,12 @@ allapot: kesz
 
 Mindenből úgy állítsd be a karaktert, hogy a nagy sebzés legyen és keveset haljon.
 
+:::caution[Boss-esszencia és a színek]
+A nehéz bossokat nem mindegy, milyen esszenciával ütöd – a játékban a **színek pont
+fordítva mutatják**: a **zöld a magas érték**, a piros/szürke az alacsony. Érdemes
+erre figyelni.
+:::
+
 - **Eventes rúnák:** tavaszi, nyári, őszi, téli – mindegyikből 5 darab. Ha eljön az ideje
   a kiszedésüknek, ki lesz írva az *event-leírása* szobába.
 - **Két további rúna** a **Halhatatlanok földje** bossánál esik – ezekből csak 1-et

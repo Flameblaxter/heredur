@@ -47,6 +47,20 @@ változatai), amit eventes térképeken és a mini eventen lehet megszerezni.
   városából nyíló kazamaták, ládák).
 - **Arany piñata** Therában is van.
 
+### Szent csillag és Álom fátyla – beszerzés
+
+- **Szent csillag:** Varnok boss (vérfürdőn), a születésnapi event 13k andermantos
+  csomagjából, a születésnapi tortából, a Thera-s napi küldetésekből, fizetős csomagból
+  (899 Ft).
+- **Álom fátyla:** Varnok boss (bármely fokozat megölése), születésnapi 13k andermantos
+  csomag, születésnapi torta, Thera-s napi küldetések, fizetős csomag (899 Ft), valamint
+  a **Szürkeárny**, a **Hamusikság** és a **Suttogó-völgy** kazamata farmból.
+- **Napi küldis láda** (Thera) tartalma: Szent csillagszilánk 1%, Álom fátyla 10%,
+  10/5 Csiszolt sárkánypikely 19–20% (andermant), 100 sárkánypénz 50%.
+- **Rúna tartó feloldása:** Zumpe kereskedőnél (lóherés) felvett, naponta ismételhető
+  küldetés – öld meg Varnokot bármely nehézségi fokon. A töredékek szerezhetők: napi
+  ismétlődő küldetés, naponta 4 db 6k andermantért, vagy 17 990 Ft-ért 100 db-os csomag.
+
 ## Egyéb tudnivalók
 
 - **Dracanian Fesztivál / Örök Kristály aréna:** a haladásjelző sáv az Örök Kristály

@@ -75,6 +75,7 @@ Az összetevők megszerzése után a munkapadon lehet összerakni az új ékkőv
   fagyott mező** (mini): 6:35-nél kezdődik a mini mutatása – **eventhaladást a
   talpasok adnak**, köpennyel 42 haladást ad 1 talpas, a háromszögeket a bossok
   adhatják.
+- A **Fagyott mező mini**: **1 belépő kell, 3 boss farmra** – nagyon megéri annak, aki nem tudja andermantért megvenni a szilánkot és a szívet. A "nyakas" (nyaklánc) ritka, az eszköztárban ugyanolyan, mint a ritka (még a kérdőjel is rajta van); a fagyos mezőn a nyaklánc bármelyik bosstól eshet, nem csak a főbosstól.
 - Az **I. mini térkép**: a köröknél lehet beállni, hogy menjen le a kék csík a karakter
   alól; visszafelé a kérdőjeleknél kell kinyitni a ketrecet (ez időre megy) az
   eventhaladásért. **Kegyetlen: 30, véres: 45** – ennyit ad 1 kérdőjel.

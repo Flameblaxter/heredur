@@ -34,6 +34,14 @@ allapot: kesz
   adják.
 - Aki a **gőzmagot** keresi: figyelheti, melyik titkos térképre megy be.
 
+## Vérvörös árapály szigetek (Karkinos)
+
+- A **Vérvörös árapály szigetek (Törött árbóc kikötő)** bejáratát egy kingshilli küldetés
+  nyitja meg: a **Vad erdő bejáratánál** található **Gregory Windold** megbízó. A
+  küldetést 100. szintű karakterek tudják felvenni.
+- A teljesítményekkel az árnylényeknél **3 hely** nyitható meg: a **gyűrűhöz 20×** kell
+  leverni **véresen**, a **fegyverdíszhez 100×**.
+
 ## Küldetéstippek
 
 - **Torz erdő küldetések:** mindig a **gombás fatörzsre** kell kattintani a jó ajtó

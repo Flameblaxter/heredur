@@ -51,6 +51,8 @@ A munkapadban **az az egyedi lesz az eredmény, amelyiket az első helyre teszed
 
 ## Tippek
 
+- A **BGH köpeny** (bónusz) 1 porton 1 bosstól 5 sárkánycsontot dob; körönként
+  6 boss van, így **30 csont jön ki körönként**.
 - A eventsebü dropnövelő petek hatnak: **Téli zsák** (Tél ünnepe), **Nian bestia**
   (kínai újév), **Felriadt Oroszlán** (kínai újév), **Kristályszárnyas** (születésnapi
   event).

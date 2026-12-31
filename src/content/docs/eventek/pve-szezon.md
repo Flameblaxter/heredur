@@ -30,6 +30,11 @@ térképein gyűjtöd a ranglista-pontokat. Van **egyéni** és **csoportos** ra
 
 ## Jutalmak és ranglista
 
+- **Az egyéni köztes helyezés megmarad** az eventsávon; az **összesített ranglista**
+  folyamatosan változik aszerint, hogy ki mennyit volt köztesben. Az összesítettben
+  van a verseny az első 10 helyért – ameddig az event el nem kezdődik, addig lehet
+  indulni.
+
 - Az esemény-sávon felüli jutalmak (9 köztes, arany kupa): 126 000 matériatöredék,
   270 szemüveg, 6 300 pokoljáró töredék, 450 crescerit, 27 000 arany és 18 tárgy a
   gyűjteménytáskába, plusz amit farm közben felveszel a földről.

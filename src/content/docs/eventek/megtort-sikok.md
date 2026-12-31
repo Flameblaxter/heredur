@@ -74,6 +74,13 @@ A Hasadékerő-fejlesztés összköltségét és szintenkénti bontását a
 [[A végtelen torony szintjei]] oldal tartalmazza.
 :::
 
+### Soulweaver megszerzése (ingyenes)
+
+A **Lélekmágus (Soulweaver)** osztály ingyenesen megszerezhető: teljesítsd a Megtört
+síkok **20. szintjét** (bármelyik karakterrel), és a hozzá tartozó teljesítmény egy
+16 részes küldetésláncot indít, aminek a végén megkapod a *szellemet*.
+
+
 ## Videók
 
 [[video:adXg_nm3TfQ – Megtört síkok]]

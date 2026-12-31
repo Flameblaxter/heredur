@@ -37,6 +37,18 @@ főellenségnek és a mini-főnöknek). A kézművességgel vagy andermantért a
 szerezhető be. **Aki megveszi az event köpenyt, nem kell esszenciát használnia.**
 :::
 
+## Patkánykirály és tippek
+
+- A **Patkánykirály** a három esemény-csatornatérkép egyike előtt jelenik meg, de
+  **12 óránként változtatja a helyét**. Mindig annál a térképnél van, amelyik ajtaja
+  mellett látszik a patkány; a másik kettőnél a rács húzódik. A kerékből előjöhet
+  1 patkány: ha levered, megkaphatod a hozzá tartozó kulcsot.
+- **Zsoldos:** az eventen a zsoldos elindítja a bosst – mielőtt bemész, **dobd ki a
+  földre**, különben az utánad bejövőket új térképre teszi.
+- **Szett-tipp:** akinek adott évben nem sikerült kiszedni az új csatornás szettet,
+  a napi ládát vegye meg az event végéig, és naponta 10 darab kulcsot – így kb.
+  600k andermantba kerül a teljes szett.
+
 ## Mini eventek
 
 Az eseményhez két minit rendeznek:
