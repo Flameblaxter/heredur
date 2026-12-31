@@ -2,11 +2,12 @@
 /**
  * Kezdőlap: valós adatokból épülő áttekintés.
  *
+ *  - Aktív bónuszkódok – a legfrissebb, érvényes kódok (elöl, a legnépszerűbb belépő);
  *  - „Most fut” – a fórum-naptár szerint éppen futó események (bannerrel, időponttal);
  *  - Adatbázisok – elemek száma és gyors linkek (tárgyak, szörnyek, küldetések…);
  *  - Kasztok – az öt játszható kaszt ikonnal, szereppel;
  *  - Friss – legfrissebb hírek és frissítések;
- *  - Aktív bónuszkódok és kezdő lépések.
+ *  - Kezdő lépések.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -196,6 +197,34 @@ const quickLinks = [
 
 <div class="dso-home not-content">
   {
+    codes.length > 0 && (
+      <section class="dso-home__section">
+        <div class="dso-home__head">
+          <h2 class="dso-home__title">Aktív bónuszkód ({bonusLiveCount})</h2>
+          <a class="dso-home__more" href={`${base}/bonuszkodok/`}>
+            Összes →
+          </a>
+        </div>
+        <ul class="dso-home__codes">
+          {codes.map((item) => (
+            <li>
+              <a class="dso-home__code" href={`${base}/bonuszkodok/`}>
+                <span class="dso-home__code-value">{item.code}</span>
+                <span class="dso-home__code-meta">
+                  {item.reward && <span>{item.reward}</span>}
+                  {item.validUntil && (
+                    <span class="dso-home__muted">Érvényes: {item.validUntil}</span>
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
     live.length > 0 && (
       <section class="dso-home__section">
         <div class="dso-home__head">
@@ -350,34 +379,6 @@ const quickLinks = [
       }
     </section>
   </div>
-
-  {
-    codes.length > 0 && (
-      <section class="dso-home__section">
-        <div class="dso-home__head">
-          <h2 class="dso-home__title">Aktív bónuszkód ({bonusLiveCount})</h2>
-          <a class="dso-home__more" href={`${base}/bonuszkodok/`}>
-            Összes →
-          </a>
-        </div>
-        <ul class="dso-home__codes">
-          {codes.map((item) => (
-            <li>
-              <a class="dso-home__code" href={`${base}/bonuszkodok/`}>
-                <span class="dso-home__code-value">{item.code}</span>
-                <span class="dso-home__code-meta">
-                  {item.reward && <span>{item.reward}</span>}
-                  {item.validUntil && (
-                    <span class="dso-home__muted">Érvényes: {item.validUntil}</span>
-                  )}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
 
   <section class="dso-home__section">
     <div class="dso-home__head">
