@@ -19,7 +19,7 @@ Az oldal adatai, szövegei és képei a következő forrásokból származnak:
 | **Drakensang Online játék kliens** (Bigpoint GmbH) | tárgyak, szettek, szörnyek, NPC-k, receptek, teljesítmények, térkép- és küldetésadatok, kasztok és képességek, események, ikonok, szövegek, kliensverzió | a helyi kliens bundle-jeiből kinyerve (`tools/extract_client_data.py`, `.client-cache/`); játékfrissítéskor újragenerálható |
 | **Hivatalos fórum** – <https://board-en.drakensang.com/> | eseménynaptár (a havi „Events coming in …” bejelentésekből), Patch Notes és karbantartási bejegyzések magyar fordítása | `tools/fetch_event_calendar.py`, `fetch_patch_notes.py`, `translate_patch_notes.py`, `build_patch_pages.py` |
 | **DSOFUN** – <https://dsofun.com/en/bonus-codes/> | a bónuszkódok listája (kód, jutalom, dátumok) | `tools/build_bonus_codes.py`; a jutalmak magyar neve a tárgyadatbázisból |
-| **Közösségi és szerkesztői tartalom** | wiki szócikkek, útmutatók, hírek, kézi esemény- és bónuszkód-oldalak | Sveltia CMS (`/admin`) vagy közvetlenül a `src/content/docs/` fájljai |
+| **Közösségi és szerkesztői tartalom** | wiki szócikkek, útmutatók, hírek, kézi esemény- és bónuszkód-oldalak | Sveltia CMS (`/admin`) vagy közvetlenül a `src/content/docs/` fájljai; a **Heredúr Discord** csatornáinak tudása átfogalmazva (`tools/fetch_discord.py`, `tools/discord_digest.py` – a nyers szöveg nem publikálódik) |
 | **Fejlesztői eszközök** | [Astro](https://astro.build/), [Starlight](https://starlight.astro.build/), [Pagefind](https://pagefind.app/), [Sveltia CMS](https://sveltiacms.app/) | MIT licencű, nyílt forráskódú projektek |
 
 - Az oldal **nem hivatalos rajongói oldal**; semmilyen kapcsolatban nem áll a Bigpoint

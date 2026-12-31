@@ -77,6 +77,7 @@ asztali gépen és mobilon is.
   kasztok, események, ikonok, szövegek;
 - a **hivatalos fórum** (<https://board-en.drakensang.com/>): eseménynaptár és patch notes;
 - a **DSOFUN** (<https://dsofun.com/en/bonus-codes/>): a bónuszkódok listája;
+- a **Heredúr Discord szerver** (közösségi tudás, saját megfogalmazásban);
 - valamint a szerkesztők saját szócikkei és útmutatói.
 
 Részletes forrás- és jóváíráslista: [FEJLESZTES.md → Források](FEJLESZTES.md#források-és-jóváírások).
