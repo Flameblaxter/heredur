@@ -66,10 +66,30 @@ Ehhez [[szorny:e_chr_2015_boss_krampus_challenge_01|Kranparusz]]tól kell beszer
 
 Az összetevők megszerzése után a munkapadon lehet összerakni az új ékkővet!
 
+## Minik és a tél 3 minije
+
+- **Téli evenetes petek** és a karácsonyi tárgyak a **Nagyimaci**-nál farmolhatók, vagy
+  az üzletben andermantért vásárolható dobozokból szerezhetők.
+- **Belépőt** limitált mennyiségben lehet venni: **szféráért** és **közösségi érméért**.
+- A **malacok** helye térképenként változik (eventhaladást adnak); a **maszkírozott
+  fagyott mező** (mini): 6:35-nél kezdődik a mini mutatása – **eventhaladást a
+  talpasok adnak**, köpennyel 42 haladást ad 1 talpas, a háromszögeket a bossok
+  adhatják.
+- Az **I. mini térkép**: a köröknél lehet beállni, hogy menjen le a kék csík a karakter
+  alól; visszafelé a kérdőjeleknél kell kinyitni a ketrecet (ez időre megy) az
+  eventhaladásért. **Kegyetlen: 30, véres: 45** – ennyit ad 1 kérdőjel.
+- **II. és III. mini térkép** külön pálya.
+- A **Phestos fagyott érme kereskedő** (jobb felső sarok) adja a téli ékkőhöz kellő
+  dolgokat; a bónusz a prémium mellett, fent van.
+
 ## Tippek
 
 :::caution[Téli szilánkok]
 A szilánkok Kranparuszból esnek, így amennyiben az eventhaladásra nincs szükséged, elengendő a bosst megölni és új kört futni. Az ékkő kizárólag a teljes Téli felszereléssel működik!
 :::
+
+- **A fenyőfánál**: a ládából 3 részt ki lehet szedni, a 4.-et a fenyőfától kell
+  megvenni andermantért; a karácsonyfába lehet összerakni őket. A sütemény sok mindent
+  ad. A mézeskalácsember a Kingshill központjában lévő téli fánál készül.
 
 Lásd még: [[Játék frissítései]], [[Térképek és Kazamaták]].

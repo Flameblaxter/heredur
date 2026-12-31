@@ -6,9 +6,62 @@ eventId: event_kingshill_sewers_01
 sorrend: 0
 aliasok:
   - "Infested Sewers of Kingshill"
+allapot: kesz
+frissitve: "2026-12-31"
 cimkek:
   - event
 sidebar:
   hidden: true
 generated: true
 ---
+
+A **Kingshill férges csatornái** évente (április–május környékén) ismétlődő esemény:
+a csatornák alatt rejlő férgek ellen küzdesz, miközben a kastély csatornájának
+szelepét szereled össze, hogy bejuss a főellenség szobájába.
+
+## Hogyan játssz?
+
+1. **Gyűjts csatornakulcsokat** a méltó ellenfelektől és a patkányszörnyektől (ez utóbbiak
+   nagyobb eséllyel adnak) minden kazamatában.
+2. Lépj be a három térképre: a **kikötő alatti**, a **vásártér alatti** és a
+   **kripták alatti** csatornákra.
+3. **Győzd le a szörnyeket**, hogy eventhaladást gyűjts.
+4. Gyűjtsd össze a **szelepfogantyút, a szelepgőzt, a szeleprugót és a szelepkaput**,
+   hogy elkészítsd a **kastély csatornájának szelepét** (a főellenség szobájába való
+   belépéshez kell).
+5. Teljesítsd a **Sir Hardy** küldetéseit (Kingshill) a felkészüléshez.
+
+:::caution[Ellenméreg-esszencia]
+A főellenség elleni harcban **Ellenméreg-esszenciára** van szükség (sebzést okoz a
+főellenségnek és a mini-főnöknek). A kézművességgel vagy andermantért a boltból
+szerezhető be. **Aki megveszi az event köpenyt, nem kell esszenciát használnia.**
+:::
+
+## Mini eventek
+
+Az eseményhez két minit rendeznek:
+
+- **Féregrajzás** – a terepen megjelenő szörnyek elleni mini; a Malacok („malacok”)
+  is adnak eventhaladást, eszenciát, a vár alá belépő részeket és egész belépőt.
+- **Mérges gázok** – kísérő mini, amely általában az esemény vége előtt kb. 16 nappal
+  indul; külön event-sávja van.
+
+A **malacok** helye térképenként változó (térképenként 5 darab); a fő event-sáv
+5 buff alatt készül el.
+
+## Jutalmak és tárgyak
+
+- Az esemény saját **event-sávja** és **jutalomboltja** van (patkányszörnyek és
+  Hulladékládák is adhatnak tárgyakat).
+- **Egyedi kisállat: Ratatoxie** – +25% károk, +15% életerő, +20% méreg-ellenállás;
+  bónusz: +10% esély egy extra véletlenszerű tárgyledobásra a Hulladékládák ládáiból.
+- **Szennyes sárkány** (mount).
+- **Plagueborn Regalia** – 4 darabból álló egyedi szett (sisak + 2 gyűrű + dísz),
+  minden kasztnak elérhető; 500 Miasma drágakővel és 50 egyedi készletanyaggal készül.
+  Szettbónuszok minden kasztnál: 2/4 → +20% maximális életerő, 3/4 → +20% sebzés,
+  4/4 → 20 másodpercre **mérgező alak**.
+- A **vár alatti csatorna** bossának ládája adhat kulcsot, amelyből a munkapadon
+  készül a nagy zöld láda (**Hulladékláda**) kulcsa.
+
+Lásd még: [[Kingshill férges csatornái – Mérges gázok]], [[Szettek]], [[Tárgyadatbázis]],
+[[Küldetések]], [[Bossok]].

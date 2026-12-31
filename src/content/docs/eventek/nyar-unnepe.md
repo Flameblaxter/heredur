@@ -6,9 +6,30 @@ eventId: summer_festival_event_01
 sorrend: 202607
 aliasok:
   - "Summer Solstice Festival"
+allapot: kesz
+frissitve: "2026-12-31"
 cimkek:
   - event
 sidebar:
   hidden: true
 generated: true
 ---
+
+A **Nyár ünnepe** évente (július–augusztus környékén) kerül megrendezésre Hélioszban. A
+fő jutalom a **nyári rúna**, az eventes térképekre a **minijáték-jegy** kell, az
+eventhaladást pedig csak azok kapják, akik megveszik az eventes köpenyt.
+
+## Hogyan játssz?
+
+- A nyári eventen **Emilia** ad egy küldetést, amely **Nyárünnepi lángesszenciát** ad
+  (30 Nyárünnepi jelvény kell hozzá). Ebből készül a **nyári rúna**.
+- A **minijáték-jegy** (az eventes térképekre való belépő) csak vásárolható: az eventes
+  kereskedőtől valamennyit **makkért**, a többit andermantért.
+- **Eventhaladást csak az kap, aki megveszi az eventes köpenyt.** A köpeny által a
+  **Perzselő sugár ékkő** is kieshet.
+- **Csak 1 event-sáv van.**
+- A ládák az árnylényhez nem adnak részeket, de ritkán adnak összetevőt a tárgyaihoz; az
+  árnylény összetevőjét az üzletben is meg lehet venni andermantért.
+
+Lásd még: [[Felkészülés a nyár ünnepére]], [[Tárgyadatbázis]], [[Szettek]],
+[[Küldetések]].

@@ -36,3 +36,19 @@ a [[Tűzvölgy]].
 
 A tartalom a GitHubon tárolt Markdown-fájlokból épül, így javaslatot bárki adhat
 pull requestben, vagy jelezheted a hibát a közösségi csatornákon.
+
+## Nem indul a játék / hibát jelzek a supportnak
+
+- **Ha a játék nem enged be:** a Start menü keresőjébe írd be, hogy `%Temp%`, töröld ki
+  a `DSOClient` mappát és a játék ikonját (a tesztszerverest is), ürítsd a lomtárat,
+  majd a böngészőből töltsd le újra a játékot. Ne felejtsd el a beállításoknál ismét
+  bepipálni a haladó (haladó beállítások) négyzetet.
+- **Support:** a levelet csak **németül vagy angolul** fogadják el, és a **böngészőből**
+  kell írni (belépés felhasználónévvel és jelszóval, alul a Support menüpont). Írd meg
+  a szervert (Heredur), a karakter nevét, az ID számot, a lehető legpontosabb időpontot,
+  amikor a probléma jelentkezett, és magát a problémát – majd figyelj, hogy a
+  **Küldés** gombra nyomj. Ha jól ment el, fél órán belül automatikus válasz jön
+  e-mailben (arra nem kell válaszolni).
+- **Ha ilyen reklámot látsz, ne írj be a linket** – rögtön elvehetik a fiókot.
+
+Lásd még: [[Kezdő útmutató]], [[Rúnák és drágakövek]], [[Bónuszkódok]].

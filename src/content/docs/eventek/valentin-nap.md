@@ -6,9 +6,23 @@ eventId: valentines_day_2025
 sorrend: 202602
 aliasok:
   - "Valentine's Day"
+allapot: kesz
+frissitve: "2026-12-31"
 cimkek:
   - event
 sidebar:
   hidden: true
 generated: true
 ---
+
+A **Valentin-nap** esemény: **nincs eventsáv** – a köztes vagy kulcsos bossok adhatnak
+csokoládét.
+
+## Hogyan játssz?
+
+- **Köztes vagy kulcsos bossok** adhatnak csokoládét; minél nagyobb szinten mész,
+  annál többször adhat.
+- A **szívet pénzért** az üzletben lehet venni.
+- A csokoládéból nyíló jutalmak listája a videóban látható.
+
+Lásd még: [[Tárgyadatbázis]], [[Bossok]].
