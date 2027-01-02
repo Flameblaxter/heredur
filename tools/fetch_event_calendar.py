@@ -362,6 +362,20 @@ def build_calendar(from_month: str = "2023-01", delay: float = 0.3) -> dict:
         print(f"  {thread['target']}: {len(entries)} időpont")
         time.sleep(delay)
 
+    # A `dsoapi` csatorna (hivatalos DSO Discord-botok, pl. #event-calendar): a
+    # pillanatkép frissítése a cache-ből (ha van), majd a fórum-adatokból HIÁNYZÓ
+    # időpontok beillesztése – a fórumé az elsődleges, nincs duplikáció.
+    try:
+        import dsoapi_calendar
+
+        dsoapi_calendar.refresh_snapshot()
+        added, discord_months = dsoapi_calendar.merge_into(occurrences, families)
+        if added:
+            months_done = sorted(set(months_done) | discord_months)
+            print(f"  dsoapi: +{added} időpont ({', '.join(sorted(discord_months))})")
+    except Exception as exc:  # a naptár a fórum-adatokkal is működik
+        print(f"  !! dsoapi: {exc}")
+
     calendar_families: dict[str, dict] = {}
     unmatched: dict[str, dict] = {}
     for key, bucket in occurrences.items():
@@ -383,6 +397,7 @@ def build_calendar(from_month: str = "2023-01", delay: float = 0.3) -> dict:
                     "month": item.get("month", item["start"][:7]),
                     "name": item["name"],
                     "thread": item.get("thread", ""),
+                    **({"source": item["source"]} if item.get("source") else {}),
                 }
                 for item in items
             ],
@@ -392,8 +407,10 @@ def build_calendar(from_month: str = "2023-01", delay: float = 0.3) -> dict:
         "generated": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "source": FORUM_URL,
         "note": (
-            "A hivatalos fórum havi esemény-bejelentései alapján. Az időpontok CET (UTC+1) "
-            "szerint értendők, és a fórum szerint változhatnak."
+            "A hivatalos fórum havi esemény-bejelentései alapján; a fórum-adatokból "
+            "hiányzó hónapokat a hivatalos Discord #event-calendar bot bejegyzései "
+            "(dsoapi csatorna) töltik ki. Az időpontok CET (UTC+1) szerint értendők, "
+            "és a fórum szerint változhatnak."
         ),
         "months": months_done,
         "families": calendar_families,

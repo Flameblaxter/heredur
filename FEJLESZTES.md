@@ -785,6 +785,27 @@ python tools/fetch_event_calendar.py --from 2024-01
 - A `tools/update_item_database.py` a frissítéskor a naptárt is letölti
   (`--skip-calendar` kihagyja; hálózati hiba esetén a korábbi `calendar.json` marad).
 
+#### Discord-forrás (`dsoapi` csatorna)
+
+A Heredúr Discord szerver `dsoapi` csatornájára a hivatalos Drakensang Online
+Discord-botok továbbítják a bejelentéseket – köztük a **#event-calendar** havi
+posztját (`EVENTS COMING IN <hónap>`). A `tools/dsoapi_calendar.py` ezt dolgozza fel:
+
+```powershell
+python tools/dsoapi_calendar.py        # a pillanatkép frissítése a .discord-cache-ből + próba
+```
+
+- A kinyert időpontok a **`public/data/esemenyek/calendar-dsoapi.json`** pillanatképbe
+  kerülnek (ez **verziózott** – a `.discord-cache/` nincs a repóban, a CI-ban sincs).
+- A `fetch_event_calendar.py` minden futáskor: (1) ha van friss `dsoapi` cache,
+  újraírja a pillanatképet; (2) a pillanatkép időpontjait beilleszti a naptárba –
+  **csak a fórum-adatokból hiányzókat** (a fórum az elsődleges forrás; egyező család +
+  kezdő + vég esetén a Discord-adat kimarad, tehát nincs duplikáció).
+- A Discord-forrású időpontok `"source"` mezőt kapnak; a naptár `note` szövege is
+  jelzi a két forrást.
+- Így a Discord-gyorsabb adat akkor is bekerül, ha a fórum-bejegyzés még nem jelent meg
+  (pl. január 2027 eseményei 2027-01-01-én a Discordról, a fórum még nem hozta).
+
 ## Frissítés (fórum vagy játék)
 
 Ha új havi bejelentés jelenik meg a fórumon, vagy frissül a játék kliens, az oldal
